@@ -157,7 +157,7 @@ export default function Result({ w, onShow, onChange, onAnother, openMenu }: { w
                 <span>Version {i + 1} · {CARS.find((c) => c.id === v.cars)!.title}{v.picks.length ? ` + ${v.picks.length}` : ""}</span>
               </button>
             ))}
-            <button className="ver new" onClick={onChange}><span aria-hidden="true">+</span>Change my choices</button>
+            <button className="ver new" onClick={onChange}><span aria-hidden="true">+</span>New version</button>
           </div>
         </section>
 

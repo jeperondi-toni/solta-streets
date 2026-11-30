@@ -72,7 +72,7 @@ export default function App() {
       {screen === "home" && <Home onStart={start} openMenu={setMenu} />}
       {screen === "choose" && <Choose w={w} setW={setW} onMake={make} onBack={() => setScreen("home")} openMenu={setMenu} />}
       {screen === "making" && <Making photo={w.photo} progress={progress} onRetry={make} onBack={() => setScreen("choose")} openMenu={setMenu} />}
-      {screen === "result" && <Result w={w} onShow={(i) => setW((p) => { const v = p.versions[i]; return { ...p, shown: i, result: v.image, cars: v.cars, bikes: v.bikes, picks: v.picks, other: v.other }; })} onChange={() => setScreen("choose")} onAnother={() => { setW(EMPTY); setScreen("home"); }} openMenu={setMenu} />}
+      {screen === "result" && <Result w={w} onShow={(i) => setW((p) => { const v = p.versions[i]; return { ...p, shown: i, result: v.image, cars: v.cars, bikes: v.bikes, picks: v.picks, other: v.other }; })} onChange={() => { setW((p) => ({ ...p, cars: EMPTY.cars, bikes: EMPTY.bikes, picks: [], other: "" })); setScreen("choose"); window.scrollTo(0, 0); }} onAnother={() => { setW(EMPTY); setScreen("home"); }} openMenu={setMenu} />}
       {menu !== null && <Menu page={menu} setPage={setMenu} onClose={() => setMenu(null)} />}
     </>
   );

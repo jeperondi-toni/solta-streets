@@ -89,6 +89,14 @@ ${zones}${zones ? "\n" : ""}- Everything else exactly as in IMAGE 1.${sc.keepInf
       .replace("CRITICAL GEOMETRY RULES — NON-NEGOTIABLE:\n", `CRITICAL GEOMETRY RULES — NON-NEGOTIABLE:\nThe existing sidewalks keep their exact paving${paving}: same material, colour, pattern and joints as in the original photo. Do not re-pave them and do not add grass to their joints.\n`);
   }
 
+  // Car-free means no car at all (Jess, 30 Nov): later steps copied cars back from the
+  // original photo (IMAGE 2), so every step says it among the critical rules.
+  if (choices.cars === "carfree") {
+    for (const st of steps) {
+      st.prompt = st.prompt.replace("CRITICAL GEOMETRY RULES — NON-NEGOTIABLE:\n", "CRITICAL GEOMETRY RULES — NON-NEGOTIABLE:\nCAR-FREE STREET: there is NO car, van, truck or motorbike anywhere in the image — not parked, not moving, not far down the street. Remove every vehicle you can see, however small. The cars in the original photo (IMAGE 2) must never come back.\n");
+    }
+  }
+
   // People (Jess, 30 Nov): the LAST step brings the street to life with a few people.
   // Kept few, small and not close to the camera, because faces are where AI renders go wrong.
   const last = steps[steps.length - 1];

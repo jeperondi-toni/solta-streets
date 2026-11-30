@@ -28,8 +28,8 @@ export const EXTRA = {
   permeable: {
     name: "Paving that lets water in", cat: "Climate",
     zone: "PARKING STRIP AND SIDEWALKS: open-joint pavers with green joints.",
-    alone: (o: O) => `Paving that lets water in: ${o.parking ? "the parking strip and " : ""}the sidewalks are re-laid in grey concrete pavers with wide open joints, with grass and moss growing in the joints, so rain soaks in. Same layout, same kerb line, same heights as now. The traffic lane stays as it is.`,
-    after: () => `Paving that lets water in: the parking spaces and the widened sidewalks get grey pavers with wide open joints, with grass and moss growing in the joints. Same layout and heights.`,
+    alone: (o: O) => `Paving that lets water in: ${o.parking ? "the parking strip is re-laid in grey concrete pavers with wide open joints, with grass and moss growing in the joints, so rain soaks in. " : "along the kerb edge of both sidewalks, strips about 1 m wide of grey pavers with wide open joints and grass growing in them, so rain soaks in. "}The rest of the sidewalks keeps its existing paving exactly. Same layout, same kerb line, same heights. The traffic lane stays as it is.`,
+    after: () => `Paving that lets water in: the parking spaces and the newly widened parts of the sidewalk get grey pavers with wide open joints and grass growing in them. The original sidewalks keep their existing paving exactly.`,
   },
   depave: {
     name: "Less paving, more soil", cat: "Climate",

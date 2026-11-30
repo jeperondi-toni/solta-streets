@@ -66,7 +66,7 @@ export function buildPlan(facts: Facts, choices: Choices): Step[] {
     const zones = g.ids.map((id) => `- ${(ELEMENTS[id] as any).zone}`).join("\n");
     const prompt = `You receive two images. IMAGE 1 is the street after earlier rounds of changes. IMAGE 2 is the original photo, for reference only: use it to check that the buildings, the street width and the existing trees are unchanged. Edit IMAGE 1 only.
 
-KEEP: everything already changed in IMAGE 1 stays exactly as it is: the lane, its paving, the parking, the rain gardens, the crossing, the widened sidewalks and anything added before.
+KEEP: everything already changed in IMAGE 1 stays exactly as it is: the lane, its paving, the bike lanes, the parking, the rain gardens, the crossing, the widened sidewalks and anything added before.
 
 FIX FIRST: compare with IMAGE 2. If IMAGE 1 has a tree, planter, rain garden or bump-out in front of a garage door, gate or driveway that you can see in IMAGE 2, remove it and continue the paved sidewalk there, so the access is open again.
 

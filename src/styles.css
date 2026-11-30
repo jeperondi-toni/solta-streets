@@ -224,3 +224,5 @@ h2.q { margin: 0 0 6px; font-size: 30px; }
   .sharebar .actions .btn:first-child { grid-column: auto; }
   .sharebar .actions .btn { min-height: 44px; padding: 0 8px; font-size: 14px; }
 }
+
+.radio.locked { opacity: .55; cursor: not-allowed; border-style: dashed; }

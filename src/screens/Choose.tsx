@@ -18,6 +18,7 @@ export default function Choose({ w, setW, onMake, onBack, openMenu }: {
 
   const setFact = <K extends keyof Facts>(k: K, v: Facts[K]) => setW((p) => {
     const facts = { ...(p.facts as Facts), [k]: v };
+    if ((k === "roadWidth" && v === "narrow") && (p.bikes === "painted" || p.bikes === "protected")) return { ...p, facts, bikes: "none" };
     return k === "type" ? { ...p, facts, picks: defaultPicks(v as StreetType), cars: "carfree", bikes: DEFAULT_BIKES.carfree } : { ...p, facts };
   });
   const toggle = (id: string) => setW((p) => {
@@ -76,6 +77,11 @@ export default function Choose({ w, setW, onMake, onBack, openMenu }: {
                         <option value="both">Both sides</option><option value="left">Left side</option><option value="right">Right side</option><option value="none">None</option>
                       </select>
                     </label>
+                    <label>Road width
+                      <select value={f.roadWidth} onChange={(e) => setFact("roadWidth", e.target.value as Facts["roadWidth"])}>
+                        <option value="narrow">Narrow</option><option value="wide">Wide</option>
+                      </select>
+                    </label>
                     <label>Tram or bus lane
                       <input type="checkbox" checked={f.tram} onChange={(e) => setFact("tram", e.target.checked)} />
                     </label>
@@ -104,11 +110,15 @@ export default function Choose({ w, setW, onMake, onBack, openMenu }: {
             {BIKES[w.cars].note && <p className="muted" style={{ margin: 0 }}>{BIKES[w.cars].note}</p>}
             {BIKES[w.cars].options.length > 0 && (
               <div className="radios small" role="radiogroup" aria-label={BIKES[w.cars].question}>
-                {BIKES[w.cars].options.map((b) => (
-                  <button key={b.id} role="radio" aria-checked={w.bikes === b.id} className="radio" onClick={() => setW((p) => ({ ...p, bikes: b.id }))}>
-                    <strong>{b.title}</strong><span>{b.desc}</span>
-                  </button>
-                ))}
+                {BIKES[w.cars].options.map((b) => {
+                  // Bike lanes need room beside the car lanes (and the tram): locked on narrow roads.
+                  const locked = (b.id === "painted" || b.id === "protected") && f?.roadWidth === "narrow";
+                  return (
+                    <button key={b.id} role="radio" aria-checked={w.bikes === b.id} aria-disabled={locked} className={"radio" + (locked ? " locked" : "")} onClick={() => { if (!locked) setW((p) => ({ ...p, bikes: b.id })); }}>
+                      <strong>{b.title}</strong><span>{locked ? (f?.tram ? "Needs more room: next to the tram, bikes share the street." : "Needs more room: this road is too narrow for a separate lane.") : b.desc}</span>
+                    </button>
+                  );
+                })}
               </div>
             )}
           </div>

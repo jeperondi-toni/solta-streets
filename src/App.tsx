@@ -27,7 +27,7 @@ export interface Work {
 }
 
 const EMPTY: Work = { photo: "", street: "", facts: null, readError: "", cars: "carfree", bikes: "path", picks: [], other: "", result: "", versions: [], shown: -1 };
-const FALLBACK: Facts = { type: "residential", parking: "parallel", parkSide: "both", treeSide: "both", tram: false, desc: "" };
+const FALLBACK: Facts = { type: "residential", parking: "parallel", parkSide: "both", roadWidth: "wide", treeSide: "both", tram: false, desc: "" };
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>("home");
@@ -41,7 +41,7 @@ export default function App() {
     setW({ ...EMPTY, photo, street, facts: null });
     setScreen("choose");
     readStreet(photo)
-      .then((facts) => setW((p) => p.photo !== photo ? p : { ...p, facts: { ...FALLBACK, ...facts }, picks: defaultPicks(facts.type ?? "residential") }))
+      .then((facts) => setW((p) => p.photo !== photo ? p : { ...p, facts: { ...FALLBACK, ...facts }, bikes: p.cars === "keep" && facts.roadWidth === "narrow" && (p.bikes === "painted" || p.bikes === "protected") ? "none" : p.bikes, picks: defaultPicks(facts.type ?? "residential") }))
       .catch((e) => setW((p) => p.photo !== photo ? p : { ...p, facts: FALLBACK, picks: defaultPicks("residential"), readError: String(e.message ?? e) }));
   };
 

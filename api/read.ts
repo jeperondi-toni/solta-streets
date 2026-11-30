@@ -14,6 +14,7 @@ Describe only what you can see. Answer in JSON with these fields:
 - parking: "none" if no cars are parked along the street, "parallel" if cars park lengthwise along the kerb, "angled" if they park at an angle or perpendicular.
 - parkSide: if cars are parked, on which side: "both", "left" or "right" (as seen in the photo); "both" if none.
 - treeSide: where trees stand in the sidewalks: "both", "left", "right" or "none" (left and right as seen in the photo).
+- roadWidth: "wide" if the roadway (kerb to kerb) clearly has room for a bike lane on each side next to the car lanes and any tram tracks — roughly more than 10 m, or two car lanes plus parking; otherwise "narrow". Streets with tram tracks and one lane each way are "narrow".
 - tram: true if tram tracks, overhead tram wires or a bus lane run along the street.
 - desc: one plain sentence describing the street (buildings, lanes, sidewalks, parking, trees), at most 30 words, no opinions.`;
 
@@ -25,10 +26,11 @@ const SCHEMA = {
     parking: { type: "STRING", enum: ["none", "parallel", "angled"] },
     parkSide: { type: "STRING", enum: ["both", "left", "right"] },
     treeSide: { type: "STRING", enum: ["both", "left", "right", "none"] },
+    roadWidth: { type: "STRING", enum: ["narrow", "wide"] },
     tram: { type: "BOOLEAN" },
     desc: { type: "STRING" },
   },
-  required: ["isStreet", "type", "parking", "parkSide", "treeSide", "tram", "desc"],
+  required: ["isStreet", "type", "parking", "parkSide", "treeSide", "roadWidth", "tram", "desc"],
 };
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {

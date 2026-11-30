@@ -5,6 +5,7 @@ export interface Facts {
   parking: "none" | "parallel" | "angled";
   parkSide: "both" | "left" | "right";
   treeSide: "both" | "left" | "right" | "none";
+  roadWidth: "narrow" | "wide";
   tram: boolean;
   desc: string;
   isStreet?: boolean;

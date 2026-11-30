@@ -10,7 +10,7 @@ export const BIKES: Record<Cars, { question: string; note?: string; options: { i
   keep: { question: "Add bike lanes?", options: [
     { id: "none", title: "No bike lanes", desc: "Bikes ride with the traffic, as today." },
     { id: "painted", title: "Painted bike lanes", desc: "A marked lane on each side of the road." },
-    { id: "protected", title: "Protected bike lanes", desc: "A green lane on each side, behind a planted strip with trees." },
+    { id: "protected", title: "Protected bike lanes", desc: "One green two-way track on one side, behind a planted strip with trees." },
   ]},
   calm: { question: "Bikes", note: "In a slow street, bikes share the lane with cars at the same calm speed — no separate lane needed.", options: [] },
   carfree: { question: "A bike path through the street?", options: [

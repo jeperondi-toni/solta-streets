@@ -173,6 +173,7 @@ export default function Choose({ w, setW, onMake, onBack, openMenu }: {
           <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="peek-t" onClick={(e) => e.stopPropagation()}>
             <h3 id="peek-t">{ITEM[peek].title}</h3>
             <p style={{ margin: 0, fontSize: 17, lineHeight: 1.5 }}>{ITEM[peek].desc}</p>
+            {ITEM[peek].note && <p className="muted" style={{ margin: 0 }}>{ITEM[peek].note}</p>}
             <div className="actions">
               <button className="btn" onClick={() => { toggle(peek); setPeek(null); }}>{w.picks.includes(peek) ? "✓ In my street — remove" : "Add to my street"}</button>
               <button className="btn ghost" onClick={() => setPeek(null)}>Back to the list</button>

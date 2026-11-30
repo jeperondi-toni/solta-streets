@@ -1,7 +1,7 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Work } from "../App";
-import { sendToChorus } from "../api";
-import { sideBySide } from "../image";
+import { checkImage, sendToChorus } from "../api";
+import { sideBySide, toJpeg } from "../image";
 import { BIKES, CARS, ITEM } from "../options";
 import Header from "./Header";
 
@@ -57,6 +57,34 @@ export default function Result({ w, onShow, onChange, onAnother, openMenu }: { w
   const street = w.street || "our street";
   const shareText = `This could be ${street}. What do you think?`;
   const car = CARS.find((c) => c.id === w.cars)!;
+
+  // "What changed" comes from the final image: a quick check of which choices are actually visible.
+  const bike = BIKES[w.cars].options.find((o) => o.id === w.bikes && o.id !== "none" && o.id !== "path");
+  const items = [
+    ...(bike ? [{ id: "bikes", title: bike.title, desc: bike.desc }] : []),
+    ...w.picks.map((id) => ({ id, title: ITEM[id]?.title ?? id, desc: ITEM[id]?.desc ?? "" })),
+    ...(w.other.trim() ? [{ id: "other", title: "Your idea", desc: w.other.trim() }] : []),
+  ];
+  const cache = useRef<Record<string, Record<string, boolean>>>({});
+  const [seen, setSeen] = useState<Record<string, boolean> | null>(null);
+  useEffect(() => {
+    let live = true;
+    const key = w.result.slice(-64);
+    if (cache.current[key]) { setSeen(cache.current[key]); return; }
+    setSeen(null);
+    if (!items.length) return;
+    (async () => {
+      try {
+        const r = await checkImage(await toJpeg(w.photo, 1024), await toJpeg(w.result, 1024), items);
+        cache.current[key] = r.visible;
+        if (live) setSeen(r.visible);
+      } catch { if (live) setSeen({}); } // if the check fails, show the list as chosen
+    })();
+    return () => { live = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [w.result]);
+  const shows = (id: string) => !seen || seen[id] !== false;
+  const missing = items.filter((i) => seen && seen[i.id] === false);
 
   const shared = () => sideBySide(w.photo, w.result, w.street);
 
@@ -137,13 +165,23 @@ export default function Result({ w, onShow, onChange, onAnother, openMenu }: { w
           <h2>What changed</h2>
           <ul className="changed">
             <li><b>{car.title}</b> — {car.desc}</li>
-            {(() => { const b = BIKES[w.cars].options.find((o) => o.id === w.bikes); return b && w.bikes !== "none" ? <li><b>{b.title}</b> — {b.desc}</li> : null; })()}
-            {w.picks.map((id) => {
-              const it = ITEM[id];
-              return <li key={id}><b>{it?.title}</b> — {it?.desc}{it?.learn && <> <a href={it.learn} target="_blank" rel="noopener">Best practices →</a></>}</li>;
+            {w.bikes === "path" && w.cars === "carfree" && <li><b>A quiet bike path</b> — One narrow path in the paving; the rest is for walking.</li>}
+            {items.filter((i) => shows(i.id)).map((i) => {
+              const learn = ITEM[i.id]?.learn;
+              return <li key={i.id}><b>{i.title}</b> — {i.desc}{learn && <> <a href={learn} target="_blank" rel="noopener">Best practices →</a></>}</li>;
             })}
-            {w.other.trim() && <li><b>Your idea</b> — {w.other.trim()}</li>}
           </ul>
+          {!seen && items.length > 0 && <p className="muted" style={{ margin: 0 }}>Checking the image…</p>}
+          {missing.length > 0 && (
+            <div className="missing">
+              <b>Didn’t make it into the image</b>
+              <ul className="changed">
+                {missing.map((i) => (
+                  <li key={i.id}><b>{i.title}</b> — {i.id === "bikes" ? "no room on this street." : "not visible this time. Try again in a new version, or with fewer changes."}</li>
+                ))}
+              </ul>
+            </div>
+          )}
           <p className="note"><b>Don’t forget:</b> crossings and sidewalks should work for everyone — wheelchairs, prams, people who walk slowly. Level kerbs and ramps are too small to see in the image, but they belong in the plan.</p>
           <p className="muted">This image is made by AI from your photo. It shows an idea, not a finished design.</p>
         </section>

@@ -34,3 +34,6 @@ export const sendToChorus = (image: string, title: string) => post<{ url: string
 
 export const streetView = (address: string, turn = 0) =>
   post<{ found: boolean; image?: string; message?: string }>("/api/streetview", { address, turn });
+
+export const checkImage = (before: string, after: string, items: { id: string; title: string; desc: string }[]) =>
+  post<{ visible: Record<string, boolean> }>("/api/check", { before, after, items });

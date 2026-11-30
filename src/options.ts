@@ -26,7 +26,7 @@ export const CARS: { id: Cars; step: string; title: string; desc: string; incl: 
   { id: "carfree", step: "3 · The big change", title: "Car-free", desc: "A level street for people. Deliveries at set hours.", incl: "No kerbs · no parking · tram kept" },
 ];
 
-export interface Item { id: string; title: string; desc: string; t: StreetType[]; learn?: string } // learn: link to best practices (to come)
+export interface Item { id: string; title: string; desc: string; t: StreetType[]; learn?: string; note?: string } // note: shown only on the choices page // learn: link to best practices (to come)
 export interface Category { key: string; name: string; color: string; icon: string; items: Item[] }
 
 const R: StreetType = "residential", H: StreetType = "high", ALL = [R, H];
@@ -58,9 +58,9 @@ export const CATEGORIES: Category[] = [
     { id: "light", title: "Good lighting", desc: "Street lamps along the sidewalk, so it feels safe at night.", t: ALL },
   ]},
   { key: "business", name: "Business", color: "#7A5A00", icon: "M4 9l1-4h14l1 4 M4 9h16v10H4z M10 19v-5h4v5", items: [
-    { id: "shopsasis", title: "Same shops, fresher fronts", desc: "The shops stay, with small touches: awnings, plants by the door. Can’t be picked with A mix of shops.", t: [H] },
+    { id: "shopsasis", title: "Same shops, fresher fronts", desc: "The shops stay, with small touches: awnings, plants by the door.", note: "Can’t be picked together with A mix of shops.", t: [H] },
     { id: "terraces", title: "Terraces", desc: "Café tables against the shop fronts.", t: [H] },
-    { id: "stores", title: "A mix of shops", desc: "Empty shopfronts filled with a mix of shops and services.", t: [H] },
+    { id: "stores", title: "A mix of shops", desc: "Empty shopfronts filled with a mix of shops and services.", note: "Can’t be picked together with Same shops, fresher fronts.", t: [H] },
     { id: "communityuse", title: "Community uses of space", desc: "An empty unit used by neighbours: a workshop, a library, a meeting room.", t: ALL },
   ]},
   { key: "art", name: "Art", color: "#5B4BA8", icon: "M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z", items: [

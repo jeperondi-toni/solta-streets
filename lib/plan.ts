@@ -57,6 +57,9 @@ export function buildPlan(facts: Facts, choices: Choices): Step[] {
   // wording; Slow street and Car-free have widened sidewalks to place them on.
   const wording = (id: ElementId) => {
     const el = ELEMENTS[id];
+    // With bike lanes on "Same traffic", play never takes over a parking strip (that's where the bike track goes):
+    // it uses the building-side version.
+    if (id === "play" && choices.cars === "keep" && (choices.bikes === "painted" || choices.bikes === "protected")) return el.alone({ ...facts, parking: false });
     return choices.cars === "keep" ? el.alone(facts) : el.after(facts);
   };
 

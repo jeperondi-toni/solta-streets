@@ -24,7 +24,7 @@ The existing trees stay exactly where they are, with the same size and shape.
 Perspective and camera angle must stay identical.
 Photorealistic, same light, shadows and weather as the original photo.`;
 
-export type Facts = { type: 'high' | 'residential'; parking: false | 'parallel' | 'angled'; parkSide?: 'both' | 'left' | 'right'; trees: boolean; treeSide: 'both' | 'left' | 'right' | 'none'; tram: boolean; desc?: string };
+export type Facts = { type: 'high' | 'residential'; parking: false | 'parallel' | 'angled'; parkSide?: 'both' | 'left' | 'right'; trees: boolean; treeSide: 'both' | 'left' | 'right' | 'none'; tram: boolean; sidewalk?: string; desc?: string };
 
 export function scenarioPrompts(o: Facts) {
   const high = o.type === "high";

@@ -80,6 +80,15 @@ ZONES:
 ${zones}${zones ? "\n" : ""}- Everything else exactly as in IMAGE 1.${sc.keepInfra}${sc.keepClear}`;
     steps.push({ prompt: prompt + ENDING, withReference: true });
   }
+  // Original sidewalks (Jess, 30 Nov): name the paving the reading saw, and repeat the rule
+  // among the last, strongest lines of every step.
+  const paving = facts.sidewalk ? ` (${facts.sidewalk})` : "";
+  for (const st of steps) {
+    st.prompt = st.prompt
+      .replace("EXISTING SIDEWALKS: the sidewalks in the photo keep their exact paving:", `EXISTING SIDEWALKS: the sidewalks in the photo${paving} keep their exact paving:`)
+      .replace("CRITICAL GEOMETRY RULES — NON-NEGOTIABLE:\n", `CRITICAL GEOMETRY RULES — NON-NEGOTIABLE:\nThe existing sidewalks keep their exact paving${paving}: same material, colour, pattern and joints as in the original photo. Do not re-pave them and do not add grass to their joints.\n`);
+  }
+
   // People (Jess, 30 Nov): the LAST step brings the street to life with a few people.
   // Kept few, small and not close to the camera, because faces are where AI renders go wrong.
   const last = steps[steps.length - 1];

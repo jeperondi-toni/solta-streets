@@ -7,6 +7,7 @@ export interface Facts {
   treeSide: "both" | "left" | "right" | "none";
   roadWidth: "narrow" | "wide";
   tram: boolean;
+  sidewalk?: string;
   desc: string;
   isStreet?: boolean;
 }

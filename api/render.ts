@@ -22,6 +22,7 @@ function parseFacts(f: any): Facts {
     trees: ["both", "left", "right"].includes(f?.treeSide),
     treeSide: ["both", "left", "right"].includes(f?.treeSide) ? f.treeSide : "none",
     tram: !!f?.tram,
+    sidewalk: typeof f?.sidewalk === "string" ? f.sidewalk.replace(/[`<>{}"]/g, "").slice(0, 80) : "",
     desc: typeof f?.desc === "string" ? f.desc.replace(/[`<>{}]/g, "").slice(0, 300) : "",
   };
 }

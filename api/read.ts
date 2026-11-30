@@ -16,6 +16,7 @@ Describe only what you can see. Answer in JSON with these fields:
 - treeSide: where trees stand in the sidewalks: "both", "left", "right" or "none" (left and right as seen in the photo).
 - roadWidth: "wide" if the roadway (kerb to kerb) clearly has room for a bike lane on each side next to the car lanes and any tram tracks — roughly more than 10 m, or two car lanes plus parking; otherwise "narrow". Streets with tram tracks and one lane each way are "narrow".
 - tram: true if tram tracks, overhead tram wires or a bus lane run along the street.
+- sidewalk: the material and colour of the existing sidewalk paving, in at most 8 words, e.g. "red-brown clay bricks in a herringbone pattern" or "grey square concrete tiles".
 - desc: one plain sentence describing the street (buildings, lanes, sidewalks, parking, trees), at most 30 words, no opinions.`;
 
 const SCHEMA = {
@@ -28,9 +29,10 @@ const SCHEMA = {
     treeSide: { type: "STRING", enum: ["both", "left", "right", "none"] },
     roadWidth: { type: "STRING", enum: ["narrow", "wide"] },
     tram: { type: "BOOLEAN" },
+    sidewalk: { type: "STRING" },
     desc: { type: "STRING" },
   },
-  required: ["isStreet", "type", "parking", "parkSide", "treeSide", "roadWidth", "tram", "desc"],
+  required: ["isStreet", "type", "parking", "parkSide", "treeSide", "roadWidth", "tram", "sidewalk", "desc"],
 };
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {

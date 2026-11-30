@@ -50,8 +50,16 @@ export const CATEGORIES: Category[] = [
     { id: "sit", title: "Places to sit", desc: "Wooden benches with a backrest, facing the life of the street.", t: ALL },
     { id: "play", title: "Something to play on", desc: "Logs, stumps and a beam to climb and balance on, away from cars.", t: ALL },
     { id: "sports", title: "Sports in public space", desc: "A table-tennis table or outdoor fitness.", t: [R] },
+  ]},
+  { key: "move", name: "Getting around", color: "#1F5FA8", icon: "M5.5 17.5a3 3 0 1 0 0 .01 M18.5 17.5a3 3 0 1 0 0 .01 M5.5 17.5l4-8h6l3 8 M9.5 9.5L8 6H6 M15.5 9.5l-1.5-3.5h2.5", items: [
     { id: "bike", title: "Bike parking", desc: "Racks, so bikes leave the sidewalk.", t: ALL },
     { id: "stop", title: "A better bus or tram stop", desc: "A shelter with a green roof, a bench and some planting.", t: [H] },
+    { id: "sharedbikes", title: "Shared bikes and cargo bikes", desc: "A station for shared bikes and spaces for cargo bikes.", t: ALL },
+    { id: "loading", title: "A loading spot", desc: "A marked bay where vans can stop to deliver.", t: [H] },
+  ]},
+  { key: "tidy", name: "Tidy street", color: "#5E6B5A", icon: "M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 11v6 M14 11v6", items: [
+    { id: "bins", title: "Hidden bins", desc: "Underground containers instead of bins and bags on the sidewalk.", t: ALL },
+    { id: "clutter", title: "Less clutter", desc: "Fewer poles, posts and bollards on the sidewalk.", t: ALL },
   ]},
   { key: "safety", name: "Safety", color: "#B4521A", icon: "M12 3l7 3v6c0 4-3 7-7 9c-4-2-7-5-7-9V6z M9 12l2 2 4-4", items: [
     { id: "crossing", title: "A safe crossing", desc: "A clear crossing with no parked cars around it.", t: ALL },
@@ -71,8 +79,8 @@ export const CATEGORIES: Category[] = [
 ];
 
 export const ORDER: Record<StreetType, string[]> = {
-  high: ["business", "people", "green", "climate", "safety", "art"],
-  residential: ["green", "people", "safety", "climate", "art", "business"],
+  high: ["business", "people", "green", "move", "climate", "tidy", "safety", "art"],
+  residential: ["green", "people", "move", "safety", "climate", "tidy", "art", "business"],
 };
 
 export const ITEM = Object.fromEntries(CATEGORIES.flatMap((c) => c.items.map((i) => [i.id, i])));

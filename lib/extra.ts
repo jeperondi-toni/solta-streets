@@ -79,4 +79,28 @@ export const EXTRA = {
     alone: () => `Space for street artists: on the widest part of the sidewalk, a small round wooden platform about 3 m wide and 20 cm high, with two simple wooden stools on it and a plug-in post beside it. Empty: no people, no instruments. Out of the walking path, not in front of doors or shops.`,
     after: () => `Space for street artists: on the widened sidewalk, a small round wooden platform about 3 m wide and 20 cm high with two wooden stools, empty, out of the walking path.`,
   },
+  sharedbikes: {
+    name: "Shared bikes and cargo bikes", cat: "Getting around",
+    zone: "WIDE SPOT or ONE PARKING SPACE: a shared-bike station and cargo-bike spaces.",
+    alone: (o: O) => `Shared bikes and cargo bikes: ${o.parking ? "in one parking space on the RIGHT, in the mid-distance (remove that car only)," : "on a wide part of the sidewalk, along the kerb edge,"} a docking station with 8 plain grey shared bikes in a row (no logos, no text) and, next to it, 2 marked spaces with parked cargo bikes. Never in front of doors, shops or garages; at least 1.5 m clear walking path.`,
+    after: () => `Shared bikes and cargo bikes: in a bump-out or on the widened sidewalk next to the lane, a docking station with 8 plain grey shared bikes (no logos, no text) and 2 marked spaces with parked cargo bikes, keeping the walking path clear.`,
+  },
+  loading: {
+    name: "A loading spot", cat: "Getting around",
+    zone: "KERB, mid-distance: one empty loading bay.",
+    alone: (o: O) => `A loading spot: along the kerb in the mid-distance, one marked loading bay about 12 m long with a white dashed outline and a slim pole with a blank sign (no text). The bay is empty.${o.parking ? " It takes the place of two parking spaces; remove the cars there only." : ""}`,
+    after: () => `A loading spot: along the edge of the lane, in the mid-distance, one marked loading bay about 12 m long where a van can stop, with a white dashed outline; the bay is empty.`,
+  },
+  bins: {
+    name: "Hidden bins", cat: "Tidy street",
+    zone: "SIDEWALKS: loose bins gone; two underground-container columns at the kerb.",
+    alone: () => `Hidden bins: remove every loose wheelie bin and rubbish bag from the sidewalks. Instead, at one spot along the kerb edge, 2 underground waste containers: only their slim dark steel drop-in columns, about 1.2 m high, stand above the paving, on a small steel plate flush with it. Never in front of doors, shops, garages or a crossing.`,
+    after: () => `Hidden bins: remove every loose wheelie bin and rubbish bag; at one spot along the edge of the lane, 2 slim dark steel drop-in columns of underground waste containers, about 1.2 m high. Never in front of doors, shops, garages or a crossing.`,
+  },
+  clutter: {
+    name: "Less clutter", cat: "Tidy street",
+    zone: "SIDEWALKS: fewer poles, posts and bollards.",
+    alone: () => `Less clutter: remove loose bollards, duplicate sign poles, empty posts and old boxes from the sidewalks, and continue the existing paving where they stood. Keep the street lights, traffic lights, the essential traffic signs and everything added above.`,
+    after: () => `Less clutter: remove loose bollards, duplicate sign poles and empty posts from the sidewalks; keep street lights, traffic lights and essential traffic signs.`,
+  },
 };

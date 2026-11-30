@@ -77,5 +77,16 @@ ZONES:
 ${zones}${zones ? "\n" : ""}- Everything else exactly as in IMAGE 1.${sc.keepInfra}${sc.keepClear}`;
     steps.push({ prompt: prompt + ENDING, withReference: true });
   }
+  // People (Jess, 30 Nov): the LAST step brings the street to life with a few people.
+  // Kept few, small and not close to the camera, because faces are where AI renders go wrong.
+  const last = steps[steps.length - 1];
+  const lanes = choices.cars === "keep" && (choices.bikes === "painted" || choices.bikes === "protected");
+  const path = choices.cars === "carfree" && choices.bikes !== "nopath";
+  last.prompt = last.prompt.replace(
+    "DO NOT ADD: cars, vans, scooters, cyclists, new people, text,",
+    `PEOPLE: add a few people using the street in an ordinary, calm way: 6 to 10 in total, in the mid-distance and further away, none close to the camera, mostly seen from the side or from behind, faces small and natural. For example: two people walking side by side, someone sitting on a bench or at a café table, a parent with a child, an older person with a shopping bag${lanes || path ? ", one or two cyclists on the bike lane or path, riding in its direction" : ""}. Everyday clothes, no posing, nobody looking at the camera, nobody on the car lane. People never cover the changes.
+
+DO NOT ADD: cars, vans, scooters, crowds, text,`,
+  );
   return steps;
 }

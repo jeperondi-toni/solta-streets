@@ -1,0 +1,67 @@
+// "Try it out" — the temporary version of each answer to "How much space for people?".
+// Nothing is dug or rebuilt: kerbs, paving and drainage stay; everything rests on top
+// (paint on the asphalt, wooden planter modules, flexible bollards, movable furniture).
+// Draft, 1 Dec 2026. Paint rules reuse what worked in Transform Your School Street
+// (ground-paint: ~40–50% coverage in patches, grey asphalt visible between, no natural textures).
+/* eslint-disable */
+// @ts-nocheck
+
+const MODULE = "wooden planter modules (natural slatted wood, about 1.2 m by 2.4 m and 50 cm high, each with a small multi-stem tree and low grasses and flowering perennials, the wooden edges wide enough to sit on)";
+const PAINT = "flat matte paint on the asphalt in a calm, hand-made pattern of large simple shapes (circles, wide stripes, dots) in terracotta, ochre, sage green and soft blue, covering roughly half of the area with the grey asphalt clearly visible between the shapes, slightly worn like real street paint — not glossy, not cartoon-like, no grass, gravel or stones";
+
+export const TEMPORARY_RULE = "TEMPORARY, NOT BUILT: everything new rests on top of the existing street and could be taken away in a day. No kerb is moved, removed or rebuilt; no paving is replaced; nothing is dug; no tree is planted in the ground (trees stand in large wooden planters). New things are paint on the asphalt, wooden planter modules, flexible white bollards, wooden platforms and movable furniture.";
+
+export function temporaryScenario(o, cars, keepInfra) {
+  const L = o.parking && (o.parkSide === "left" || o.parkSide === "right") ? o.parkSide.toUpperCase() : o.treeSide === "right" ? "RIGHT" : "LEFT";
+  const W = L === "LEFT" ? "RIGHT" : "LEFT";
+  if (cars === "keep") return o.parking
+    ? `CHANGES TO MAKE:
+1. Traffic stays as it is: keep the traffic lanes and their markings.
+2. Painted kerb extensions: along BOTH kerbs, keep the parked cars only in short groups of 2 or 3. Between groups, the parking space becomes a painted kerb extension on the asphalt, about 5 m long and as deep as the parking strip: ${PAINT}. Along its edge with the traffic lane, a row of flexible white bollards about 1 m apart. On each extension, 2 ${MODULE}.
+3. The kerbs, the sidewalks and their paving stay exactly as they are.
+
+ZONES:
+- CENTRE: the traffic lanes, unchanged.
+- LEFT and RIGHT, in the parking strips: groups of 2 or 3 parked cars, then a painted extension with bollards and planter modules, repeating down the street, smaller with perspective.
+- Sidewalks and buildings unchanged.${keepInfra}`
+    : `CHANGES TO MAKE:
+1. Traffic stays as it is: keep the traffic lanes and their markings.
+2. Along the kerb edge of both sidewalks, a row of ${MODULE}, about 8 m apart, only where at least 1.5 m of sidewalk stays clear for walking.
+3. In the foreground, at the crossing point, the corners of the road get a painted kerb extension on the asphalt about 1.5 m deep: ${PAINT}, edged on the lane side by flexible white bollards.
+
+ZONES:
+- CENTRE: the traffic lanes, unchanged except the painted corners in the foreground.
+- LEFT and RIGHT: the planter modules along the kerb edge; walking path open.${keepInfra}`;
+
+  if (cars === "calm") return `CHANGES TO MAKE:
+1. Slow street, tried out with paint and planters: the cars keep ONE lane, about 3 m wide, next to the ${L} side, in plain grey asphalt. Remove the old white lane markings. The kerbs stay exactly where they are.
+2. The ${W} side is closed to parking: remove EVERY parked car on the ${W} side, along the whole visible stretch. All the asphalt between the lane and the ${W} kerb becomes a painted space for people: ${PAINT}.
+3. Along the whole edge between this painted space and the lane, a protective row of ${MODULE}, with gaps of about 1.5 m between them so people can walk through, and a flexible white bollard in each gap. A few movable chairs and two small tables stand on the painted space, away from the lane.
+4. ${o.parking ? `The ${L} side keeps its parking as it is today.` : `The ${L} side keeps its kerb as it is.`} In the foreground, two large planter modules on both sides of the lane narrow the entrance, with a painted band across the lane marking the start of the slow street.
+
+ZONES:
+- ${L}: the one-lane street in grey asphalt${o.parking ? " with the parked cars along the kerb" : ""}.
+- ${W}: the painted space on the former road, behind a row of planter modules and bollards; the ${W} sidewalk unchanged behind it.
+- FOREGROUND: the narrowed entrance with planters and the painted band.${keepInfra}`;
+
+  return `CHANGES TO MAKE:
+1. Play street, tried out for a summer: remove every car, parked and moving, along the whole visible stretch, including far down the street. The kerbs and sidewalks stay exactly as they are.
+2. In the foreground, across the whole road, a closure: a row of large ${MODULE} and two movable wooden barriers, leaving one gap of about 3.5 m in the middle with a removable bollard, for emergencies and deliveries.${o.tram ? " The tram tracks stay clear: the closure stops on both sides of the tracks." : ""}
+3. The asphalt of the former road becomes a play surface: bold ground painting in large shapes (a long winding line, big circles, a hopscotch, stepping dots) — ${PAINT}.${o.tram ? " No paint on or between the tram tracks." : ""}
+4. On the former road, in loose groups (never in a line down the middle): 4 more planter modules, a few movable chairs, two small tables and one low wooden platform to sit and play on.
+
+ZONES:
+- FOREGROUND: the closure across the road.
+- CENTRE: the painted former road with loose groups of planters and furniture; nothing that looks like a lane.
+- LEFT and RIGHT: the sidewalks unchanged.
+- FAR END OF THE STREET: no cars; the painted surface fades out in the distance.${keepInfra}`;
+}
+
+export const PARKLET = {
+  name: "Parklet", cat: "People and play",
+  zone: "PARKING STRIP, mid-distance: one wooden parklet in two parking spaces.",
+  alone: (o) => o.parking
+    ? `Parklet: in the mid-distance, two parking spaces become a parklet: a wooden deck at sidewalk height, about 10 m long and as deep as the parking strip, resting on the asphalt. Along its edge with the traffic lane and both short ends, a wooden planter with grasses and flowers about 1 m high, with a bench built onto its inner side so people sit with their backs to the road. On the deck, two small tables with chairs. The side facing the sidewalk stays open. Remove the two cars in those spaces only. At least 5 m from any crossing; not in front of a door, shop entrance or garage.`
+    : `Parklet: there is no parking strip for a parklet here, so add nothing.`,
+  after: () => `Parklet: in the mid-distance, a wooden deck about 10 m long resting on the former road, next to the sidewalk, with a wooden planter edge with grasses and flowers on its outer side and both ends, a bench built onto the planter's inner side, and two small tables with chairs on the deck. Open towards the sidewalk. At least 5 m from any crossing.`,
+};

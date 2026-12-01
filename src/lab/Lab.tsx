@@ -21,6 +21,7 @@ export default function Lab() {
   const [cars, setCars] = useState<Cars>("calm");
   const [bikes, setBikes] = useState<Bikes>("none");
   const [picks, setPicks] = useState<string[]>([]);
+  const [mode, setMode] = useState<"permanent" | "temporary">("permanent");
   const [rules, setRules] = useState<LabRule[]>([]);
   const [prompts, setPrompts] = useState<{ system: string; steps: string[] }>({ system: "", steps: [] });
   const [rulesError, setRulesError] = useState("");
@@ -33,7 +34,7 @@ export default function Lab() {
   const [saving, setSaving] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const choices = useMemo(() => ({ cars, bikes, elements: picks, other: "" }), [cars, bikes, picks]);
+  const choices = useMemo(() => ({ cars, bikes: mode === "temporary" ? "none" : bikes, elements: picks, other: "", mode }), [cars, bikes, picks, mode]);
   const edited = Object.keys(ov).filter((k) => rules.some((r) => r.key === k && r.text !== ov[k]));
 
   useEffect(() => { fetch("/lab/photos.json").then((r) => r.json()).then(setPresets).catch(() => setPresets([])); }, []);
@@ -100,7 +101,7 @@ export default function Lab() {
   };
 
   const openSaved = async (t: SavedTest) => {
-    setCars(t.choices.cars); setBikes(t.choices.bikes); setPicks(t.choices.elements ?? []);
+    setCars(t.choices.cars); setBikes(t.choices.bikes); setPicks(t.choices.elements ?? []); setMode(t.choices.mode === "temporary" ? "temporary" : "permanent");
     setOv(t.overrides ?? {});
     await usePhoto(t.photo, t.photo, t.facts);
     setRun({ busy: false, step: 0, steps: 0, images: t.result_url ? [t.result_url] : [], error: "" });
@@ -149,14 +150,23 @@ export default function Lab() {
         <section className="lab-box">
           <h2>2 · Choices</h2>
           <div className="lab-row">
+            <fieldset><legend>How do you want to start?</legend>
+              <label><input type="radio" checked={mode === "permanent"} onChange={() => setMode("permanent")} /> Make it last (built)</label>
+              <label><input type="radio" checked={mode === "temporary"} onChange={() => setMode("temporary")} /> Try it out (temporary) · <i>draft</i></label>
+            </fieldset>
             <fieldset><legend>How much space for people?</legend>
               {CARS.map((c) => <label key={c.id}><input type="radio" checked={cars === c.id} onChange={() => pickCars(c.id)} /> {c.step}: {c.title}</label>)}
             </fieldset>
             <fieldset><legend>Add a bike lane?</legend>
-              {BIKES[cars].options.length ? BIKES[cars].options.map((b) => <label key={b.id}><input type="radio" checked={bikes === b.id} onChange={() => setBikes(b.id)} /> {b.title}</label>) : <p className="muted">{BIKES[cars].note}</p>}
+              {mode === "temporary" ? <p className="muted">Not in the temporary version yet.</p> : BIKES[cars].options.length ? BIKES[cars].options.map((b) => <label key={b.id}><input type="radio" checked={bikes === b.id} onChange={() => setBikes(b.id)} /> {b.title}</label>) : <p className="muted">{BIKES[cars].note}</p>}
             </fieldset>
           </div>
           <div className="lab-cats">
+            {mode === "temporary" && (
+              <fieldset><legend>Temporary only</legend>
+                <label><input type="checkbox" checked={picks.includes("parklet")} onChange={() => toggle("parklet")} /> Parklet</label>
+              </fieldset>
+            )}
             {CATEGORIES.map((c) => (
               <fieldset key={c.key}><legend>{c.name}</legend>
                 {c.items.map((i) => <label key={i.id}><input type="checkbox" checked={picks.includes(i.id)} onChange={() => toggle(i.id)} /> {i.title}</label>)}
@@ -231,7 +241,7 @@ export default function Lab() {
             <article key={t.id}>
               <img src={t.result_url} alt="" />
               <div>
-                <p><b>{t.author || "Someone"}</b> · {new Date(t.created_at).toLocaleDateString()} · {CARS.find((c) => c.id === t.choices?.cars)?.title}</p>
+                <p><b>{t.author || "Someone"}</b> · {new Date(t.created_at).toLocaleDateString()} · {t.choices?.mode === "temporary" ? "Try it out · " : ""}{CARS.find((c) => c.id === t.choices?.cars)?.title}</p>
                 {t.note && <p>{t.note}</p>}
                 <p className="muted">{Object.keys(t.overrides ?? {}).length ? `Edited: ${Object.keys(t.overrides).map((k) => ruleLabel(k).replace(/ \(.*\)$/, "") || k).join(", ")}` : "Current rules"}</p>
                 <button className="linkish" onClick={() => openSaved(t)}>Open this test</button>

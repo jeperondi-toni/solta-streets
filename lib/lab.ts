@@ -5,8 +5,9 @@
 import { buildPlan, elementWording, type Choices, type Step } from "./plan.js";
 import { SYSTEM, ELEMENTS as CALIBRATED, type Facts } from "./prompts.js";
 import { EXTRA } from "./extra.js";
+import { PARKLET } from "./temporary.js";
 
-const ELEMENTS = { ...EXTRA, ...CALIBRATED } as Record<string, any>;
+const ELEMENTS = { ...EXTRA, ...CALIBRATED, parklet: PARKLET } as Record<string, any>;
 
 export interface Rule { key: string; group: "Principles" | "Space for people" | "Bikes" | "Options"; label: string; text: string; status: "Tested" | "Draft" }
 
@@ -50,9 +51,10 @@ export function ruleList(facts: Facts, choices: Choices): Rule[] {
     }
   }
 
-  rules.push({ key: `scenario.${choices.cars}`, group: "Space for people", label: SCENARIO_LABEL[choices.cars], text: changesBlock(steps[0].prompt), status: "Tested" });
+  const temp = choices.mode === "temporary";
+  rules.push({ key: `scenario.${temp ? "temp." : ""}${choices.cars}`, group: "Space for people", label: (temp ? "Try it out · " : "") + SCENARIO_LABEL[choices.cars], text: changesBlock(steps[0].prompt), status: temp ? "Draft" : "Tested" });
 
-  const bikeStep = choices.cars === "keep" && (choices.bikes === "painted" || choices.bikes === "protected");
+  const bikeStep = !temp && choices.cars === "keep" && (choices.bikes === "painted" || choices.bikes === "protected");
   if (bikeStep) rules.push({ key: `bike.${choices.bikes}`, group: "Bikes", label: choices.bikes === "painted" ? "Painted bike lanes" : "Protected bike lanes", text: changesBlock(steps[1].prompt), status: choices.bikes === "painted" ? "Draft" : "Tested" });
 
   for (const id of choices.elements) {

@@ -34,6 +34,7 @@ export function parseChoices(c: any): Choices {
     bikes: ["none", "painted", "protected", "path", "nopath"].includes(c?.bikes) ? c.bikes : undefined,
     elements: Array.isArray(c?.elements) ? c.elements.filter((e: string) => (ELEMENT_IDS as string[]).includes(e)).slice(0, 15) : [],
     other: typeof c?.other === "string" ? c.other : "",
+    mode: c?.mode === "temporary" ? "temporary" : "permanent",
   };
 }
 

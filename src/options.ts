@@ -69,7 +69,6 @@ export const CATEGORIES: Category[] = [
   { key: "art", name: "Art", color: "#5B4BA8", icon: "M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z", items: [
     { id: "mural", title: "Mural", desc: "A painted blank wall, made with the community.", t: [R] },
     { id: "sculptures", title: "A sculpture", desc: "A sculpture or art piece in the street.", t: [H] },
-    { id: "artists", title: "Space for street artists", desc: "A small spot for music and performance.", t: [H] },
   ]},
 ];
 

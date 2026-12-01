@@ -67,12 +67,6 @@ export const EXTRA = {
     alone: () => `A sculpture: on the widest part of the sidewalk, in the mid-distance, one playful abstract sculpture about 2.5 m high in painted steel (warm red or ochre), on the paving, out of the walking path and at least 1.5 m from the kerb. No text, no figures of people or animals.`,
     after: () => `A sculpture: on the widened sidewalk, one playful abstract sculpture about 2.5 m high in painted steel (warm red or ochre), out of the walking path. No text, no figures.`,
   },
-  artists: {
-    name: "Space for street artists", cat: "Art",
-    zone: "WIDE SPOT: a small low wooden platform, empty.",
-    alone: () => `Space for street artists: on the widest part of the sidewalk, a small round wooden platform about 3 m wide and 20 cm high, with two simple wooden stools on it and a plug-in post beside it. Empty: no people, no instruments. Out of the walking path, not in front of doors or shops.`,
-    after: () => `Space for street artists: on the widened sidewalk, a small round wooden platform about 3 m wide and 20 cm high with two wooden stools, empty, out of the walking path.`,
-  },
   sharedbikes: {
     name: "Shared bikes and cargo bikes", cat: "Getting around",
     zone: "WIDE SPOT or ONE PARKING SPACE: a shared-bike station and cargo-bike spaces.",

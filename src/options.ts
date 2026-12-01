@@ -47,7 +47,7 @@ export const CATEGORIES: Category[] = [
   ]},
   { key: "people", name: "People and play", color: "#8E3B76", icon: "M6 8a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M3 19c0-3 3-5 6-5s6 2 6 5 M14.5 9a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0 M16 14c3 0 5 1.5 5 4.5", items: [
     { id: "sit", title: "Places to sit", desc: "Wooden benches with a backrest, facing the life of the street.", t: ALL },
-    { id: "play", title: "Something to play on", desc: "Logs, stumps and a beam to climb and balance on, away from cars.", t: ALL },
+    { id: "play", title: "Something to play on", desc: "Logs and stumps to climb on, behind a planter with a bench: parents sit with their backs to the road.", t: ALL },
     { id: "sports", title: "Sports in public space", desc: "A table-tennis table or outdoor fitness.", t: [R] },
   ]},
   { key: "move", name: "Getting around", color: "#1F5FA8", icon: "M5.5 17.5a3 3 0 1 0 0 .01 M18.5 17.5a3 3 0 1 0 0 .01 M5.5 17.5l4-8h6l3 8 M9.5 9.5L8 6H6 M15.5 9.5l-1.5-3.5h2.5", items: [

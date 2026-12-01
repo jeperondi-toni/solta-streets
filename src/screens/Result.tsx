@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Work } from "../App";
 import { checkImage, sendToChorus } from "../api";
 import { sideBySide, toJpeg } from "../image";
+import { zip } from "../zip";
 import { BIKES, CARS, ITEM } from "../options";
 import Header from "./Header";
 
@@ -97,6 +98,23 @@ export default function Result({ w, onShow, onChange, onAnother, openMenu }: { w
     setBusy("");
   };
 
+  // Every version of this photo in one ZIP: each as today / could be, side by side.
+  const downloadAll = async () => {
+    setBusy("all"); setMsg("");
+    try {
+      const base = (w.street || "my-street").replace(/[^\w-]+/g, "-").toLowerCase();
+      const files = [];
+      for (let i = 0; i < w.versions.length; i++) {
+        const img = await sideBySide(w.photo, w.versions[i].image, w.street);
+        files.push({ name: `${base}-version-${i + 1}.jpg`, data: new Uint8Array(await (await fetch(img)).arrayBuffer()) });
+      }
+      const url = URL.createObjectURL(zip(files));
+      const a = document.createElement("a"); a.href = url; a.download = `${base}-all-versions.zip`; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    } catch (e) { setMsg(`Could not make the download: ${(e as Error).message}`); }
+    setBusy("");
+  };
+
   // WhatsApp gets the image itself, not a link: on phones through the share sheet;
   // where a browser can't share files (most desktops), we download it and open WhatsApp with the text.
   const whatsapp = async () => {
@@ -139,6 +157,7 @@ export default function Result({ w, onShow, onChange, onAnother, openMenu }: { w
             <h2 id="share-t">Share it</h2>
             <div className="actions">
               <button className="btn small" onClick={download} disabled={!!busy}>Download</button>
+              {w.versions.length > 1 && <button className="btn ghost small" onClick={downloadAll} disabled={!!busy}>{busy === "all" ? "Preparing…" : `Download all ${w.versions.length}`}</button>}
               <button className="btn ghost small" onClick={whatsapp} disabled={!!busy}>WhatsApp</button>
             </div>
           </section>

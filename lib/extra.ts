@@ -25,17 +25,11 @@ export const EXTRA = {
     alone: () => `Green walls: on one or two blank walls without windows, climbing plants (ivy, Virginia creeper, wisteria) growing up on thin steel wires from a narrow planted strip at the foot of the wall, covering the lower two floors. Do not add, remove or move any window, door or opening. If there is no blank wall, add nothing.`,
     after: () => `Green walls: on one or two blank walls without windows, climbing plants on thin steel wires covering the lower two floors, from a narrow planted strip at the foot. Do not change any window or door. If there is no blank wall, add nothing.`,
   },
-  permeable: {
-    name: "Paving that lets water in", cat: "Climate",
-    zone: "PARKING STRIP AND SIDEWALKS: open-joint pavers with green joints.",
-    alone: (o: O) => `Paving that lets water in: ${o.parking ? "the parking strip is re-laid in grey concrete pavers with wide open joints, with grass and moss growing in the joints, so rain soaks in. " : "along the kerb edge of both sidewalks, strips about 1 m wide of grey pavers with wide open joints and grass growing in them, so rain soaks in. "}The rest of the sidewalks keeps its existing paving exactly. Same layout, same kerb line, same heights. The traffic lane stays as it is.`,
-    after: () => `Paving that lets water in: the parking spaces and the newly widened parts of the sidewalk get grey pavers with wide open joints and grass growing in them. The original sidewalks keep their existing paving exactly.`,
-  },
   depave: {
     name: "Less paving, more soil", cat: "Climate",
-    zone: "SIDEWALKS: strips of paving taken out and planted.",
-    alone: () => `Less paving, more soil: on both sidewalks, take out strips of paving along the kerb and around the existing trees and plant them with low shrubs, grasses and wildflowers in open soil, about 1 m wide, keeping at least 1.5 m clear walking path and every door, shop and garage access open.`,
-    after: () => `Less paving, more soil: on the widened sidewalks, take out more strips of paving and plant them with low shrubs, grasses and wildflowers in open soil, keeping 1.5 m clear walking path and every access open.`,
+    zone: "SIDEWALKS AND PARKING STRIP: planted strips and open-joint pavers.",
+    alone: (o: O) => `Less paving, more soil: on both sidewalks, take out strips of paving about 1 m wide along the kerb and around the existing trees, and plant them with low shrubs, grasses and wildflowers in open soil. ${o.parking ? "The parking strip is re-laid in grey concrete pavers with wide open joints, with grass growing in the joints, so rain soaks in. " : ""}Keep at least 1.5 m clear walking path and every door, shop and garage access open. The rest of the sidewalks keeps its existing paving exactly.`,
+    after: () => `Less paving, more soil: on the widened sidewalks, take out strips of paving and plant them with low shrubs, grasses and wildflowers in open soil; any remaining parking spaces get grey pavers with wide open joints and grass in them. Keep 1.5 m clear walking path and every access open. The original sidewalks keep their existing paving.`,
   },
   water: {
     name: "Water to cool down", cat: "Climate",
@@ -90,17 +84,5 @@ export const EXTRA = {
     zone: "KERB, mid-distance: one empty loading bay.",
     alone: (o: O) => `A loading spot: along the kerb in the mid-distance, one marked loading bay about 12 m long with a white dashed outline and a slim pole with a blank sign (no text). The bay is empty.${o.parking ? " It takes the place of two parking spaces; remove the cars there only." : ""}`,
     after: () => `A loading spot: along the edge of the lane, in the mid-distance, one marked loading bay about 12 m long where a van can stop, with a white dashed outline; the bay is empty.`,
-  },
-  bins: {
-    name: "Hidden bins", cat: "Tidy street",
-    zone: "SIDEWALKS: loose bins gone; two underground-container columns at the kerb.",
-    alone: () => `Hidden bins: remove every loose wheelie bin and rubbish bag from the sidewalks. Instead, at one spot along the kerb edge, 2 underground waste containers: only their slim dark steel drop-in columns, about 1.2 m high, stand above the paving, on a small steel plate flush with it. Never in front of doors, shops, garages or a crossing.`,
-    after: () => `Hidden bins: remove every loose wheelie bin and rubbish bag; at one spot along the edge of the lane, 2 slim dark steel drop-in columns of underground waste containers, about 1.2 m high. Never in front of doors, shops, garages or a crossing.`,
-  },
-  clutter: {
-    name: "Less clutter", cat: "Tidy street",
-    zone: "SIDEWALKS: fewer poles, posts and bollards.",
-    alone: () => `Less clutter: remove loose bollards, duplicate sign poles, empty posts and old boxes from the sidewalks, and continue the existing paving where they stood. Keep the street lights, traffic lights, the essential traffic signs and everything added above.`,
-    after: () => `Less clutter: remove loose bollards, duplicate sign poles and empty posts from the sidewalks; keep street lights, traffic lights and essential traffic signs.`,
   },
 };

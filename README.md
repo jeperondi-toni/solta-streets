@@ -13,7 +13,7 @@ can never break TYSS.
    need: street type, parked cars (none / along the kerb / angled), trees (both /
    left / right / none), tram or bus lane, one-line description. The user sees it
    on the choices page and can change it.
-3. **Choices** — "How much room for cars?" (Same traffic / Slow street / Car-free)
+3. **Choices** — "How much space for people?" (Better sidewalks / Wide sidewalks / A street for people)
    + the options with calibrated render rules + one free-text field.
 4. **Render** — `api/render.ts` runs one step at a time; the browser chains them.
    Step 1 renders the room-for-cars answer on the photo; then the other choices in

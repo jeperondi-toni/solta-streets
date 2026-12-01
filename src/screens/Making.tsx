@@ -19,7 +19,7 @@ export default function Making({ photo, progress, onRetry, onBack, openMenu }: {
           <>
             <h1 style={{ fontSize: 36 }}>Imagining your street…</h1>
             <div className="progress" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}><div style={{ width: `${Math.max(pct, 6)}%` }} /></div>
-            <p className="muted">{progress.step === 0 ? "Changing the room for cars first" : `Adding your choices · step ${Math.min(progress.step + 1, progress.steps)} of ${progress.steps}`}. This takes about 30 seconds a step.</p>
+            <p className="muted">{progress.step === 0 ? "Making space for people first" : `Adding your choices · step ${Math.min(progress.step + 1, progress.steps)} of ${progress.steps}`}. This takes about 30 seconds a step.</p>
           </>
         )}
       </main>

@@ -1,6 +1,6 @@
 // Turns what the user chose into the list of render steps.
 //
-// Step 1 always renders the "How much room for cars?" answer on the photo.
+// Step 1 always renders the "How much space for people?" answer on the photo.
 // The other choices follow in groups of up to 3, each on the previous result,
 // with the original photo sent as reference (attention budget: max 4 changes
 // per render). Rules: claude/MOBILITY_RENDER_RULES.md (Hidalgo project).

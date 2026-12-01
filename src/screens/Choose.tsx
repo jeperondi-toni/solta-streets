@@ -95,9 +95,9 @@ export default function Choose({ w, setW, onMake, onBack, openMenu }: {
         </aside>
 
         <div>
-          <h2 className="q">How much room for cars?</h2>
+          <h2 className="q">How much space for people?</h2>
           <p className="muted" style={{ marginTop: 0, marginBottom: 16 }}>Each step settles lanes and parking.</p>
-          <div className="radios" role="radiogroup" aria-label="How much room for cars?">
+          <div className="radios" role="radiogroup" aria-label="How much space for people?">
             {CARS.map((c) => (
               <button key={c.id} role="radio" aria-checked={w.cars === c.id} className="radio" onClick={() => setW((p) => ({ ...p, cars: c.id, bikes: DEFAULT_BIKES[c.id] }))}>
                 <span className="step">{c.step}</span><strong>{c.title}</strong><span>{c.desc}</span><span className="muted">{c.incl}</span>

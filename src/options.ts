@@ -5,7 +5,7 @@ export type StreetType = "residential" | "high";
 export type Cars = "keep" | "calm" | "carfree";
 export type Bikes = "none" | "painted" | "protected" | "path" | "nopath";
 
-/** The bike question that follows each answer to "How much room for cars?". */
+/** The bike question that follows each answer to "How much space for people?". */
 export const BIKES: Record<Cars, { question: string; note?: string; options: { id: Bikes; title: string; desc: string }[] }> = {
   keep: { question: "Add a bike lane?", options: [
     { id: "none", title: "No bike lanes", desc: "Bikes ride with the traffic, as today." },
@@ -21,9 +21,9 @@ export const BIKES: Record<Cars, { question: string; note?: string; options: { i
 export const DEFAULT_BIKES: Record<Cars, Bikes> = { keep: "none", calm: "none", carfree: "path" };
 
 export const CARS: { id: Cars; step: string; title: string; desc: string; incl: string }[] = [
-  { id: "keep", step: "1 · Small step", title: "Same traffic, better edges", desc: "Cars, tram and bikes as today. We improve the sidewalks around them.", incl: "Parking in small groups · gardens at the kerb" },
-  { id: "calm", step: "2 · Halfway", title: "Slow street", desc: "One slow lane where cars are guests. A little parking on one side; the other side becomes a wide sidewalk.", incl: "Raised crossing · wider sidewalks" },
-  { id: "carfree", step: "3 · The big change", title: "Car-free", desc: "A level street for people. Deliveries at set hours.", incl: "No kerbs · no parking · tram kept" },
+  { id: "keep", step: "1 · A bit more", title: "Better sidewalks", desc: "The sidewalks become greener and nicer to walk and stay on. Traffic stays as today.", incl: "Gardens at the kerb · parking in small groups" },
+  { id: "calm", step: "2 · Much more", title: "Wide sidewalks", desc: "One side of the street becomes a wide sidewalk to sit, play and meet. Cars drive slowly, as guests, with a little parking on the other side.", incl: "Wide sidewalk · raised crossing" },
+  { id: "carfree", step: "3 · All of it", title: "A street for people", desc: "The whole street is for walking, playing and meeting. Deliveries at set hours.", incl: "Level street · no parking · tram kept" },
 ];
 
 export interface Item { id: string; title: string; desc: string; t: StreetType[]; learn?: string; note?: string } // note: shown only on the choices page // learn: link to best practices (to come)
@@ -41,8 +41,7 @@ export const CATEGORIES: Category[] = [
     { id: "greenwalls", title: "Green walls", desc: "Climbing plants on blank walls.", t: ALL },
   ]},
   { key: "climate", name: "Climate", color: "#0E6E78", icon: "M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z", items: [
-    { id: "permeable", title: "Paving that lets water in", desc: "Open-joint stones instead of asphalt.", t: ALL },
-    { id: "depave", title: "Less paving, more soil", desc: "Strips of paving taken out and planted.", t: [R] },
+    { id: "depave", title: "Less paving, more soil", desc: "Paving taken out and planted, so rain soaks into the ground.", t: ALL },
     { id: "shade", title: "Shade sails", desc: "Light canopies over a place to sit.", t: [H] },
     { id: "water", title: "Water to cool down", desc: "A drinking fountain and a water play spot.", t: [H] },
   ]},
@@ -56,10 +55,6 @@ export const CATEGORIES: Category[] = [
     { id: "stop", title: "A better bus or tram stop", desc: "A shelter with a green roof, a bench and some planting.", t: [H] },
     { id: "sharedbikes", title: "Shared bikes and cargo bikes", desc: "A station for shared bikes and spaces for cargo bikes.", t: ALL },
     { id: "loading", title: "A loading spot", desc: "A marked bay where vans can stop to deliver.", t: [H] },
-  ]},
-  { key: "tidy", name: "Tidy street", color: "#5E6B5A", icon: "M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 11v6 M14 11v6", items: [
-    { id: "bins", title: "Hidden bins", desc: "Underground containers instead of bins and bags on the sidewalk.", t: ALL },
-    { id: "clutter", title: "Less clutter", desc: "Fewer poles, posts and bollards on the sidewalk.", t: ALL },
   ]},
   { key: "safety", name: "Safety", color: "#B4521A", icon: "M12 3l7 3v6c0 4-3 7-7 9c-4-2-7-5-7-9V6z M9 12l2 2 4-4", items: [
     { id: "crossing", title: "A safe crossing", desc: "A clear crossing with no parked cars around it.", t: ALL },
@@ -79,8 +74,8 @@ export const CATEGORIES: Category[] = [
 ];
 
 export const ORDER: Record<StreetType, string[]> = {
-  high: ["business", "people", "green", "move", "climate", "tidy", "safety", "art"],
-  residential: ["green", "people", "move", "safety", "climate", "tidy", "art", "business"],
+  high: ["business", "people", "green", "move", "climate", "safety", "art"],
+  residential: ["green", "people", "move", "safety", "climate", "art", "business"],
 };
 
 export const ITEM = Object.fromEntries(CATEGORIES.flatMap((c) => c.items.map((i) => [i.id, i])));

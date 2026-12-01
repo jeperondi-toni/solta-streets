@@ -15,7 +15,7 @@ export const BIKES: Record<Cars, { question: string; note?: string; options: { i
   calm: { question: "Add a bike lane?", note: "In a slow street, bikes share the lane with cars at the same calm speed — no separate lane needed.", options: [] },
   carfree: { question: "Add a bike lane?", options: [
     { id: "nopath", title: "No bike lane", desc: "The whole street is for people on foot." },
-    { id: "path", title: "A quiet bike path", desc: "One narrow path in the paving; the rest is for walking." },
+    { id: "path", title: "A quiet bike path", desc: "One narrow path along one side; the rest is for walking." },
   ]},
 };
 export const DEFAULT_BIKES: Record<Cars, Bikes> = { keep: "none", calm: "none", carfree: "path" };

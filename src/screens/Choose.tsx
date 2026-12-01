@@ -127,7 +127,7 @@ export default function Choose({ w, setW, onMake, onBack, openMenu }: {
           <p className="muted" style={{ marginTop: 0, marginBottom: 16 }}>We picked a few that suit your street. Add or remove what you like.</p>
           {ORDER[type].map((key) => {
             const c = CATEGORIES.find((x) => x.key === key)!;
-            const items = [...c.items].sort((a, b) => Number(b.t.includes(type)) - Number(a.t.includes(type)));
+            const items = c.items.filter((i) => !(w.cars === "carfree" && i.id === "crossing")).sort((a, b) => Number(b.t.includes(type)) - Number(a.t.includes(type)));
             const isOpen = openCats.includes(key);
             const chosen = items.filter((i) => w.picks.includes(i.id)).length;
             return (

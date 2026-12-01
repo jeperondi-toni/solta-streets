@@ -51,7 +51,8 @@ export function buildPlan(facts: Facts, choices: Choices): Step[] {
     steps.push({ prompt: bikeLanes(facts, choices.bikes, sc.keepInfra, sc.keepClear) + ENDING, withReference: true });
   }
 
-  const els = choices.elements.filter((e) => e in ELEMENTS);
+  // A car-free street needs no crossing (it is level and has no traffic).
+  const els = choices.elements.filter((e) => e in ELEMENTS && !(choices.cars === "carfree" && e === "crossing"));
   const other = choices.other ? clean(choices.other) : "";
   const groups: { ids: ElementId[]; other?: string }[] = [];
   for (let i = 0; i < els.length; i += GROUP) groups.push({ ids: els.slice(i, i + GROUP) });
@@ -95,7 +96,7 @@ ${zones}${zones ? "\n" : ""}- Everything else exactly as in IMAGE 1.${sc.keepInf
   // original photo (IMAGE 2), so every step says it among the critical rules.
   if (choices.cars === "carfree") {
     for (const st of steps) {
-      st.prompt = st.prompt.replace("CRITICAL GEOMETRY RULES — NON-NEGOTIABLE:\n", "CRITICAL GEOMETRY RULES — NON-NEGOTIABLE:\nCAR-FREE STREET: there is NO car, van, truck or motorbike anywhere in the image — not parked, not moving, not far down the street. Remove every vehicle you can see, however small. The cars in the original photo (IMAGE 2) must never come back.\n");
+      st.prompt = st.prompt.replace("CRITICAL GEOMETRY RULES — NON-NEGOTIABLE:\n", "CRITICAL GEOMETRY RULES — NON-NEGOTIABLE:\nCAR-FREE STREET: there is NO car, van, truck or motorbike anywhere in the image — not parked, not moving, not far down the street. Remove every vehicle you can see, however small. The cars in the original photo (IMAGE 2) must never come back.\nNO ROAD SHAPE: the street must not look like a road for cars: no kerbs, no lane down the middle, no zebra crossings, no white road markings, and no planted strips, bollards or benches lining a channel down the centre. Trees, planting and benches stand in loose groups on the open paving.\n");
     }
   }
 

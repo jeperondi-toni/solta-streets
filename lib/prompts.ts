@@ -106,10 +106,11 @@ ZONES:
   const s3 = `CHANGES TO MAKE:
 1. Car-free street: remove every car, parked and moving, along the whole visible stretch, including the cars far down the street. Remove all lane markings and parking signs.
 2. Make the street ONE LEVEL from facade to facade: remove both kerbs completely. The old roadway and both sidewalks become one flat surface at the same height, paved with the same light grey stone pavers from the buildings on the left to the buildings on the right. No step, no kerb line, no drop anywhere across the street.
-3. One quiet bike path down the middle: a two-way path about 2.2 m wide, paved flush in the SAME stone as the rest of the street, only a slightly darker grey, with small white bike symbols painted every 15 m. No red or coloured surface, no kerb, no raised edge. Most of the street width stays for people walking.${o.tram ? " The bike path runs beside the tram tracks, never on them." : ""}${trees}
+3. One quiet bike path on ONE side only: a two-way path about 2 m wide, running along the line where the RIGHT kerb used to be, paved flush in the SAME stone as the rest of the street, only a slightly darker grey, with small white bike symbols painted every 15 m. No red or coloured surface, no kerb, no raised edge, and no planted strips, posts or lines along it. The CENTRE of the street is NOT a lane: it is open paving for walking, sitting and playing, and must not look like a road.${o.tram ? " The bike path runs beside the tram tracks, never on them." : ""}${trees}
 
 ZONES:
-- CENTRE: the darker grey bike path, full visible length, narrow compared to the walking area, smaller with perspective.
+- RIGHT: the narrow darker grey bike path where the right kerb used to be, full visible length, smaller with perspective.
+- CENTRE: open level paving for people, with nothing that looks like a road: no lane, no kerbs, no markings.
 - LEFT and RIGHT: the level walking area, one paving material up to the buildings.
 - FAR END OF THE STREET: cars removed, the same level paving continues.${keepInfra}${keepClear}`;
   return { intro, keepInfra, keepClear, s1, s2, s3, keep: intro + s1, calm: intro + s2, carfree: intro + s3 };

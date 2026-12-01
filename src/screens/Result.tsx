@@ -62,7 +62,7 @@ export default function Result({ w, onShow, onChange, onAnother, openMenu }: { w
   const bike = BIKES[w.cars].options.find((o) => o.id === w.bikes && o.id !== "none" && o.id !== "path");
   const items = [
     ...(bike ? [{ id: "bikes", title: bike.title, desc: bike.desc }] : []),
-    ...w.picks.map((id) => ({ id, title: ITEM[id]?.title ?? id, desc: ITEM[id]?.desc ?? "" })),
+    ...w.picks.filter((id) => !(w.cars === "carfree" && id === "crossing")).map((id) => ({ id, title: ITEM[id]?.title ?? id, desc: ITEM[id]?.desc ?? "" })),
     ...(w.other.trim() ? [{ id: "other", title: "Your idea", desc: w.other.trim() }] : []),
   ];
   const cache = useRef<Record<string, Record<string, boolean>>>({});

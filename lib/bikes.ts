@@ -25,6 +25,6 @@ ${kind === "painted" ? "- LEFT and RIGHT, on the road along the kerbs: the bike 
 
 export function carfreeNoPath(s3) {
   return s3
-    .replace(/3\. One quiet bike path down the middle:[^\n]*/, "3. No bike path: the whole level surface is for people walking, with no lines, symbols or differently coloured strips.")
-    .replace(/- CENTRE: the darker grey bike path[^\n]*\n/, "");
+    .replace(/3\. One quiet bike path on ONE side only:[^\n]*/, "3. No bike path: the whole level surface is for people walking, with no lines, symbols or differently coloured strips.")
+    .replace(/- RIGHT: the narrow darker grey bike path[^\n]*\n/, "");
 }

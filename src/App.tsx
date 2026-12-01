@@ -49,7 +49,7 @@ export default function App() {
     if (!w.facts) return;
     setScreen("making");
     setProgress({ step: 0, steps: 1, error: "" });
-    const choices = { cars: w.cars, bikes: w.bikes, elements: w.picks, other: w.other };
+    const choices = { cars: w.cars, bikes: w.bikes, elements: w.picks.filter((p) => !(w.cars === "carfree" && p === "crossing")), other: w.other };
     try {
       let r = await renderStep(w.facts, choices, 0, w.photo);
       let image = r.image;

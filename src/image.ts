@@ -1,7 +1,7 @@
 // Image helpers that run in the browser.
 
 export async function loadImage(src: string): Promise<HTMLImageElement> {
-  return new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => bad(new Error("Could not open this image")); i.src = src; });
+  return new Promise((ok, bad) => { const i = new Image(); if (/^https?:/.test(src)) i.crossOrigin = "anonymous"; i.onload = () => ok(i); i.onerror = () => bad(new Error("Could not open this image")); i.src = src; });
 }
 
 /** Resize to at most `max` px on the long side and return a JPEG data URL. */

@@ -33,6 +33,14 @@ const GROUP = 3;
 
 const clean = (t: string) => t.replace(/[`<>{}]/g, "").replace(/\s+/g, " ").trim().slice(0, 240);
 
+export function elementWording(facts: Facts, choices: Choices, id: ElementId): string {
+  const el = ELEMENTS[id];
+  // With bike lanes on "Same traffic", play never takes over a parking strip (that's where the bike track goes):
+  // it uses the building-side version.
+  if (id === "play" && choices.cars === "keep" && (choices.bikes === "painted" || choices.bikes === "protected")) return el.alone({ ...facts, parking: false });
+  return choices.cars === "keep" ? el.alone(facts) : el.after(facts);
+}
+
 export function buildPlan(facts: Facts, choices: Choices): Step[] {
   const sc = scenarioPrompts(facts);
   const carfree = choices.bikes === "nopath" ? sc.intro + carfreeNoPath(sc.s3) : sc.carfree;
@@ -55,13 +63,7 @@ export function buildPlan(facts: Facts, choices: Choices): Step[] {
 
   // "Same traffic" keeps the street as it is, so elements use their stand-alone
   // wording; Slow street and Car-free have widened sidewalks to place them on.
-  const wording = (id: ElementId) => {
-    const el = ELEMENTS[id];
-    // With bike lanes on "Same traffic", play never takes over a parking strip (that's where the bike track goes):
-    // it uses the building-side version.
-    if (id === "play" && choices.cars === "keep" && (choices.bikes === "painted" || choices.bikes === "protected")) return el.alone({ ...facts, parking: false });
-    return choices.cars === "keep" ? el.alone(facts) : el.after(facts);
-  };
+  const wording = (id: ElementId) => elementWording(facts, choices, id);
 
   for (const g of groups) {
     const lines = g.ids.map((id, i) => `${i + 1}. ${wording(id)}`);

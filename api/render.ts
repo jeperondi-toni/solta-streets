@@ -6,15 +6,16 @@
 // Prompts are built here on the server from the choices, never sent by the client.
 
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { buildPlan, ELEMENT_IDS, type Choices } from "../lib/plan.js";
-import { SYSTEM, type Facts } from "../lib/prompts.js";
+import { ELEMENT_IDS, type Choices } from "../lib/plan.js";
+import { labPlan } from "../lib/lab.js";
+import { type Facts } from "../lib/prompts.js";
 import { callGemini, IMAGE_MODEL, splitDataUrl, UpstreamError } from "../lib/gemini.js";
 
 export const config = { maxDuration: 60 };
 
 const MAX_B64 = 4_300_000; // two images must stay under Vercel's ~4.5 MB body limit
 
-function parseFacts(f: any): Facts {
+export function parseFacts(f: any): Facts {
   return {
     type: f?.type === "high" ? "high" : "residential",
     parking: f?.parking === "parallel" || f?.parking === "angled" ? f.parking : false,
@@ -27,7 +28,7 @@ function parseFacts(f: any): Facts {
   };
 }
 
-function parseChoices(c: any): Choices {
+export function parseChoices(c: any): Choices {
   return {
     cars: c?.cars === "keep" || c?.cars === "calm" ? c.cars : "carfree",
     bikes: ["none", "painted", "protected", "path", "nopath"].includes(c?.bikes) ? c.bikes : undefined,
@@ -38,11 +39,14 @@ function parseChoices(c: any): Choices {
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "POST") return res.status(405).json({ error: "Use POST" });
-  const { facts, choices, step = 0, image, reference } = (req.body ?? {}) as any;
+  const { facts, choices, step = 0, image, reference, overrides } = (req.body ?? {}) as any;
   if (typeof image !== "string" || !image) return res.status(400).json({ error: "image is required" });
   if (image.length + (reference?.length ?? 0) > MAX_B64) return res.status(413).json({ error: "Images are too large" });
 
-  const plan = buildPlan(parseFacts(facts), parseChoices(choices));
+  // Rule lab: edited rules (text only, size-limited) replace the default ones.
+  const ov: Record<string, string> = {};
+  if (overrides && typeof overrides === "object") for (const [k, v] of Object.entries(overrides).slice(0, 40)) if (typeof v === "string" && v.length <= 6000) ov[k] = v;
+  const { system, steps: plan } = labPlan(parseFacts(facts), parseChoices(choices), ov);
   const s = plan[Number(step)];
   if (!s) return res.status(400).json({ error: `No step ${step}; the plan has ${plan.length}` });
   if (s.withReference && typeof reference !== "string") return res.status(400).json({ error: "reference photo is required from step 2 on" });
@@ -53,7 +57,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   try {
     const result = await callGemini(IMAGE_MODEL, {
-      systemInstruction: { parts: [{ text: SYSTEM }] },
+      systemInstruction: { parts: [{ text: system }] },
       contents: [{ parts }],
       generationConfig: { responseModalities: ["IMAGE", "TEXT"], temperature: 0.2 },
     });

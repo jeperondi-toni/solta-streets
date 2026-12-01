@@ -22,7 +22,7 @@ export const DEFAULT_BIKES: Record<Cars, Bikes> = { keep: "none", calm: "none", 
 
 export const CARS: { id: Cars; step: string; title: string; desc: string; incl: string }[] = [
   { id: "keep", step: "1 · A bit more", title: "Better sidewalks", desc: "The sidewalks become greener and nicer to walk and stay on. Traffic stays as today.", incl: "Gardens at the kerb · parking in small groups" },
-  { id: "calm", step: "2 · Much more", title: "Wide sidewalks", desc: "One side of the street becomes a wide sidewalk to sit, play and meet. Cars drive slowly, as guests, with a little parking on the other side.", incl: "Wide sidewalk · raised crossing" },
+  { id: "calm", step: "2 · Much more", title: "Wide sidewalks, slow street", desc: "One side of the street becomes a wide sidewalk to sit, play and meet. Cars drive slowly, as guests, with a little parking on the other side.", incl: "Wide sidewalk · raised crossing" },
   { id: "carfree", step: "3 · All of it", title: "A street for people", desc: "The whole street is for walking, playing and meeting. Deliveries at set hours.", incl: "Level street · no parking · tram kept" },
 ];
 

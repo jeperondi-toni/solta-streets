@@ -8,7 +8,7 @@
 import { ELEMENTS as CALIBRATED, ENDING, scenarioPrompts, type Facts } from "./prompts.js";
 import { EXTRA } from "./extra.js";
 import { bikeLanes, carfreeNoPath } from "./bikes.js";
-import { PARKLET, TEMPORARY_RULE, temporaryScenario } from "./temporary.js";
+import { PARKLET, TEMP_ELEMENTS, TEMPORARY_RULE, temporaryScenario } from "./temporary.js";
 
 // Calibrated rules win over first drafts when both exist.
 const ELEMENTS = { ...EXTRA, ...CALIBRATED, parklet: PARKLET } as Record<string, any>;
@@ -36,7 +36,7 @@ const GROUP = 3;
 const clean = (t: string) => t.replace(/[`<>{}]/g, "").replace(/\s+/g, " ").trim().slice(0, 240);
 
 export function elementWording(facts: Facts, choices: Choices, id: ElementId): string {
-  const el = ELEMENTS[id];
+  const el = choices.mode === "temporary" && id in TEMP_ELEMENTS ? (TEMP_ELEMENTS as any)[id] : ELEMENTS[id];
   // With bike lanes on "Same traffic", play never takes over a parking strip (that's where the bike track goes):
   // it uses the building-side version.
   if (id === "play" && choices.cars === "keep" && (choices.bikes === "painted" || choices.bikes === "protected")) return el.alone({ ...facts, parking: false });
@@ -57,7 +57,7 @@ export function buildPlan(facts: Facts, choices: Choices): Step[] {
 
   // A car-free street needs no crossing (it is level and has no traffic).
   // Built options are not part of the temporary version (Jess, 2 Dec).
-  const NOT_TEMPORARY = ["raingarden", "depave", "stop", "shopsasis"];
+  const NOT_TEMPORARY = ["raingarden", "depave", "stop", "shopsasis", "sculpture"];
   const els = choices.elements.filter((e) => e in ELEMENTS && !(choices.cars === "carfree" && e === "crossing") && !(choices.mode === "temporary" && NOT_TEMPORARY.includes(e)));
   const other = choices.other ? clean(choices.other) : "";
   const groups: { ids: ElementId[]; other?: string }[] = [];
@@ -75,7 +75,7 @@ export function buildPlan(facts: Facts, choices: Choices): Step[] {
   for (const g of groups) {
     const lines = g.ids.map((id, i) => `${i + 1}. ${wording(id)}`);
     if (g.other) lines.push(`${lines.length + 1}. The person also asked for: "${g.other}". Add it only if it fits the street and these rules; keep it small and realistic.`);
-    const zones = g.ids.map((id) => `- ${(ELEMENTS[id] as any).zone}`).join("\n");
+    const zones = g.ids.map((id) => `- ${(choices.mode === "temporary" && id in TEMP_ELEMENTS ? (TEMP_ELEMENTS as any)[id] : ELEMENTS[id]).zone}`).join("\n");
     const prompt = `You receive two images. IMAGE 1 is the street after earlier rounds of changes. IMAGE 2 is the original photo, for reference only: use it to check that the buildings, the street width and the existing trees are unchanged. Edit IMAGE 1 only.
 
 KEEP: everything already changed in IMAGE 1 stays exactly as it is: the lane, its paving, the bike lanes, the parking, the rain gardens, the crossing, the widened sidewalks and anything added before.

@@ -87,4 +87,4 @@ export function defaultPicks(type: StreetType) {
 }
 
 /** Options that are built into the street, so they are not offered in "Try it out" (Jess, 2 Dec). */
-export const NOT_TEMPORARY = ["raingarden", "depave", "stop", "shopsasis"];
+export const NOT_TEMPORARY = ["raingarden", "depave", "stop", "shopsasis", "sculpture"];

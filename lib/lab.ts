@@ -59,7 +59,7 @@ export function ruleList(facts: Facts, choices: Choices): Rule[] {
 
   for (const id of choices.elements) {
     if (!(id in ELEMENTS)) continue;
-    rules.push({ key: `el.${id}`, group: "Options", label: `${ELEMENTS[id].name} (${choices.cars === "keep" ? "on today's street" : "on the widened sidewalk"})`, text: elementWording(facts, choices, id), status: id in CALIBRATED ? "Tested" : "Draft" });
+    rules.push({ key: `el.${id}`, group: "Options", label: `${ELEMENTS[id].name} (${choices.cars === "keep" ? "on today's street" : "on the widened sidewalk"})`, text: elementWording(facts, choices, id), status: id in CALIBRATED && !(temp && ["water", "sports", "light"].includes(id)) ? "Tested" : "Draft" });
   }
   return rules;
 }

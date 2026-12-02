@@ -65,3 +65,25 @@ export const PARKLET = {
     : `Parklet: there is no parking strip for a parklet here, so add nothing.`,
   after: () => `Parklet: in the mid-distance, a wooden deck about 10 m long resting on the former road, next to the sidewalk, with a wooden planter edge with grasses and flowers on its outer side and both ends, a bench built onto the planter's inner side, and two small tables with chairs on the deck. Open towards the sidewalk. At least 5 m from any crossing.`,
 };
+
+// Temporary versions of options that are built in the permanent version (Jess, 2 Dec).
+export const TEMP_ELEMENTS = {
+  water: {
+    name: "Water to cool down", cat: "Climate",
+    zone: "WIDEST SPOT, away from the road: a mobile water point.",
+    alone: () => `Water to cool down: on the widest part of the sidewalk, away from the road, a mobile water point: a dark green metal drinking-water stand about 1 m high on a small base, connected by a hose to the nearest building, with a low wooden tub of water plants beside it. Nothing set into the ground.`,
+    after: () => `Water to cool down: on the space for people, away from any lane, a mobile water point: a dark green metal drinking-water stand about 1 m high on a small base, and a low wooden tub of water plants beside it. Nothing set into the ground.`,
+  },
+  sports: {
+    name: "Sports in public space", cat: "People and play",
+    zone: "ASPHALT SPACE FOR PEOPLE: a painted court.",
+    alone: () => `Sports in public space: on the widest part of the sidewalk, along the building side, a painted mini court for ball games: white lines and a soft blue fill in matte street paint, about 4 by 8 m, with one movable mini goal. Never next to the road.`,
+    after: () => `Sports in public space: on the painted space for people, away from any lane, a mini court for ball games painted on the asphalt: white lines and a soft blue fill in matte street paint, about 6 by 12 m, with two movable mini goals.`,
+  },
+  light: {
+    name: "Good lighting", cat: "Safety",
+    zone: "OVERHEAD, mid-distance: festoon lights.",
+    alone: () => `Good lighting: festoon lights (strings of small round bulbs) hung in gentle loops between the existing lamp posts and trees along both sidewalks, about 4–5 m above the ground, shown switched off by day. Nothing fixed to the facades; existing street lights kept.`,
+    after: () => `Good lighting: festoon lights (strings of small round bulbs) hung in gentle loops between the existing lamp posts and trees over the space for people, about 4–5 m above the ground, shown switched off by day. Nothing fixed to the facades.`,
+  },
+};

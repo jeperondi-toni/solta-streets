@@ -85,3 +85,6 @@ export function defaultPicks(type: StreetType) {
     .map((k) => CATEGORIES.find((c) => c.key === k)!.items.find((i) => i.t.includes(type))?.id)
     .filter(Boolean) as string[];
 }
+
+/** Options that are built into the street, so they are not offered in "Try it out" (Jess, 2 Dec). */
+export const NOT_TEMPORARY = ["raingarden", "depave", "stop", "shopsasis"];

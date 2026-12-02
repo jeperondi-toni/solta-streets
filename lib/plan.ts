@@ -56,7 +56,9 @@ export function buildPlan(facts: Facts, choices: Choices): Step[] {
   }
 
   // A car-free street needs no crossing (it is level and has no traffic).
-  const els = choices.elements.filter((e) => e in ELEMENTS && !(choices.cars === "carfree" && e === "crossing"));
+  // Built options are not part of the temporary version (Jess, 2 Dec).
+  const NOT_TEMPORARY = ["raingarden", "depave", "stop", "shopsasis"];
+  const els = choices.elements.filter((e) => e in ELEMENTS && !(choices.cars === "carfree" && e === "crossing") && !(choices.mode === "temporary" && NOT_TEMPORARY.includes(e)));
   const other = choices.other ? clean(choices.other) : "";
   const groups: { ids: ElementId[]; other?: string }[] = [];
   for (let i = 0; i < els.length; i += GROUP) groups.push({ ids: els.slice(i, i + GROUP) });

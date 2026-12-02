@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { labRules, readStreet, renderStep, type Facts, type LabRule } from "../api";
 import { fileToJpeg, toJpeg } from "../image";
-import { BIKES, CARS, CATEGORIES, DEFAULT_BIKES, type Bikes, type Cars } from "../options";
+import { BIKES, CARS, CATEGORIES, DEFAULT_BIKES, NOT_TEMPORARY, type Bikes, type Cars } from "../options";
 import { listTests, saveTest, uploadImage, type SavedTest } from "./store";
 
 interface Preset { id: string; title: string; src: string; facts: Facts }
@@ -34,7 +34,7 @@ export default function Lab() {
   const [saving, setSaving] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const choices = useMemo(() => ({ cars, bikes: mode === "temporary" ? "none" : bikes, elements: picks, other: "", mode }), [cars, bikes, picks, mode]);
+  const choices = useMemo(() => ({ cars, bikes: mode === "temporary" ? "none" : bikes, elements: mode === "temporary" ? picks.filter((p) => !NOT_TEMPORARY.includes(p)) : picks.filter((p) => p !== "parklet"), other: "", mode }), [cars, bikes, picks, mode]);
   const edited = Object.keys(ov).filter((k) => rules.some((r) => r.key === k && r.text !== ov[k]));
 
   useEffect(() => { fetch("/lab/photos.json").then((r) => r.json()).then(setPresets).catch(() => setPresets([])); }, []);
@@ -169,7 +169,7 @@ export default function Lab() {
             )}
             {CATEGORIES.map((c) => (
               <fieldset key={c.key}><legend>{c.name}</legend>
-                {c.items.map((i) => <label key={i.id}><input type="checkbox" checked={picks.includes(i.id)} onChange={() => toggle(i.id)} /> {i.title}</label>)}
+                {c.items.filter((i) => !(mode === "temporary" && NOT_TEMPORARY.includes(i.id))).map((i) => <label key={i.id}><input type="checkbox" checked={picks.includes(i.id)} onChange={() => toggle(i.id)} /> {i.title}</label>)}
               </fieldset>
             ))}
           </div>

@@ -9,7 +9,7 @@
 const MODULE = "wooden planter modules (natural slatted wood, about 1.2 m by 2.4 m and 50 cm high, each with a small multi-stem tree and low grasses and flowering perennials, the wooden edges wide enough to sit on)";
 const PAINT = "flat matte paint on the asphalt in a calm, hand-made pattern of large simple shapes (circles, wide stripes, dots) in terracotta, ochre, sage green and soft blue, covering roughly half of the area with the grey asphalt clearly visible between the shapes, slightly worn like real street paint — not glossy, not cartoon-like, no grass, gravel or stones";
 
-export const TEMPORARY_RULE = "TEMPORARY, NOT BUILT: everything new rests on top of the existing street and could be taken away in a day. No kerb is moved, removed or rebuilt; no paving is replaced; nothing is dug; no tree is planted in the ground (trees stand in large wooden planters). New things are paint on the asphalt, wooden planter modules, flexible white bollards, wooden platforms and movable furniture.";
+export const TEMPORARY_RULE = "TEMPORARY, NOT BUILT: everything new rests on top of the existing street and could be taken away in a day. No kerb is moved, removed or rebuilt; no paving is replaced; nothing is dug; no tree is planted in the ground (trees stand in large wooden planters). The sidewalks, their paving and kerbs stay exactly as in the original photo in every step. New things are paint on the asphalt, wooden planter modules, flexible white bollards, wooden platforms and movable furniture.";
 
 export function temporaryScenario(o, cars, keepInfra) {
   const L = o.parking && (o.parkSide === "left" || o.parkSide === "right") ? o.parkSide.toUpperCase() : o.treeSide === "right" ? "RIGHT" : "LEFT";
@@ -57,17 +57,47 @@ ZONES:
 - FAR END OF THE STREET: no cars; the painted surface fades out in the distance.${keepInfra}`;
 }
 
+// Jess, 2 Dec (lab): the model put the planter on the sidewalk side. The order is spelled out.
+const EDGE = "A wooden planter about 1 m high with grasses and flowers runs along the side that faces the cars and around both short ends, with a bench built onto its inner side so people sit with their backs to the road. Order from the road to the buildings: traffic lane, then the planter with the bench, then the deck, then the sidewalk, then the buildings. The side facing the sidewalk has NO planter, rail or step: the deck joins the sidewalk directly and stays fully open to it.";
+
 export const PARKLET = {
   name: "Parklet", cat: "People and play",
   zone: "PARKING STRIP, mid-distance: one wooden parklet in two parking spaces.",
   alone: (o) => o.parking
-    ? `Parklet: in the mid-distance, two parking spaces become a parklet: a wooden deck at sidewalk height, about 10 m long and as deep as the parking strip, resting on the asphalt. Along its edge with the traffic lane and both short ends, a wooden planter with grasses and flowers about 1 m high, with a bench built onto its inner side so people sit with their backs to the road. On the deck, two small tables with chairs. The side facing the sidewalk stays open. Remove the two cars in those spaces only. At least 5 m from any crossing; not in front of a door, shop entrance or garage.`
+    ? `Parklet: in the mid-distance, two parking spaces become a parklet: a wooden deck at sidewalk height, about 10 m long and as deep as the parking strip, resting on the asphalt. ${EDGE} On the deck, two small tables with chairs. Remove the two cars in those spaces only. At least 5 m from any crossing; not in front of a door, shop entrance or garage.`
     : `Parklet: there is no parking strip for a parklet here, so add nothing.`,
-  after: () => `Parklet: in the mid-distance, a wooden deck about 10 m long resting on the former road, next to the sidewalk, with a wooden planter edge with grasses and flowers on its outer side and both ends, a bench built onto the planter's inner side, and two small tables with chairs on the deck. Open towards the sidewalk. At least 5 m from any crossing.`,
+  after: () => `Parklet: in the mid-distance, a wooden deck about 10 m long resting on the former road, right next to the sidewalk. ${EDGE} Two small tables with chairs on the deck. At least 5 m from any crossing.`,
 };
 
 // Temporary versions of options that are built in the permanent version (Jess, 2 Dec).
+const PLAY_KIT = "a temporary play area painted on the asphalt — a hopscotch, a small maze, a trail of stepping dots and a spiral, in flat matte street paint (terracotta, ochre, sage green, soft blue), slightly worn, grey asphalt visible between the shapes — with loose play parts on it: a few wooden crates, large soft-edged wooden blocks and one wooden storage chest. Nothing fixed, nothing above 1 m, no grass, gravel, bark or stones";
+
 export const TEMP_ELEMENTS = {
+  // Jess, 2 Dec: the play spot of the built version is too fixed; this one is painted and loose.
+  play: {
+    name: "Something to play on", cat: "People and play",
+    zone: "PARKING STRIP or space for people, mid-distance: painted play area behind planters.",
+    alone: (o) => o.parking
+      ? `Something to play on: in the mid-distance, on the side without a bike lane, two parking spaces (about 10 m) become ${PLAY_KIT}. Remove the two cars in those spaces only. Along the side facing the cars and both short ends, a row of wooden planter modules with grasses and flowers, about 50 cm high, with a flexible white bollard in each gap. Order from the road to the buildings: traffic lane, planters, play area, sidewalk, buildings. The side facing the sidewalk stays fully open. Not in front of a door, shop entrance or garage; at least 5 m from any crossing.`
+      : `Something to play on: there is no safe asphalt space for play next to the sidewalk here, so add nothing.`,
+    after: () => `Something to play on: on the space for people, in the mid-distance, away from any lane, ${PLAY_KIT}. Where it is closer than 3 m to a lane, a row of wooden planter modules stands between them. Never next to a bike path.`,
+  },
+  terraces: {
+    name: "Terraces", cat: "Business",
+    zone: "IN FRONT OF CAFÉS AND SHOPS: wooden terrace decks.",
+    alone: (o) => o.parking
+      ? `Terraces: in front of each café or shop, the parking space in front of it becomes a bold wooden terrace deck at sidewalk height, joined directly to the sidewalk, with 3–4 café tables and chairs and a large umbrella without text. Along the side facing the cars and both ends, wooden planters with flowers about 1 m high; the sidewalk side stays fully open. Remove only the cars in those spaces. The sidewalk keeps 1.8 m clear for walking. None where there are no cafés or shops.`
+      : `Terraces: in front of each café or shop, 2–3 café tables and chairs on the sidewalk against its own shop front, with a large umbrella without text, keeping 1.8 m clear. None where there are no cafés or shops.`,
+    after: () => `Terraces: in front of each café or shop, a bold wooden terrace deck on the former road, joined directly to the sidewalk, with 3–4 café tables and chairs, a large umbrella without text and wooden planters with flowers on the side away from the sidewalk. None where there are no cafés or shops.`,
+  },
+  bike: {
+    name: "Bike parking", cat: "Getting around",
+    zone: "PARKING STRIP or space for people, mid-distance: movable bike racks.",
+    alone: (o) => o.parking
+      ? `Bike parking: in the mid-distance, one parking space becomes movable bike parking: a freestanding steel bike rack on a flat base for 8 bikes, resting on the asphalt, not fixed into the ground, with a wooden planter at each end facing the cars. No bikes in it. At least 5 m from any crossing.`
+      : `Bike parking: in the mid-distance, on the kerb side of the sidewalk, a freestanding steel bike rack on a flat base for 6 bikes, not fixed into the ground, parallel to the kerb, only where 1.5 m stays clear. No bikes in it. At least 5 m from any crossing.`,
+    after: () => `Bike parking: in the mid-distance, on the space for people, a freestanding steel bike rack on a flat base for 8 bikes, resting on the surface, not fixed into the ground. No bikes in it. At least 5 m from any crossing.`,
+  },
   water: {
     name: "Water to cool down", cat: "Climate",
     zone: "WIDEST SPOT, away from the road: a mobile water point.",

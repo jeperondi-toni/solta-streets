@@ -6,7 +6,8 @@
 /* eslint-disable */
 // @ts-nocheck
 
-const MODULE = "wooden planter modules (natural slatted wood, about 1.2 m by 2.4 m and 50 cm high, each with a small multi-stem tree and low grasses and flowering perennials, the wooden edges wide enough to sit on)";
+// Jess, 3 Dec: "gosto dessas soluções" — big slatted-wood planters with trees and a bench built in, preferred over loose benches.
+const MODULE = "large wooden planter modules (horizontal natural slatted wood, about 3 m long, 1.5 m wide and 60 cm high, each densely planted with one or two small multi-stem trees and lush grasses and flowering perennials spilling over the edge, with a wooden bench built along one long side, facing away from any traffic)";
 const PAINT = "flat matte paint on the asphalt in a calm, hand-made pattern of large simple shapes (circles, wide stripes, dots) in terracotta, ochre, sage green and soft blue, covering roughly half of the area with the grey asphalt clearly visible between the shapes, slightly worn like real street paint — not glossy, not cartoon-like, no grass, gravel or stones";
 
 export const TEMPORARY_RULE = "TEMPORARY, NOT BUILT: everything new rests on top of the existing street and could be taken away in a day. No kerb is moved, removed or rebuilt; no paving is replaced; nothing is dug; no tree is planted in the ground (trees stand in large wooden planters). The sidewalks, their paving and kerbs stay exactly as in the original photo in every step: the kerb line stays where it is, no new raised sidewalk or platform is drawn on the road, and painted areas lie flat on the road at road level. The camera position and perspective stay exactly the same. New things are paint on the asphalt, wooden planter modules, flexible plastic traffic posts (white with red reflective bands, on small black rubber bases bolted to the asphalt), wooden platforms and movable furniture.";
@@ -73,6 +74,13 @@ export const PARKLET = {
 const PLAY_KIT = "a temporary play area painted on the asphalt — a hopscotch, a small maze, a trail of stepping dots and a spiral, in flat matte street paint (terracotta, ochre, sage green, soft blue), slightly worn, grey asphalt visible between the shapes — with loose play parts on it: a few wooden crates, large soft-edged wooden blocks and one wooden storage chest. Nothing fixed, nothing above 1 m, no grass, gravel, bark or stones";
 
 export const TEMP_ELEMENTS = {
+  // Jess, 3 Dec: seating is built into big planters, not loose benches.
+  sit: {
+    name: "Places to sit", cat: "People and play",
+    zone: "KERB EDGE or space for people: big planters with a built-in bench.",
+    alone: () => `Places to sit: 3 ${MODULE}, about 15 m apart along the kerb edge of the sidewalks or in the parking strip, each bench facing the sidewalk and the shops with its back to the road. Keep the clear walking path. No loose or separate benches.`,
+    after: () => `Places to sit: 4 ${MODULE}, in loose groups on the space for people, each bench facing the play area, the sidewalk or the shops, never the traffic. Keep the clear walking path. No loose or separate benches.`,
+  },
   // Jess, 2 Dec: the play spot of the built version is too fixed; this one is painted and loose.
   play: {
     name: "Something to play on", cat: "People and play",

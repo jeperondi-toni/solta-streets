@@ -20,6 +20,8 @@ const PRINCIPLES: Record<string, string> = {
   "EXISTING SIDEWALKS": "Original sidewalks stay as they are",
   "CROSSINGS": "Crossing landings stay clear",
   "KEEP CLEAR": "Driveways and garage doors stay clear",
+  "WALKING PATH": "Clear walking path on every sidewalk",
+  "SEATS": "Seats never face the traffic",
   "PEOPLE": "People in the last image",
   "DO NOT ADD": "Never add",
   "CRITICAL GEOMETRY RULES — NON-NEGOTIABLE": "Critical geometry (always last)",

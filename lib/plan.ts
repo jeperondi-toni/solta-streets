@@ -62,6 +62,9 @@ export function buildPlan(facts: Facts, choices: Choices): Step[] {
   const other = choices.other ? clean(choices.other) : "";
   const groups: { ids: ElementId[]; other?: string }[] = [];
   for (let i = 0; i < els.length; i += GROUP) groups.push({ ids: els.slice(i, i + GROUP) });
+  // A last group with a single option makes a weak step that tends to fall back to the original
+  // photo (lab, 3 Dec: step 3 with only "A mix of shops" undid the whole play street). Fold it in.
+  if (groups.length > 1 && groups[groups.length - 1].ids.length === 1) groups[groups.length - 2].ids.push(groups.pop()!.ids[0]);
   if (other) {
     const last = groups[groups.length - 1];
     if (last && last.ids.length < GROUP) last.other = other;
@@ -72,13 +75,19 @@ export function buildPlan(facts: Facts, choices: Choices): Step[] {
   // wording; Slow street and Car-free have widened sidewalks to place them on.
   const wording = (id: ElementId) => elementWording(facts, choices, id);
 
+  // What the earlier steps made, named for this answer, so the model knows what it must not undo.
+  const made = choices.mode === "temporary"
+    ? (choices.cars === "carfree" ? "the closure across the road, the painted play surface on the former road, the planter modules, the furniture, and the street without cars" : choices.cars === "calm" ? "the one open lane, the painted space for people, the row of planter modules and traffic posts, and the furniture" : "the painted kerb extensions, the traffic posts and the planter modules")
+    : (choices.cars === "carfree" ? "the level paving from facade to facade, the street without cars, the bike path and the tree gardens" : choices.cars === "calm" ? "the single brick lane, the parking on one side, the widened sidewalk with rain gardens and young trees, and the raised crossing" : "the parking groups, the crossings and rain-garden bump-outs, and the bike lanes if any");
+  const keep = `everything already changed in IMAGE 1 stays exactly as it is — ${made} — and anything added in earlier rounds. Return IMAGE 1 with the new changes added; never go back to how the street looks in IMAGE 2. If your result looks like IMAGE 2, it is wrong.`;
+
   for (const g of groups) {
     const lines = g.ids.map((id, i) => `${i + 1}. ${wording(id)}`);
     if (g.other) lines.push(`${lines.length + 1}. The person also asked for: "${g.other}". Add it only if it fits the street and these rules; keep it small and realistic.`);
     const zones = g.ids.map((id) => `- ${(choices.mode === "temporary" && id in TEMP_ELEMENTS ? (TEMP_ELEMENTS as any)[id] : ELEMENTS[id]).zone}`).join("\n");
     const prompt = `You receive two images. IMAGE 1 is the street after earlier rounds of changes. IMAGE 2 is the original photo, for reference only: use it to check that the buildings, the street width and the existing trees are unchanged. Edit IMAGE 1 only.
 
-KEEP: everything already changed in IMAGE 1 stays exactly as it is: the lane, its paving, the bike lanes, the parking, the rain gardens, the crossing, the widened sidewalks and anything added before.
+KEEP: ${keep}
 
 FIX FIRST: compare with IMAGE 2. If IMAGE 1 has a tree, planter, rain garden or bump-out in front of a garage door, gate or driveway that you can see in IMAGE 2, remove it and continue the paved sidewalk there, so the access is open again.
 

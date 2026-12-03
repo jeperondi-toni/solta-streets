@@ -50,10 +50,12 @@ export const EXTRA = {
     after: () => `Same shops, fresher fronts: plain fabric awnings in muted colours (no text), potted plants beside each shop door, clean shop windows with soft warm light inside. The architecture stays exactly as it is.`,
   },
   stores: {
+    // Jess, 3 Dec: only fix ground floors with no business — empty fronts, blank walls,
+    // big covered supermarket windows — and open them to the street. Active shops stay as they are.
     name: "A mix of shops", cat: "Business",
-    zone: "EMPTY GROUND FLOORS: open shops with lit windows.",
-    alone: () => `A mix of shops: every empty, shuttered or closed ground-floor shopfront becomes an open small shop: shutters up, lit window displays with goods (bread, flowers, books, bike parts), the door open. No signs with text. Shops that are open today stay as they are. If there is no empty shopfront, add nothing.`,
-    after: () => `A mix of shops: empty or shuttered ground-floor shopfronts become open small shops with lit window displays (bread, flowers, books, bike parts) and open doors; no text. If there is none, add nothing.`,
+    zone: "DEAD GROUND FLOORS ONLY (empty fronts, blank walls, covered windows): opened to the street.",
+    alone: () => `A mix of shops: change ONLY the ground floors that are dead to the street today: (a) empty, shuttered or boarded-up shopfronts; (b) long blank walls at street level; (c) very large shop windows that are covered, frosted, filled with posters or closed off, like the side of a supermarket, forming a long wall. Open these to the street: clear glass you can see into, a lit interior with goods or people inside, a door opening onto the sidewalk, and where a blank wall is long, new windows and a door cut into it in the style of the building. Every ground floor that is already a shop, café or business in the photo stays EXACTLY as it is: same sign, same windows, same door, same colours. Upper floors never change. No new signs with text. If there is no dead ground floor, change nothing.`,
+    after: () => `A mix of shops: change ONLY the ground floors that are dead to the street today: (a) empty, shuttered or boarded-up shopfronts; (b) long blank walls at street level; (c) very large shop windows that are covered, frosted, filled with posters or closed off, like the side of a supermarket, forming a long wall. Open these to the street: clear glass you can see into, a lit interior with goods or people inside, a door opening onto the sidewalk, and where a blank wall is long, new windows and a door cut into it in the style of the building. Every ground floor that is already a shop, café or business in the photo stays EXACTLY as it is: same sign, same windows, same door, same colours. Upper floors never change. No new signs with text. If there is no dead ground floor, change nothing.`,
   },
   communityuse: {
     name: "Community uses of space", cat: "Business",

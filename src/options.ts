@@ -63,7 +63,7 @@ export const CATEGORIES: Category[] = [
   { key: "business", name: "Business", color: "#7A5A00", icon: "M4 9l1-4h14l1 4 M4 9h16v10H4z M10 19v-5h4v5", items: [
     { id: "shopsasis", title: "Same shops, fresher fronts", desc: "The shops stay, with small touches: awnings, plants by the door.", note: "Can’t be picked together with A mix of shops.", t: [H] },
     { id: "terraces", title: "Terraces", desc: "Café tables against the shop fronts.", t: [H] },
-    { id: "stores", title: "A mix of shops", desc: "Empty shopfronts filled with a mix of shops and services.", note: "Can’t be picked together with Same shops, fresher fronts.", t: [H] },
+    { id: "stores", title: "A mix of shops", desc: "Empty fronts, blank walls and covered windows opened to the street.", note: "Can’t be picked together with Same shops, fresher fronts.", t: [H] },
     { id: "communityuse", title: "Community uses of space", desc: "An empty unit used by neighbours: a workshop, a library, a meeting room.", t: ALL },
   ]},
   { key: "art", name: "Art", color: "#5B4BA8", icon: "M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z", items: [

@@ -54,6 +54,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const parts: any[] = [{ inlineData: splitDataUrl(image) }];
   if (s.withReference) parts.push({ inlineData: splitDataUrl(reference) });
+  if (s.sketch) parts.push({ inlineData: { mimeType: "image/png", data: s.sketch } });
   parts.push({ text: s.prompt });
 
   try {

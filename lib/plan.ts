@@ -8,6 +8,7 @@
 import { ELEMENTS as CALIBRATED, ENDING, scenarioPrompts, type Facts } from "./prompts.js";
 import { EXTRA } from "./extra.js";
 import { bikeLanes, carfreeNoPath } from "./bikes.js";
+import { PLAY_ORDER_SKETCH } from "./sketches.js";
 import { PARKLET, TEMP_ELEMENTS, TEMPORARY_RULE, temporaryScenario } from "./temporary.js";
 
 // Calibrated rules win over first drafts when both exist.
@@ -28,6 +29,7 @@ export interface Choices {
 export interface Step {
   prompt: string;
   withReference: boolean; // true from step 2 on: the original photo goes along
+  sketch?: string; // base64 PNG sent as IMAGE 3
 }
 
 export const ELEMENT_IDS = Object.keys(ELEMENTS);
@@ -96,7 +98,10 @@ ${lines.join("\n")}
 
 ZONES:
 ${zones}${zones ? "\n" : ""}- Everything else exactly as in IMAGE 1.${sc.keepInfra}${sc.keepClear}`;
-    steps.push({ prompt: prompt + ENDING, withReference: true });
+    // Permanent play spot: a sketch of the order (road, planter with bench, play, sidewalk) goes along as IMAGE 3.
+    const sketch = choices.mode !== "temporary" && g.ids.includes("play") ? PLAY_ORDER_SKETCH : undefined;
+    const withSketch = sketch ? prompt.replace("You receive two images.", "You receive three images.").replace("Edit IMAGE 1 only.", "Edit IMAGE 1 only. IMAGE 3 is a simple diagram seen from above that shows ONLY the order of the play spot, from the buildings to the road: sidewalk, open edge, play area, bench on the play side of the planter, planter, road. Place the play spot in exactly that order. Never copy the diagram's colours, labels, style or viewpoint, and never draw the diagram itself.") : prompt;
+    steps.push({ prompt: withSketch + ENDING, withReference: true, sketch });
   }
   // Original sidewalks (Jess, 30 Nov): name the paving the reading saw, and repeat the rule
   // among the last, strongest lines of every step.

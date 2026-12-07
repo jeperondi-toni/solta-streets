@@ -26,7 +26,7 @@ export const CARS: { id: Cars; step: string; title: string; desc: string; incl: 
   { id: "carfree", step: "3 · All of it", title: "A street for people", desc: "The whole street is for walking, playing and meeting. Deliveries at set hours.", incl: "Level street · no parking · tram kept" },
 ];
 
-export interface Item { id: string; title: string; desc: string; t: StreetType[]; learn?: string; note?: string } // note: shown only on the choices page // learn: link to best practices (to come)
+export interface Item { id: string; title: string; desc: string; t: StreetType[]; learn?: string; note?: string; tdesc?: string; only?: "temporary" } // tdesc: description in "Try it out"; only: offered in one mode // note: shown only on the choices page // learn: link to best practices (to come)
 export interface Category { key: string; name: string; color: string; icon: string; items: Item[] }
 
 const R: StreetType = "residential", H: StreetType = "high", ALL = [R, H];
@@ -43,26 +43,27 @@ export const CATEGORIES: Category[] = [
   { key: "climate", name: "Climate", color: "#0E6E78", icon: "M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z", items: [
     { id: "depave", title: "Less paving, more soil", desc: "Paving taken out and planted, so rain soaks into the ground.", t: ALL },
     { id: "shade", title: "Shade sails", desc: "Light canopies over a place to sit.", t: [H] },
-    { id: "water", title: "Water to cool down", desc: "A drinking fountain and a water play spot.", t: [H] },
+    { id: "water", title: "Water to cool down", desc: "A drinking fountain and a water play spot.", t: [H], tdesc: "A mobile water point and a tub of water plants." },
   ]},
   { key: "people", name: "People and play", color: "#8E3B76", icon: "M6 8a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M3 19c0-3 3-5 6-5s6 2 6 5 M14.5 9a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0 M16 14c3 0 5 1.5 5 4.5", items: [
-    { id: "sit", title: "Places to sit", desc: "Wooden benches with a backrest, facing the life of the street.", t: ALL },
-    { id: "play", title: "Something to play on", desc: "Logs and stumps to climb on, behind a planter with a bench: parents sit with their backs to the road.", t: ALL },
-    { id: "sports", title: "Sports in public space", desc: "A table-tennis table or outdoor fitness.", t: [R] },
+    { id: "sit", title: "Places to sit", desc: "Wooden benches with a backrest, facing the life of the street.", t: ALL, tdesc: "Big wooden planters with a bench built in." },
+    { id: "parklet", title: "Parklet", desc: "", tdesc: "Two parking spaces become a wooden deck to sit, open to the sidewalk.", t: ALL, only: "temporary" },
+    { id: "play", title: "Something to play on", desc: "Logs and stumps to climb on, behind a planter with a bench: parents sit with their backs to the road.", t: ALL, tdesc: "Painted games and loose wooden parts, behind planters." },
+    { id: "sports", title: "Sports in public space", desc: "A table-tennis table or outdoor fitness.", t: [R], tdesc: "A small court painted on the asphalt." },
   ]},
   { key: "move", name: "Getting around", color: "#1F5FA8", icon: "M5.5 17.5a3 3 0 1 0 0 .01 M18.5 17.5a3 3 0 1 0 0 .01 M5.5 17.5l4-8h6l3 8 M9.5 9.5L8 6H6 M15.5 9.5l-1.5-3.5h2.5", items: [
-    { id: "bike", title: "Bike parking", desc: "Racks, so bikes leave the sidewalk.", t: ALL },
+    { id: "bike", title: "Bike parking", desc: "Racks, so bikes leave the sidewalk.", t: ALL, tdesc: "Movable bike racks, nothing fixed to the ground." },
     { id: "stop", title: "A better bus or tram stop", desc: "A shelter with a green roof, a bench and some planting.", t: [H] },
     { id: "sharedbikes", title: "Shared bikes and cargo bikes", desc: "A station for shared bikes and spaces for cargo bikes.", t: ALL },
     { id: "loading", title: "A loading spot", desc: "A marked bay where vans can stop to deliver.", t: [H] },
   ]},
   { key: "safety", name: "Safety", color: "#B4521A", icon: "M12 3l7 3v6c0 4-3 7-7 9c-4-2-7-5-7-9V6z M9 12l2 2 4-4", items: [
     { id: "crossing", title: "A safe crossing", desc: "A clear crossing with no parked cars around it.", t: ALL },
-    { id: "light", title: "Good lighting", desc: "Street lamps along the sidewalk, so it feels safe at night.", t: ALL },
+    { id: "light", title: "Good lighting", desc: "Street lamps along the sidewalk, so it feels safe at night.", t: ALL, tdesc: "Festoon lights between lamp posts and trees." },
   ]},
   { key: "business", name: "Business", color: "#7A5A00", icon: "M4 9l1-4h14l1 4 M4 9h16v10H4z M10 19v-5h4v5", items: [
     { id: "shopsasis", title: "Same shops, fresher fronts", desc: "The shops stay, with small touches: awnings, plants by the door.", note: "Can’t be picked together with A mix of shops.", t: [H] },
-    { id: "terraces", title: "Terraces", desc: "Café tables against the shop fronts.", t: [H] },
+    { id: "terraces", title: "Terraces", desc: "Café tables against the shop fronts.", t: [H], tdesc: "A wooden terrace deck in front of cafés." },
     { id: "stores", title: "A mix of shops", desc: "Empty fronts, blank walls and covered windows opened to the street.", note: "Can’t be picked together with Same shops, fresher fronts.", t: [H] },
     { id: "communityuse", title: "Community uses of space", desc: "An empty unit used by neighbours: a workshop, a library, a meeting room.", t: ALL },
   ]},
@@ -88,3 +89,17 @@ export function defaultPicks(type: StreetType) {
 
 /** Options that are built into the street, so they are not offered in "Try it out" (Jess, 2 Dec). */
 export const NOT_TEMPORARY = ["raingarden", "depave", "stop", "shopsasis", "sculpture"];
+
+export type Mode = "permanent" | "temporary";
+export const MODES: { id: Mode; title: string; desc: string }[] = [
+  { id: "permanent", title: "Make it last", desc: "Built into the street: new paving, trees in the ground, kerbs moved." },
+  { id: "temporary", title: "Try it out", desc: "Light and quick, for a summer: paint, planters, parklets. Nothing is dug." },
+];
+/** How each answer looks in "Try it out". */
+export const CARS_TEMP: Record<Cars, { desc: string; incl: string }> = {
+  keep: { desc: "Painted kerb extensions with planters and posts, between small groups of parked cars. Traffic stays as today.", incl: "Paint · planters · traffic posts" },
+  calm: { desc: "One side of the road is painted as a space for people, behind a row of planters. Cars keep one slow lane.", incl: "Paint · planters with benches · one lane" },
+  carfree: { desc: "A play street: planters close the road, the asphalt is painted for play, furniture to sit and meet.", incl: "Closed with planters · painted ground" },
+};
+export const visibleIn = (mode: Mode, id: string, cars: Cars) =>
+  !(mode === "temporary" && NOT_TEMPORARY.includes(id)) && !(mode !== "temporary" && ITEM[id]?.only === "temporary") && !(cars === "carfree" && id === "crossing");

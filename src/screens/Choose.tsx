@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Work } from "../App";
 import type { Facts } from "../api";
-import { BIKES, CARS, CATEGORIES, DEFAULT_BIKES, ORDER, ITEM, defaultPicks, type StreetType } from "../options";
+import { BIKES, CARS, CARS_TEMP, CATEGORIES, DEFAULT_BIKES, MODES, ORDER, ITEM, defaultPicks, visibleIn, type StreetType } from "../options";
 import Header from "./Header";
 
 const EXCLUSIVE: Record<string, string> = { shopsasis: "stores", stores: "shopsasis" };
@@ -28,9 +28,10 @@ export default function Choose({ w, setW, onMake, onBack, openMenu }: {
     return { ...p, picks: has ? base.filter((x) => x !== id) : [...base, id] };
   });
 
-  const lanes = w.cars === "keep" && (w.bikes === "painted" || w.bikes === "protected") ? 1 : 0;
-  const count = w.picks.length + 1 + lanes + (w.other.trim() ? 1 : 0);
-  const minutes = Math.max(1, Math.ceil((1 + lanes + Math.ceil((w.picks.length + (w.other.trim() ? 1 : 0)) / 3)) * 0.4));
+  const lanes = w.mode !== "temporary" && w.cars === "keep" && (w.bikes === "painted" || w.bikes === "protected") ? 1 : 0;
+  const picks = w.picks.filter((id) => visibleIn(w.mode, id, w.cars));
+  const count = picks.length + 1 + lanes + (w.other.trim() ? 1 : 0);
+  const minutes = Math.max(1, Math.ceil((1 + lanes + Math.ceil((picks.length + (w.other.trim() ? 1 : 0)) / 3)) * 0.4));
 
   return (
     <>
@@ -95,16 +96,29 @@ export default function Choose({ w, setW, onMake, onBack, openMenu }: {
         </aside>
 
         <div>
+          <h2 className="q">How do you want to start?</h2>
+          <p className="muted" style={{ marginTop: 0, marginBottom: 16 }}>Many streets first try a change for a summer, then build what worked.</p>
+          <div className="radios" role="radiogroup" aria-label="How do you want to start?">
+            {MODES.map((m) => (
+              <button key={m.id} role="radio" aria-checked={w.mode === m.id} className="radio" onClick={() => setW((p) => ({ ...p, mode: m.id }))}>
+                <strong>{m.title}</strong><span>{m.desc}</span>
+              </button>
+            ))}
+          </div>
+
           <h2 className="q">How much space for people?</h2>
           <p className="muted" style={{ marginTop: 0, marginBottom: 16 }}>Each step settles lanes and parking.</p>
           <div className="radios" role="radiogroup" aria-label="How much space for people?">
             {CARS.map((c) => (
               <button key={c.id} role="radio" aria-checked={w.cars === c.id} className="radio" onClick={() => setW((p) => ({ ...p, cars: c.id, bikes: DEFAULT_BIKES[c.id] }))}>
-                <span className="step">{c.step}</span><strong>{c.title}</strong><span>{c.desc}</span><span className="muted">{c.incl}</span>
+                <span className="step">{c.step}</span><strong>{c.title}</strong><span>{w.mode === "temporary" ? CARS_TEMP[c.id].desc : c.desc}</span><span className="muted">{w.mode === "temporary" ? CARS_TEMP[c.id].incl : c.incl}</span>
               </button>
             ))}
           </div>
 
+          {w.mode === "temporary" ? (
+          <div className="bikes"><h3>{BIKES[w.cars].question}</h3><p className="muted" style={{ margin: 0 }}>Not in “Try it out” yet: bikes share the street as today.</p></div>
+          ) : (
           <div className="bikes">
             <h3>{BIKES[w.cars].question}</h3>
             {BIKES[w.cars].note && <p className="muted" style={{ margin: 0 }}>{BIKES[w.cars].note}</p>}
@@ -122,12 +136,13 @@ export default function Choose({ w, setW, onMake, onBack, openMenu }: {
               </div>
             )}
           </div>
+          )}
 
           <h2 className="q">What would you love to see?</h2>
           <p className="muted" style={{ marginTop: 0, marginBottom: 16 }}>We picked a few that suit your street. Add or remove what you like.</p>
           {ORDER[type].map((key) => {
             const c = CATEGORIES.find((x) => x.key === key)!;
-            const items = c.items.filter((i) => !(w.cars === "carfree" && i.id === "crossing")).sort((a, b) => Number(b.t.includes(type)) - Number(a.t.includes(type)));
+            const items = c.items.filter((i) => visibleIn(w.mode, i.id, w.cars)).sort((a, b) => Number(b.t.includes(type)) - Number(a.t.includes(type)));
             const isOpen = openCats.includes(key);
             const chosen = items.filter((i) => w.picks.includes(i.id)).length;
             return (
@@ -172,7 +187,7 @@ export default function Choose({ w, setW, onMake, onBack, openMenu }: {
         <div className="overlay" onClick={() => setPeek(null)}>
           <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="peek-t" onClick={(e) => e.stopPropagation()}>
             <h3 id="peek-t">{ITEM[peek].title}</h3>
-            <p style={{ margin: 0, fontSize: 17, lineHeight: 1.5 }}>{ITEM[peek].desc}</p>
+            <p style={{ margin: 0, fontSize: 17, lineHeight: 1.5 }}>{(w.mode === "temporary" && ITEM[peek].tdesc) || ITEM[peek].desc}</p>
             {ITEM[peek].note && <p className="muted" style={{ margin: 0 }}>{ITEM[peek].note}</p>}
             <div className="actions">
               <button className="btn" onClick={() => { toggle(peek); setPeek(null); }}>{w.picks.includes(peek) ? "✓ In my street — remove" : "Add to my street"}</button>

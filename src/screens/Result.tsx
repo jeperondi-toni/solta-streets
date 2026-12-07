@@ -3,7 +3,7 @@ import type { Work } from "../App";
 import { checkImage, sendToChorus } from "../api";
 import { sideBySide, toJpeg } from "../image";
 import { zip } from "../zip";
-import { BIKES, CARS, ITEM } from "../options";
+import { BIKES, CARS, CARS_TEMP, ITEM, visibleIn } from "../options";
 import Header from "./Header";
 
 function Compare({ before, after }: { before: string; after: string }) {
@@ -51,19 +51,20 @@ function Pinned({ image, small }: { image: string; small?: boolean }) {
   );
 }
 
-export default function Result({ w, onShow, onChange, onAnother, openMenu }: { w: Work; onShow: (i: number) => void; onChange: () => void; onAnother: () => void; openMenu: (p: string) => void }) {
+export default function Result({ w, onShow, onChange, onAlt, onAnother, openMenu }: { w: Work; onShow: (i: number) => void; onChange: () => void; onAlt: () => void; onAnother: () => void; openMenu: (p: string) => void }) {
   const [busy, setBusy] = useState("");
   const [msg, setMsg] = useState("");
   const [ask, setAsk] = useState(false);
   const street = w.street || "our street";
   const shareText = `This could be ${street}. What do you think?`;
-  const car = CARS.find((c) => c.id === w.cars)!;
+  const temp = w.mode === "temporary";
+  const car = { ...CARS.find((c) => c.id === w.cars)!, ...(temp ? { desc: CARS_TEMP[w.cars].desc } : {}) };
 
   // "What changed" comes from the final image: a quick check of which choices are actually visible.
-  const bike = BIKES[w.cars].options.find((o) => o.id === w.bikes && o.id !== "none" && o.id !== "path");
+  const bike = temp ? undefined : BIKES[w.cars].options.find((o) => o.id === w.bikes && o.id !== "none" && o.id !== "path");
   const items = [
     ...(bike ? [{ id: "bikes", title: bike.title, desc: bike.desc }] : []),
-    ...w.picks.filter((id) => !(w.cars === "carfree" && id === "crossing")).map((id) => ({ id, title: ITEM[id]?.title ?? id, desc: ITEM[id]?.desc ?? "" })),
+    ...w.picks.filter((id) => visibleIn(w.mode, id, w.cars)).map((id) => ({ id, title: ITEM[id]?.title ?? id, desc: (temp && ITEM[id]?.tdesc) || ITEM[id]?.desc || "" })),
     ...(w.other.trim() ? [{ id: "other", title: "Your idea", desc: w.other.trim() }] : []),
   ];
   const cache = useRef<Record<string, Record<string, boolean>>>({});
@@ -173,9 +174,10 @@ export default function Result({ w, onShow, onChange, onAnother, openMenu }: { w
             {w.versions.map((v, i) => (
               <button key={i} className="ver" aria-pressed={i === w.shown} onClick={() => onShow(i)}>
                 <img src={v.image} alt="" />
-                <span>Version {i + 1} · {CARS.find((c) => c.id === v.cars)!.title}{v.picks.length ? ` + ${v.picks.length}` : ""}</span>
+                <span>Version {i + 1} · {v.mode === "temporary" ? "Trial · " : ""}{CARS.find((c) => c.id === v.cars)!.title}{v.picks.length ? ` + ${v.picks.length}` : ""}</span>
               </button>
             ))}
+            <button className="ver new" onClick={onAlt}><span aria-hidden="true">{temp ? "▣" : "◌"}</span>{temp ? "See it built to last" : "See it as a trial first"}</button>
             <button className="ver new" onClick={onChange}><span aria-hidden="true">+</span>New version</button>
           </div>
         </section>
@@ -183,8 +185,8 @@ export default function Result({ w, onShow, onChange, onAnother, openMenu }: { w
         <section className="panel">
           <h2>What changed</h2>
           <ul className="changed">
-            <li><b>{car.title}</b> — {car.desc}</li>
-            {w.bikes === "path" && w.cars === "carfree" && <li><b>A quiet bike path</b> — One narrow path in the paving; the rest is for walking.</li>}
+            <li><b>{temp ? "Try it out · " : ""}{car.title}</b> — {car.desc}</li>
+            {!temp && w.bikes === "path" && w.cars === "carfree" && <li><b>A quiet bike path</b> — One narrow path in the paving; the rest is for walking.</li>}
             {items.filter((i) => shows(i.id)).map((i) => {
               const learn = ITEM[i.id]?.learn;
               return <li key={i.id}><b>{i.title}</b> — {i.desc}{learn && <> <a href={learn} target="_blank" rel="noopener">Best practices →</a></>}</li>;

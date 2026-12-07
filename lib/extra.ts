@@ -44,10 +44,11 @@ export const EXTRA = {
     after: () => `Sports: on the widened sidewalk along the building side, a grey concrete table-tennis table and 3 simple steel outdoor fitness bars, with the walking path and the rain gardens between them and the lane.`,
   },
   shopsasis: {
+    // Jess, 7 Dec (Valencia render): "clean windows" turned shop windows into blank light panels.
     name: "Same shops, fresher fronts", cat: "Business",
     zone: "SHOP FRONTS: small touches only, the architecture unchanged.",
-    alone: () => `Same shops, fresher fronts: the shops stay exactly as they are. Add only small touches: plain fabric awnings in muted colours (no text), 2 potted plants beside each shop door, clean shop windows with soft warm light inside. Do not change the architecture, signs, windows or doors.`,
-    after: () => `Same shops, fresher fronts: plain fabric awnings in muted colours (no text), potted plants beside each shop door, clean shop windows with soft warm light inside. The architecture stays exactly as it is.`,
+    alone: () => `Same shops, fresher fronts: the shops stay exactly as they are. Add only small touches: plain fabric awnings in muted colours (no text), 2 potted plants beside each shop door, a soft warm light inside the shops. Keep everything that is visible through each shop window today: the goods, displays, shelves, posters and people stay exactly where they are; never cover, blur, frost or empty a window, and never turn it into a blank light panel. Do not change the architecture, signs, windows or doors.`,
+    after: () => `Same shops, fresher fronts: plain fabric awnings in muted colours (no text), potted plants beside each shop door, a soft warm light inside the shops, with everything visible through the windows today kept exactly as it is (goods, displays, people); never blank, frost or empty a window. The architecture stays exactly as it is.`,
   },
   stores: {
     // Jess, 3 Dec: only fix ground floors with no business — empty fronts, blank walls,

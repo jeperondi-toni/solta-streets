@@ -338,3 +338,6 @@ h1 mark { background: none; color: var(--yellow); padding: 0; }
 .tag.edited { background: var(--red); color: var(--purple-dark); }
 .tag.tested { background: var(--blue-light); }
 .lab-rule.changed { border-color: var(--red); background: rgba(253,90,70,.06); }
+.top img { height: 34px; }
+.hero b { color: #FFFFFF; }
+.hero .credit { color: rgba(255,255,255,.8); }

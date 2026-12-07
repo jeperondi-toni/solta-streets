@@ -94,7 +94,7 @@ export default function Home({ onStart, openMenu }: { onStart: (photo: string, s
               <button className="btn" type="submit" disabled={!ready}>Imagine my street →</button>
             </form>
             <p style={{ margin: 0, display: "flex", flexWrap: "wrap", gap: "8px 12px", fontSize: 16, color: "var(--ink-2)" }}>
-              <b style={{ color: "var(--ink)" }}>Solta × STIPO</b><span>Made with the team behind The City at Eye Level.</span>
+              <b>Solta × STIPO</b><span className="credit">Made with the team behind The City at Eye Level.</span>
               <button className="link" onClick={() => openMenu("who")}>Who we are →</button>
             </p>
           </div>

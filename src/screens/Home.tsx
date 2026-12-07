@@ -99,7 +99,7 @@ export default function Home({ onStart, openMenu }: { onStart: (photo: string, s
             </p>
           </div>
           {video && <div>
-            <video className="hero-video" autoPlay muted loop playsInline poster="/hero-poster.jpg" aria-label="A street changing from today to what it could be" style={{ width: "100%", borderRadius: 18, background: "var(--soft)", aspectRatio: "4 / 3", objectFit: "cover" }}>
+            <video className="hero-video" autoPlay muted loop playsInline poster="/hero-poster.jpg" aria-label="A street changing from today to what it could be" style={{ width: "100%", borderRadius: 6, background: "rgba(255,255,255,.08)", aspectRatio: "4 / 3", objectFit: "cover" }}>
               <source src="/hero.mp4" type="video/mp4" onError={() => setVideo(false)} />
             </video>
           </div>}
@@ -114,7 +114,8 @@ export default function Home({ onStart, openMenu }: { onStart: (photo: string, s
       </main>
       <footer className="wrap foot">
         <span>A school on your street? <button className="link" onClick={() => openMenu("school")}>Transform your school street →</button></span>
-        <span>Made by <b>Solta</b> in partnership with <b>STIPO</b> · <button className="link" onClick={() => openMenu("who")}>Who we are</button></span>
+        <span className="sig">A project by Solta, a digital studio for placemaking · with STIPO · <a href="mailto:hello@solta.city">hello@solta.city</a></span>
+        <button className="link" onClick={() => openMenu("who")}>Who we are</button>
       </footer>
     </>
   );

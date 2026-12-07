@@ -3,7 +3,7 @@ const STEPS = ["Your street", "What you want", "Your image"];
 export default function Header({ step, openMenu }: { step?: number; openMenu: (p: string) => void }) {
   return (
     <header className="wrap top">
-      <a href="/" aria-label="Solta — start again"><img src="/solta-logo.png" alt="Solta" /></a>
+      <a href="/" aria-label="Solta — start again"><img src="/solta-logo-white.png" alt="Solta" /></a>
       <nav aria-label="Main">
         {step !== undefined && (
           <ol className="steps">

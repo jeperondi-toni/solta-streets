@@ -341,3 +341,10 @@ h1 mark { background: none; color: var(--yellow); padding: 0; }
 .top img { height: 34px; }
 .hero b { color: #FFFFFF; }
 .hero .credit { color: rgba(255,255,255,.8); }
+.make-steps { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.make-steps li { display: flex; gap: 12px; align-items: center; font-size: 16px; color: var(--ink-2); }
+.make-steps li span { flex: none; width: 28px; height: 28px; border-radius: 2px; display: grid; place-items: center; font: 600 13px/1 var(--display); border: 1.5px solid var(--line); }
+.make-steps li[data-state="now"] { color: var(--ink); font-weight: 600; }
+.make-steps li[data-state="now"] span { background: var(--yellow); border-color: var(--ink); color: var(--purple-dark); }
+.make-steps li[data-state="done"] span { background: var(--purple-dark); border-color: var(--purple-dark); color: #FFFFFF; }
+.making .tip { background: var(--blue-light); border-radius: 4px; padding: 12px 14px; font-size: 15px; line-height: 1.5; text-align: left; margin: 8px 0 0; }

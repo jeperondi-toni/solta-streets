@@ -151,8 +151,8 @@ export default function Lab() {
           <h2>2 · Choices</h2>
           <div className="lab-row">
             <fieldset><legend>How do you want to start?</legend>
-              <label><input type="radio" checked={mode === "permanent"} onChange={() => setMode("permanent")} /> Make it last (built)</label>
-              <label><input type="radio" checked={mode === "temporary"} onChange={() => setMode("temporary")} /> Try it out (temporary) · <i>draft</i></label>
+              <label><input type="radio" checked={mode === "permanent"} onChange={() => setMode("permanent")} /> Permanent</label>
+              <label><input type="radio" checked={mode === "temporary"} onChange={() => setMode("temporary")} /> Temporary · <i>draft</i></label>
             </fieldset>
             <fieldset><legend>How much space for people?</legend>
               {CARS.map((c) => <label key={c.id}><input type="radio" checked={cars === c.id} onChange={() => pickCars(c.id)} /> {c.step}: {c.title}</label>)}

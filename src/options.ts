@@ -48,8 +48,8 @@ export const CATEGORIES: Category[] = [
   { key: "people", name: "People and play", color: "#8E3B76", icon: "M6 8a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M3 19c0-3 3-5 6-5s6 2 6 5 M14.5 9a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0 M16 14c3 0 5 1.5 5 4.5", items: [
     { id: "sit", title: "Places to sit", desc: "Wooden benches with a backrest, facing the life of the street.", t: ALL, tdesc: "Big wooden planters with a bench built in." },
     { id: "parklet", title: "Parklet", desc: "", tdesc: "Two parking spaces become a wooden deck to sit, open to the sidewalk.", t: ALL, only: "temporary" },
-    { id: "play", title: "Something to play on", desc: "Logs and stumps to climb on, behind a planter with a bench: parents sit with their backs to the road.", t: ALL, tdesc: "Painted games and loose wooden parts, behind planters." },
-    { id: "sports", title: "Sports in public space", desc: "A table-tennis table or outdoor fitness.", t: [R], tdesc: "A small court painted on the asphalt." },
+    { id: "play", title: "Something to play on", desc: "Logs and stumps to climb on, behind a planter with a bench: parents sit with their backs to the road.", t: ALL, tdesc: "Loose wooden play parts, behind planters." },
+    { id: "sports", title: "Sports in public space", desc: "A table-tennis table or outdoor fitness.", t: [R], tdesc: "A movable table-tennis table and mini goals." },
   ]},
   { key: "move", name: "Getting around", color: "#1F5FA8", icon: "M5.5 17.5a3 3 0 1 0 0 .01 M18.5 17.5a3 3 0 1 0 0 .01 M5.5 17.5l4-8h6l3 8 M9.5 9.5L8 6H6 M15.5 9.5l-1.5-3.5h2.5", items: [
     { id: "bike", title: "Bike parking", desc: "Racks, so bikes leave the sidewalk.", t: ALL, tdesc: "Movable bike racks, nothing fixed to the ground." },
@@ -92,14 +92,30 @@ export const NOT_TEMPORARY = ["raingarden", "depave", "stop", "shopsasis", "scul
 
 export type Mode = "permanent" | "temporary";
 export const MODES: { id: Mode; title: string; desc: string }[] = [
-  { id: "permanent", title: "Make it last", desc: "Built into the street: new paving, trees in the ground, kerbs moved." },
-  { id: "temporary", title: "Try it out", desc: "Light and quick, for a summer: paint, planters, parklets. Nothing is dug." },
+  { id: "permanent", title: "Permanent", desc: "Built into the street: new paving, trees in the ground, kerbs moved." },
+  { id: "temporary", title: "Temporary", desc: "Light and quick, for a summer: planters, parklets, movable furniture. Nothing is dug." },
 ];
 /** How each answer looks in "Try it out". */
 export const CARS_TEMP: Record<Cars, { desc: string; incl: string }> = {
-  keep: { desc: "Painted kerb extensions with planters and posts, between small groups of parked cars. Traffic stays as today.", incl: "Paint · planters · traffic posts" },
-  calm: { desc: "One side of the road is painted as a space for people, behind a row of planters. Cars keep one slow lane.", incl: "Paint · planters with benches · one lane" },
-  carfree: { desc: "A play street: planters close the road, the asphalt is painted for play, furniture to sit and meet.", incl: "Closed with planters · painted ground" },
+  keep: { desc: "Planters and traffic posts take some parking spaces, between small groups of parked cars. Traffic stays as today.", incl: "Planters · traffic posts" },
+  calm: { desc: "One side of the road becomes a space for people, behind a row of planters. Cars keep one slow lane.", incl: "Planters with benches · one lane" },
+  carfree: { desc: "A play street: planters close the road, with loose play parts and furniture to sit and meet.", incl: "Closed with planters · loose play parts" },
 };
 export const visibleIn = (mode: Mode, id: string, cars: Cars) =>
   !(mode === "temporary" && NOT_TEMPORARY.includes(id)) && !(mode !== "temporary" && ITEM[id]?.only === "temporary") && !(cars === "carfree" && id === "crossing");
+
+/** The render steps, as the server builds them (lib/plan.ts), named for the waiting screen. */
+export function stepLabels(mode: Mode, cars: Cars, bikes: Bikes, picks: string[], other: string): string[] {
+  const temp = mode === "temporary";
+  const els = picks.filter((id) => visibleIn(mode, id, cars));
+  const groups: string[][] = [];
+  for (let i = 0; i < els.length; i += 3) groups.push(els.slice(i, i + 3));
+  if (groups.length > 1 && groups[groups.length - 1].length === 1) groups[groups.length - 2].push(groups.pop()![0]);
+  const labels = [`${CARS.find((c) => c.id === cars)!.title}${temp ? " (temporary)" : ""}`];
+  if (!temp && cars === "keep" && (bikes === "painted" || bikes === "protected")) labels.push(bikes === "painted" ? "Painted bike lanes" : "Protected bike lane");
+  const names = groups.map((g) => g.map((id) => ITEM[id]?.title ?? id).join(", "));
+  if (other.trim()) { if (groups.length && groups[groups.length - 1].length < 3) names[names.length - 1] += ", your idea"; else names.push("Your idea"); }
+  labels.push(...names);
+  labels[labels.length - 1] += " · and a few people";
+  return labels;
+}

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Work } from "../App";
 import type { Facts } from "../api";
-import { BIKES, CARS, CARS_TEMP, CATEGORIES, DEFAULT_BIKES, MODES, ORDER, ITEM, defaultPicks, visibleIn, type StreetType } from "../options";
+import { BIKES, CARS, CATEGORIES, DEFAULT_BIKES, MODES, ORDER, ITEM, defaultPicks, visibleIn, type StreetType } from "../options";
 import Header from "./Header";
 
 const EXCLUSIVE: Record<string, string> = { shopsasis: "stores", stores: "shopsasis" };
@@ -101,7 +101,7 @@ export default function Choose({ w, setW, onMake, onBack, openMenu }: {
           <div className="radios" role="radiogroup" aria-label="How do you want to start?">
             {MODES.map((m) => (
               <button key={m.id} role="radio" aria-checked={w.mode === m.id} className="radio" onClick={() => setW((p) => ({ ...p, mode: m.id }))}>
-                <strong>{m.title}</strong><span>{m.desc}</span>
+                <strong>{m.title}</strong>
               </button>
             ))}
           </div>
@@ -111,13 +111,13 @@ export default function Choose({ w, setW, onMake, onBack, openMenu }: {
           <div className="radios" role="radiogroup" aria-label="How much space for people?">
             {CARS.map((c) => (
               <button key={c.id} role="radio" aria-checked={w.cars === c.id} className="radio" onClick={() => setW((p) => ({ ...p, cars: c.id, bikes: DEFAULT_BIKES[c.id] }))}>
-                <span className="step">{c.step}</span><strong>{c.title}</strong><span>{w.mode === "temporary" ? CARS_TEMP[c.id].desc : c.desc}</span><span className="muted">{w.mode === "temporary" ? CARS_TEMP[c.id].incl : c.incl}</span>
+                <span className="step">{c.step}</span><strong>{c.title}</strong>
               </button>
             ))}
           </div>
 
           {w.mode === "temporary" ? (
-          <div className="bikes"><h3>{BIKES[w.cars].question}</h3><p className="muted" style={{ margin: 0 }}>Not in “Try it out” yet: bikes share the street as today.</p></div>
+          <div className="bikes"><h3>{BIKES[w.cars].question}</h3><p className="muted" style={{ margin: 0 }}>Not in the temporary version yet: bikes share the street as today.</p></div>
           ) : (
           <div className="bikes">
             <h3>{BIKES[w.cars].question}</h3>
@@ -129,7 +129,7 @@ export default function Choose({ w, setW, onMake, onBack, openMenu }: {
                   const locked = (b.id === "painted" || b.id === "protected") && f?.roadWidth === "narrow";
                   return (
                     <button key={b.id} role="radio" aria-checked={w.bikes === b.id} aria-disabled={locked} className={"radio" + (locked ? " locked" : "")} onClick={() => { if (!locked) setW((p) => ({ ...p, bikes: b.id })); }}>
-                      <strong>{b.title}</strong><span>{locked ? (f?.tram ? "Needs more room: next to the tram, bikes share the street." : "Needs more room: this road is too narrow for a separate lane.") : b.desc}</span>
+                      <strong>{b.title}</strong>{locked && <span>{f?.tram ? "Needs more room: next to the tram, bikes share the street." : "Needs more room: this road is too narrow for a separate lane."}</span>}
                     </button>
                   );
                 })}

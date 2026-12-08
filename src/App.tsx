@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { readStreet, renderStep, type Facts } from "./api";
 import { toJpeg } from "./image";
-import { defaultPicks, visibleIn, type Bikes, type Cars, type Mode } from "./options";
+import { defaultPicks, stepLabels, visibleIn, type Bikes, type Cars, type Mode } from "./options";
 import Home from "./screens/Home";
 import Choose from "./screens/Choose";
 import Making from "./screens/Making";
@@ -75,7 +75,7 @@ export default function App() {
     <>
       {screen === "home" && <Home onStart={start} openMenu={setMenu} />}
       {screen === "choose" && <Choose w={w} setW={setW} onMake={() => make()} onBack={() => setScreen("home")} openMenu={setMenu} />}
-      {screen === "making" && <Making photo={w.photo} progress={progress} onRetry={() => make()} onBack={() => setScreen("choose")} openMenu={setMenu} />}
+      {screen === "making" && <Making photo={w.photo} progress={progress} labels={stepLabels(w.mode, w.cars, w.bikes, w.picks, w.other)} onRetry={() => make()} onBack={() => setScreen("choose")} openMenu={setMenu} />}
       {screen === "result" && <Result w={w} onShow={(i) => setW((p) => { const v = p.versions[i]; return { ...p, shown: i, result: v.image, mode: v.mode, cars: v.cars, bikes: v.bikes, picks: v.picks, other: v.other }; })} onAlt={() => make(w.mode === "temporary" ? "permanent" : "temporary")} onChange={() => { setW((p) => ({ ...p, cars: EMPTY.cars, bikes: EMPTY.bikes, picks: [], other: "" })); setScreen("choose"); window.scrollTo(0, 0); }} onAnother={() => { setW(EMPTY); setScreen("home"); }} openMenu={setMenu} />}
       {menu !== null && <Menu page={menu} setPage={setMenu} onClose={() => setMenu(null)} />}
     </>

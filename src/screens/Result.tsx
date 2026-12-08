@@ -174,10 +174,10 @@ export default function Result({ w, onShow, onChange, onAlt, onAnother, openMenu
             {w.versions.map((v, i) => (
               <button key={i} className="ver" aria-pressed={i === w.shown} onClick={() => onShow(i)}>
                 <img src={v.image} alt="" />
-                <span>Version {i + 1} · {v.mode === "temporary" ? "Trial · " : ""}{CARS.find((c) => c.id === v.cars)!.title}{v.picks.length ? ` + ${v.picks.length}` : ""}</span>
+                <span>Version {i + 1} · {v.mode === "temporary" ? "Temporary · " : ""}{CARS.find((c) => c.id === v.cars)!.title}{v.picks.length ? ` + ${v.picks.length}` : ""}</span>
               </button>
             ))}
-            <button className="ver new" onClick={onAlt}><span aria-hidden="true">{temp ? "▣" : "◌"}</span>{temp ? "See it built to last" : "See it as a trial first"}</button>
+            <button className="ver new" onClick={onAlt}><span aria-hidden="true">{temp ? "▣" : "◌"}</span>{temp ? "See it permanent" : "See it temporary first"}</button>
             <button className="ver new" onClick={onChange}><span aria-hidden="true">+</span>New version</button>
           </div>
         </section>
@@ -185,7 +185,7 @@ export default function Result({ w, onShow, onChange, onAlt, onAnother, openMenu
         <section className="panel">
           <h2>What changed</h2>
           <ul className="changed">
-            <li><b>{temp ? "Try it out · " : ""}{car.title}</b> — {car.desc}</li>
+            <li><b>{temp ? "Temporary · " : ""}{car.title}</b> — {car.desc}</li>
             {!temp && w.bikes === "path" && w.cars === "carfree" && <li><b>A quiet bike path</b> — One narrow path in the paving; the rest is for walking.</li>}
             {items.filter((i) => shows(i.id)).map((i) => {
               const learn = ITEM[i.id]?.learn;

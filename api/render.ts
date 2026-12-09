@@ -35,6 +35,7 @@ export function parseChoices(c: any): Choices {
     elements: Array.isArray(c?.elements) ? c.elements.filter((e: string) => (ELEMENT_IDS as string[]).includes(e)).slice(0, 15) : [],
     other: typeof c?.other === "string" ? c.other : "",
     mode: c?.mode === "temporary" ? "temporary" : "permanent",
+    variant: Number.isFinite(Number(c?.variant)) ? Math.abs(Math.floor(Number(c.variant))) % 1000 : 0,
   };
 }
 

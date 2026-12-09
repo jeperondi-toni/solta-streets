@@ -28,12 +28,12 @@ export const readStreet = (image: string) => post<{ facts: Facts }>("/api/read",
 
 const serverFacts = (facts: Facts) => ({ ...facts, parking: facts.parking === "none" ? false : facts.parking });
 
-export function renderStep(facts: Facts, choices: { cars: string; bikes: string; elements: string[]; other: string; mode?: string }, step: number, image: string, reference?: string, overrides?: Record<string, string>) {
+export function renderStep(facts: Facts, choices: { cars: string; bikes: string; elements: string[]; other: string; mode?: string; variant?: number }, step: number, image: string, reference?: string, overrides?: Record<string, string>) {
   return post<{ image: string; steps: number }>("/api/render", { facts: serverFacts(facts), choices, step, image, reference, overrides });
 }
 
 export interface LabRule { key: string; group: string; label: string; text: string; status: "Tested" | "Draft" }
-export const labRules = (facts: Facts, choices: { cars: string; bikes: string; elements: string[]; other: string; mode?: string }, overrides: Record<string, string>) =>
+export const labRules = (facts: Facts, choices: { cars: string; bikes: string; elements: string[]; other: string; mode?: string; variant?: number }, overrides: Record<string, string>) =>
   post<{ rules: LabRule[]; system: string; steps: string[] }>("/api/lab", { facts: serverFacts(facts), choices, overrides });
 
 export const sendToChorus = (image: string, title: string) => post<{ url: string }>("/api/chorus", { image, title });

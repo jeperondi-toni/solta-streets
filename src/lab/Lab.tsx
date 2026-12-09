@@ -22,6 +22,7 @@ export default function Lab() {
   const [bikes, setBikes] = useState<Bikes>("none");
   const [picks, setPicks] = useState<string[]>([]);
   const [mode, setMode] = useState<"permanent" | "temporary">("permanent");
+  const [variant, setVariant] = useState(0);
   const [rules, setRules] = useState<LabRule[]>([]);
   const [prompts, setPrompts] = useState<{ system: string; steps: string[] }>({ system: "", steps: [] });
   const [rulesError, setRulesError] = useState("");
@@ -34,7 +35,7 @@ export default function Lab() {
   const [saving, setSaving] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const choices = useMemo(() => ({ cars, bikes: mode === "temporary" ? "none" : bikes, elements: mode === "temporary" ? picks.filter((p) => !NOT_TEMPORARY.includes(p)) : picks.filter((p) => p !== "parklet"), other: "", mode }), [cars, bikes, picks, mode]);
+  const choices = useMemo(() => ({ cars, bikes: mode === "temporary" ? "none" : bikes, elements: mode === "temporary" ? picks.filter((p) => !NOT_TEMPORARY.includes(p)) : picks.filter((p) => p !== "parklet"), other: "", mode, variant }), [cars, bikes, picks, mode, variant]);
   const edited = Object.keys(ov).filter((k) => rules.some((r) => r.key === k && r.text !== ov[k]));
 
   useEffect(() => { fetch("/lab/photos.json").then((r) => r.json()).then(setPresets).catch(() => setPresets([])); }, []);
@@ -173,6 +174,7 @@ export default function Lab() {
               </fieldset>
             ))}
           </div>
+          <label className="muted">Play and sports idea: <select value={variant} onChange={(e) => setVariant(Number(e.target.value))}>{[0, 1, 2, 3, 4].map((n) => <option key={n} value={n}>{n + 1}</option>)}</select> (each number shows another kind of play spot and sport)</label>
           <p className="muted">Options are drawn in groups of 3 after the first image. Fewer options make each rule easier to judge.</p>
         </section>
       )}

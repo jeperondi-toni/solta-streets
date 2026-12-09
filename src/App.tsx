@@ -53,7 +53,7 @@ export default function App() {
     if (alt) setW((p) => ({ ...p, mode }));
     setScreen("making");
     setProgress({ step: 0, steps: 1, error: "" });
-    const choices = { cars: w.cars, bikes: mode === "temporary" ? "none" : w.bikes, elements: w.picks.filter((p) => visibleIn(mode, p, w.cars)), other: w.other, mode };
+    const choices = { cars: w.cars, bikes: mode === "temporary" ? "none" : w.bikes, elements: w.picks.filter((p) => visibleIn(mode, p, w.cars)), other: w.other, mode, variant: Math.floor(Math.random() * 1000) };
     try {
       let r = await renderStep(w.facts, choices, 0, w.photo);
       let image = r.image;

@@ -9,6 +9,7 @@ import { ELEMENTS as CALIBRATED, ENDING, scenarioPrompts, type Facts } from "./p
 import { EXTRA } from "./extra.js";
 import { bikeLanes, carfreeNoPath } from "./bikes.js";
 import { PLAY_ORDER_SKETCH } from "./sketches.js";
+import { PLAY_CONTENT, PLAY_TEMP_CONTENT, SPORTS, SPORTS_TEMP } from "./variants.js";
 import { PARKLET, TEMP_ELEMENTS, TEMPORARY_RULE, temporaryScenario } from "./temporary.js";
 
 // Calibrated rules win over first drafts when both exist.
@@ -23,6 +24,7 @@ export interface Choices {
   bikes?: Bikes;
   elements: ElementId[];
   other?: string; // "Something else you'd like to see?" free text
+  variant?: number; // which play / sports idea this render shows
   mode?: "permanent" | "temporary"; // "Try it out" (lab only for now)
 }
 
@@ -41,8 +43,18 @@ export function elementWording(facts: Facts, choices: Choices, id: ElementId): s
   const el = choices.mode === "temporary" && id in TEMP_ELEMENTS ? (TEMP_ELEMENTS as any)[id] : ELEMENTS[id];
   // With bike lanes on "Same traffic", play never takes over a parking strip (that's where the bike track goes):
   // it uses the building-side version.
-  if (id === "play" && choices.cars === "keep" && (choices.bikes === "painted" || choices.bikes === "protected")) return el.alone({ ...facts, parking: false });
-  return choices.cars === "keep" ? el.alone(facts) : el.after(facts);
+  const v = Math.abs(Math.floor(choices.variant ?? 0));
+  const temp = choices.mode === "temporary";
+  const pick = <T,>(list: T[]) => list[v % list.length];
+  const src = id === "sports" ? pick(temp ? SPORTS_TEMP : SPORTS) : el;
+  let text = id === "play" && choices.cars === "keep" && (choices.bikes === "painted" || choices.bikes === "protected")
+    ? src.alone({ ...facts, parking: false })
+    : choices.cars === "keep" ? src.alone(facts) : src.after(facts);
+  // Play: same protected spot, a different thing to play on in each variant (Jess, 9 Dec).
+  if (id === "play") text = temp
+    ? text.split(PLAY_TEMP_CONTENT[0]).join(pick(PLAY_TEMP_CONTENT))
+    : text.split(PLAY_CONTENT[0]).join(pick(PLAY_CONTENT));
+  return text;
 }
 
 export function buildPlan(facts: Facts, choices: Choices): Step[] {
@@ -80,7 +92,7 @@ export function buildPlan(facts: Facts, choices: Choices): Step[] {
   // What the earlier steps made, named for this answer, so the model knows what it must not undo.
   const made = choices.mode === "temporary"
     ? (choices.cars === "carfree" ? "the closure across the road, the painted play surface on the former road, the planter modules, the furniture, and the street without cars" : choices.cars === "calm" ? "the one open lane, the painted space for people, the row of planter modules and traffic posts, and the furniture" : "the painted kerb extensions, the traffic posts and the planter modules")
-    : (choices.cars === "carfree" ? "the level paving from facade to facade, the street without cars, the bike path and the tree gardens" : choices.cars === "calm" ? "the single brick lane, the parking on one side, the widened sidewalk with rain gardens and young trees, and the raised crossing" : "the parking groups, the crossings and rain-garden bump-outs, and the bike lanes if any");
+    : (choices.cars === "carfree" ? "the warm level paving from facade to facade, the curving garden islands, the street without cars, the bike path and the tree gardens" : choices.cars === "calm" ? "the single brick lane, the parking on one side, the widened sidewalk with rain gardens and young trees, and the raised crossing" : "the parking groups, the crossings and rain-garden bump-outs, and the bike lanes if any");
   const keep = `everything already changed in IMAGE 1 stays exactly as it is — ${made} — and anything added in earlier rounds. Return IMAGE 1 with the new changes added; never go back to how the street looks in IMAGE 2. If your result looks like IMAGE 2, it is wrong.`;
 
   for (const g of groups) {
@@ -105,8 +117,16 @@ ${zones}${zones ? "\n" : ""}- Everything else exactly as in IMAGE 1.${sc.keepInf
   }
   // Original sidewalks (Jess, 30 Nov): name the paving the reading saw, and repeat the rule
   // among the last, strongest lines of every step.
+  // Car-free (permanent) is the exception (Jess, 9 Dec: all grey looked dull): the whole street
+  // gets new warm paving, so the "keep the sidewalk paving" rule is replaced by "keep the new paving".
   const paving = facts.sidewalk ? ` (${facts.sidewalk})` : "";
-  for (const st of steps) {
+  const newPaving = choices.cars === "carfree" && choices.mode !== "temporary";
+  if (newPaving) for (const st of steps) {
+    st.prompt = st.prompt
+      .replace(/EXISTING SIDEWALKS: [^\n]*/, "NEW PAVING: the whole street, from facade to facade, has the new warm herringbone paving with pale stone bands from the first change. Keep it exactly in every step; never go back to the old grey paving or kerbs.")
+      .replace("CRITICAL GEOMETRY RULES — NON-NEGOTIABLE:\n", "CRITICAL GEOMETRY RULES — NON-NEGOTIABLE:\nThe street is one level surface of warm herringbone paving from facade to facade, with curving garden islands; keep it.\n");
+  }
+  else for (const st of steps) {
     st.prompt = st.prompt
       .replace("EXISTING SIDEWALKS: the sidewalks in the photo keep their exact paving:", `EXISTING SIDEWALKS: the sidewalks in the photo${paving} keep their exact paving:`)
       .replace("CRITICAL GEOMETRY RULES — NON-NEGOTIABLE:\n", `CRITICAL GEOMETRY RULES — NON-NEGOTIABLE:\nThe existing sidewalks keep their exact paving${paving}: same material, colour, pattern and joints as in the original photo. Do not re-pave them and do not add grass to their joints.\n`);

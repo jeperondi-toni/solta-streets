@@ -93,12 +93,12 @@ export const NOT_TEMPORARY = ["raingarden", "depave", "stop", "shopsasis", "scul
 export type Mode = "permanent" | "temporary";
 export const MODES: { id: Mode; title: string; desc: string }[] = [
   { id: "permanent", title: "Permanent", desc: "Built into the street: new paving, trees in the ground, kerbs moved." },
-  { id: "temporary", title: "Temporary", desc: "Light and quick, for a summer: paint, planters, parklets. Nothing is dug." },
+  { id: "temporary", title: "Temporary", desc: "Light and quick, back to normal in a day: planters, parklets, movable furniture. Nothing is dug or painted." },
 ];
 /** How each answer looks in "Try it out". */
 export const CARS_TEMP: Record<Cars, { desc: string; incl: string }> = {
-  keep: { desc: "Painted kerb extensions with planters and posts, between small groups of parked cars. Traffic stays as today.", incl: "Paint · planters · traffic posts" },
-  calm: { desc: "One side of the road is painted as a space for people, behind a row of planters. Cars keep one slow lane.", incl: "Paint · planters with benches · one lane" },
+  keep: { desc: "Planters and traffic posts take some parking spaces, between small groups of parked cars. Traffic stays as today.", incl: "Planters · traffic posts" },
+  calm: { desc: "One side of the road becomes a space for people, behind a row of planters. Cars keep one slow lane.", incl: "Planters with benches · one lane" },
   carfree: { desc: "A play street: planters close the road, loose play parts and a few chalk games, furniture to sit and meet.", incl: "Closed with planters · loose play parts" },
 };
 export const visibleIn = (mode: Mode, id: string, cars: Cars) =>

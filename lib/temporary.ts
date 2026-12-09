@@ -1,6 +1,6 @@
 // "Try it out" — the temporary version of each answer to "How much space for people?".
 // Nothing is dug or rebuilt: kerbs, paving and drainage stay; everything rests on top
-// (paint on the asphalt, wooden planter modules, flexible bollards, movable furniture).
+// (wooden planter modules, flexible traffic posts, decks, movable furniture; no paint except faint chalk games).
 // Draft, 1 Dec 2026. Paint rules reuse what worked in Transform Your School Street
 // (ground-paint: ~40–50% coverage in patches, grey asphalt visible between, no natural textures).
 /* eslint-disable */
@@ -8,9 +8,11 @@
 
 // Jess, 3 Dec: "gosto dessas soluções" — big slatted-wood planters with trees and a bench built in, preferred over loose benches.
 const MODULE = "large wooden planter modules (horizontal natural slatted wood, about 3 m long, 1.5 m wide and 60 cm high, each densely planted with one or two small multi-stem trees and lush grasses and flowering perennials spilling over the edge, with a wooden bench built along one long side, facing away from any traffic)";
-const PAINT = "flat matte paint on the asphalt in a calm, hand-made pattern of large simple shapes (circles, wide stripes, dots) in terracotta, ochre, sage green and soft blue, covering roughly half of the area with the grey asphalt clearly visible between the shapes, slightly worn like real street paint — not glossy, not cartoon-like, no grass, gravel or stones";
+// Jess, 9 Dec: a temporary street must come back in a day, so no real paint: areas are marked by planters
+// and traffic posts, at most a thin removable tape line. Only play games stay, in faint washable chalk.
+const NO_PAINT = "The asphalt stays plain grey: no paint and no coloured areas. At most a thin white removable tape line marks the edge of the area.";
 
-export const TEMPORARY_RULE = "TEMPORARY, NOT BUILT: everything new rests on top of the existing street and could be taken away in a day. No kerb is moved, removed or rebuilt; no paving is replaced; nothing is dug; no tree is planted in the ground (trees stand in large wooden planters). The sidewalks, their paving and kerbs stay exactly as in the original photo in every step: the kerb line stays where it is, no new raised sidewalk or platform is drawn on the road, and painted areas lie flat on the road at road level. The camera position and perspective stay exactly the same. New things are paint on the asphalt, wooden planter modules, flexible plastic traffic posts (white with red reflective bands, on small black rubber bases bolted to the asphalt), wooden platforms and movable furniture.";
+export const TEMPORARY_RULE = "TEMPORARY, NOT BUILT: everything new rests on top of the existing street and could be taken away in a day. No kerb is moved, removed or rebuilt; no paving is replaced; nothing is dug; no tree is planted in the ground (trees stand in large wooden planters). The sidewalks, their paving and kerbs stay exactly as in the original photo in every step: the kerb line stays where it is, no new raised sidewalk or platform is drawn on the road, and painted areas lie flat on the road at road level. The camera position and perspective stay exactly the same. No paint on the ground except faint washable chalk games. New things are wooden planter modules, flexible plastic traffic posts (white with red reflective bands, on small black rubber bases bolted to the asphalt), wooden platforms and movable furniture.";
 
 export function temporaryScenario(o, cars, keepInfra) {
   const L = o.parking && (o.parkSide === "left" || o.parkSide === "right") ? o.parkSide.toUpperCase() : o.treeSide === "right" ? "RIGHT" : "LEFT";
@@ -18,32 +20,32 @@ export function temporaryScenario(o, cars, keepInfra) {
   if (cars === "keep") return o.parking
     ? `CHANGES TO MAKE:
 1. Traffic stays as it is: keep the traffic lanes and their markings.
-2. Painted kerb extensions: along BOTH kerbs, keep the parked cars only in short groups of 2 or 3. Between groups, the parking space becomes a painted kerb extension on the asphalt, about 5 m long and as deep as the parking strip: ${PAINT}. Along its edge with the traffic lane, a row of flexible plastic traffic posts (white with red reflective bands, on small black rubber bases bolted to the asphalt) about 1 m apart. On each extension, 2 ${MODULE}.
+2. Planter extensions: along BOTH kerbs, keep the parked cars only in short groups of 2 or 3. Between groups, the parking space (about 5 m long) is taken by planters standing on the asphalt. ${NO_PAINT} Along its edge with the traffic lane, a row of flexible plastic traffic posts (white with red reflective bands, on small black rubber bases bolted to the asphalt) about 1 m apart. On each extension, 2 ${MODULE}.
 3. The kerbs, the sidewalks and their paving stay exactly as they are.
 
 ZONES:
 - CENTRE: the traffic lanes, unchanged.
-- LEFT and RIGHT, in the parking strips: groups of 2 or 3 parked cars, then a painted extension with bollards and planter modules, repeating down the street, smaller with perspective.
+- LEFT and RIGHT, in the parking strips: groups of 2 or 3 parked cars, then a parking space taken by planter modules and traffic posts, repeating down the street, smaller with perspective.
 - Sidewalks and buildings unchanged.${keepInfra}`
     : `CHANGES TO MAKE:
 1. Traffic stays as it is: keep the traffic lanes and their markings.
 2. Along the kerb edge of both sidewalks, a row of ${MODULE}, about 8 m apart, only where at least 1.5 m of sidewalk stays clear for walking.
-3. In the foreground, at the crossing point, the corners of the road get a painted kerb extension on the asphalt about 1.5 m deep: ${PAINT}, edged on the lane side by flexible plastic traffic posts (white with red reflective bands, on small black rubber bases bolted to the asphalt).
+3. In the foreground, at the crossing point, each corner of the road gets two planter modules standing on the asphalt about 1.5 m from the kerb, edged on the lane side by flexible plastic traffic posts (white with red reflective bands, on small black rubber bases bolted to the asphalt).
 
 ZONES:
-- CENTRE: the traffic lanes, unchanged except the painted corners in the foreground.
+- CENTRE: the traffic lanes, unchanged except the planters at the corners in the foreground. ${NO_PAINT}
 - LEFT and RIGHT: the planter modules along the kerb edge; walking path open.${keepInfra}`;
 
   if (cars === "calm") return `CHANGES TO MAKE:
-1. Slow street, tried out with paint and planters: the cars keep ONE lane, about 3 m wide, next to the ${L} side, in plain grey asphalt. Remove the old white lane markings. The kerbs stay exactly where they are.
-2. The ${W} side is closed to parking: remove EVERY parked car on the ${W} side, along the whole visible stretch. All the asphalt between the lane and the ${W} kerb becomes a painted space for people: ${PAINT}.
-3. Along the whole edge between this painted space and the lane, a protective row of ${MODULE}, with gaps of about 1.5 m between them so people can walk through, and a flexible plastic traffic post (white with red reflective bands, on a small rubber base) in each gap. A few movable chairs and two small tables stand on the painted space, away from the lane.
-4. ${o.parking ? `The ${L} side keeps its parking as it is today.` : `The ${L} side keeps its kerb as it is.`} A painted band across the lane in the foreground marks the start of the slow street. The lane itself stays completely open and continuous for its whole length: nothing stands on it, nothing blocks it, nothing narrows it.
+1. Slow street, tried out with planters: the cars keep ONE lane, about 3 m wide, next to the ${L} side, in plain grey asphalt. Remove the old white lane markings. The kerbs stay exactly where they are.
+2. The ${W} side is closed to parking: remove EVERY parked car on the ${W} side, along the whole visible stretch. All the asphalt between the lane and the ${W} kerb becomes a space for people. ${NO_PAINT}
+3. Along the whole edge between this space for people and the lane, a protective row of ${MODULE}, with gaps of about 1.5 m between them so people can walk through, and a flexible plastic traffic post (white with red reflective bands, on a small rubber base) in each gap. A few movable chairs, two small tables and a low wooden deck stand on this space, away from the lane.
+4. ${o.parking ? `The ${L} side keeps its parking as it is today.` : `The ${L} side keeps its kerb as it is.`} The lane itself stays completely open and continuous for its whole length: nothing stands on it, nothing blocks it, nothing narrows it.
 
 ZONES:
 - ${L}: the one-lane street in grey asphalt${o.parking ? " with the parked cars along the kerb" : ""}.
-- ${W}: the painted space on the former road, behind a row of planter modules and bollards; the ${W} sidewalk unchanged behind it.
-- FOREGROUND: the painted band across the open lane.${keepInfra}`;
+- ${W}: the space for people on the former road, behind a row of planter modules and bollards; the ${W} sidewalk unchanged behind it.
+- FOREGROUND: the open lane.${keepInfra}`;
 
   return `CHANGES TO MAKE:
 1. Play street, tried out for a summer: remove every car, parked and moving, along the whole visible stretch, including far down the street. The kerbs and sidewalks stay exactly as they are.
@@ -116,7 +118,7 @@ export const TEMP_ELEMENTS = {
     name: "Sports in public space", cat: "People and play",
     zone: "SPACE FOR PEOPLE: a court marked with thin chalk lines.",
     alone: () => `Sports in public space: on the widest part of the sidewalk, along the building side, a mini court for ball games marked only with thin white washable chalk lines (no coloured fill), about 4 by 8 m, with one movable mini goal. Never next to the road.`,
-    after: () => `Sports in public space: on the painted space for people, away from any lane, a mini court for ball games marked only with thin white washable chalk lines on the asphalt (no coloured fill), about 6 by 12 m, with two movable mini goals.`,
+    after: () => `Sports in public space: on the space for people, away from any lane, a mini court for ball games marked only with thin white washable chalk lines on the asphalt (no coloured fill), about 6 by 12 m, with two movable mini goals.`,
   },
   light: {
     name: "Good lighting", cat: "Safety",

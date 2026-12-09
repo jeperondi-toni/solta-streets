@@ -204,6 +204,7 @@ export default function Result({ w, onShow, onChange, onAlt, onAnother, openMenu
             </div>
           )}
           <p className="note"><b>Don’t forget:</b> crossings and sidewalks should work for everyone — wheelchairs, prams, people who walk slowly. Level kerbs and ramps are too small to see in the image, but they belong in the plan.</p>
+          <p className="note"><b>Please note:</b> this image is made with AI and does not know what lies under the street. Pipes, cables, sewers and other underground infrastructure can limit where trees, planters and other changes can go, so any real plan needs a check with the city and utility companies.</p>
           <p className="muted">This image is made by AI from your photo. It shows an idea, not a finished design.</p>
         </section>
 

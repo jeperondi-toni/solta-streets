@@ -1,8 +1,6 @@
 // "Try it out" — the temporary version of each answer to "How much space for people?".
 // Nothing is dug or rebuilt: kerbs, paving and drainage stay; everything rests on top
 // (wooden planter modules, flexible traffic posts, decks, movable furniture; no paint except faint chalk games).
-// Draft, 1 Dec 2026. Paint rules reuse what worked in Transform Your School Street
-// (ground-paint: ~40–50% coverage in patches, grey asphalt visible between, no natural textures).
 /* eslint-disable */
 // @ts-nocheck
 

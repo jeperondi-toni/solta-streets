@@ -81,6 +81,9 @@ mark{background:var(--y);color:var(--pd);padding:0 .12em;-webkit-box-decoration-
 .scanline{position:absolute;top:0;bottom:0;width:4px;background:var(--y);box-shadow:0 0 0 6px rgba(252,235,91,.25);left:0;animation:sweep 6s cubic-bezier(.5,0,.2,1) infinite}
 @keyframes sweep{0%{left:0}55%{left:calc(100% - 4px)}100%{left:calc(100% - 4px);opacity:0}}
 .pin{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:999px;background:var(--y);border:2.5px solid var(--pd);color:var(--pd);font:600 14px Syne,sans-serif;display:flex;align-items:center;justify-content:center;padding:0}
+.pin.k-good{background:var(--bl);border:2.5px solid var(--pd);color:var(--pd)}
+.pin.k-meh{background:var(--w);border:2.5px dashed var(--pd);color:var(--pd)}
+.pin.k-bad{background:var(--red);border:2.5px solid var(--pd);color:var(--pd)}
 .hero .pin{animation:pop 6s infinite both}
 @keyframes pop{0%,8%{opacity:0;transform:translate(-50%,-50%) scale(.4)}14%,85%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0}}
 .ideas3{background:var(--bl);color:var(--pd)}
@@ -659,7 +662,7 @@ async function post(path, body) {
   return j;
 }
 
-const pinsHTML = () => F.map((f, i) => `<button type="button" class="pin" data-i="${i}" style="left:${f.x}%;top:${f.y}%" aria-label="Finding ${i + 1}: ${esc(f.t)}">${i + 1}</button>`).join('');
+const pinsHTML = () => F.map((f, i) => `<button type="button" class="pin k-${f.k}" data-i="${i}" style="left:${f.x}%;top:${f.y}%" aria-label="Finding ${i + 1}: ${esc(f.t)}, ${KIND[f.k].toLowerCase()}">${i + 1}</button>`).join('');
 const photoHTML = () => `<img src="${ST.photo}" alt="Your street photo">`;
 
 // ---------- router ----------

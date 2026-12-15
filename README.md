@@ -46,3 +46,12 @@ Local: `npm install`, then `vercel dev` (needs the Vercel CLI for the `api/` rou
 - Hero video: put `public/hero.mp4` (+ `public/hero-poster.jpg`). Hidden until it exists.
 - Gallery / "Streets so far", support counter, outcome after the image (parked).
 - More options as their render rules pass the tests.
+
+## Milan city edition (`/milano`, branch `milano`)
+
+The city management prototype for Milan (Piazze Aperte), as one self-contained page:
+`public/milano/index.html` (built from the Milan prototype v3 in the Hidalgo project).
+Streets created from a photo get real images from `api/milano.ts`, with Milan's own render
+rules in `lib/milano.ts` (bold ground paint in the temporary version, round planters,
+ping-pong tables; Piazza Dergano look for the permanent one). Created streets are kept in
+the visitor's browser (IndexedDB). Prices, residents' data and the sample streets are sample data.

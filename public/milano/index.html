@@ -162,6 +162,11 @@ nav.main a[aria-current="page"] { border-bottom-color: var(--yellow); }
 .balbl { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
 .balbl svg { width: 1.6rem; height: auto; flex: none; opacity: .8; }
 .ba { position: relative; aspect-ratio: 2.88 / 1; overflow: hidden; border-radius: var(--radius-lg); background: var(--surface-soft); cursor: col-resize; user-select: none; touch-action: none; }
+.vtabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.vtab { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 44px; max-width: 15rem; padding: 6px 12px; border: 1.5px solid var(--hairline); border-radius: var(--radius-xs); background: #fff; color: var(--ink); text-align: left; cursor: pointer; }
+.vtab b { font: 600 1rem/1.1 var(--font-display); }
+.vtab span { font-size: 12.5px; color: var(--ink-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 13rem; }
+.vtab[aria-pressed="true"] { border-color: var(--ink); background: rgba(17,17,17,.04); box-shadow: inset 0 -3px 0 var(--yellow); }
 .busyov { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 1rem; text-align: center; background: rgba(28,14,48,.62); color: #fff; font-size: 15px; }
 .busyov b { font: 600 1.15rem/1.2 var(--font-display); }
 .spin { width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgba(255,255,255,.3); border-top-color: var(--yellow); animation: spin 1s linear infinite; margin-bottom: 6px; }
@@ -455,6 +460,7 @@ footer .note-f { font-size: 12.8px; color: rgba(255,255,255,.65); text-align: ce
         <div class="two">
           <figure style="margin:0;display:flex;flex-direction:column;gap:10px">
             <p class="label balbl" style="margin:0"><span data-i18n="baLabel1"></span><svg viewBox="0 0 28 10" fill="none" aria-hidden="true"><path d="M5 1.5 L1.5 5 L5 8.5 M1.5 5 H26.5 M23 1.5 L26.5 5 L23 8.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="baLabel2"></span></p>
+            <div class="vtabs" id="vtabs" role="group" hidden></div>
             <div class="ba" id="cmp">
               <svg class="layer" id="plan-after" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
               <svg class="layer before" id="plan-before" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
@@ -1534,7 +1540,9 @@ const LT = {
     chorusOpenLink: "Apri su Chorus", chorusManual: "Oppure scarica l'immagine e crea la sessione direttamente su Chorus:", chorusNoImg: "Prima serve un'immagine della proposta.",
     q: { green: "Add more greenery: more of the large planters with small trees, and flowers.", seats: "Add more places to sit: more benches and one more picnic table, in loose groups.", lesspaint: "Make the ground paint calmer: fewer colours and a simpler pattern, keeping the same idea." },
     qLabel: { green: "Più verde", seats: "Più sedute", lesspaint: "Pittura più calma" },
-    saved: "Salvata in questo browser.",
+    saved: "Salvata in questo browser. Scegli una versione: immagine, Chorus e costi seguono quella.",
+    versions: "Versioni", selected: "selezionata", costsOf: "Costi di V{v} · {m}", estOf: "Stima V{v}",
+    chorusFor: "Collegata a Chorus · V{v}", chorusNone: "V{v} non è ancora su Chorus.", chorusSendV: "Crea la sessione Chorus per V{v}",
   },
   en: {
     busyRead: "Reading the photo…", busyR: "Making the {m} proposal: step {s} of 2…", busyEdit: "Editing…", busyNote: "It takes about a minute.",
@@ -1552,7 +1560,9 @@ const LT = {
     chorusSend: "Create the Chorus session", chorusMade: "Session created. Open the link to confirm your email: then residents can comment on the image.",
     chorusOpenLink: "Open on Chorus", chorusManual: "Or download the image and create the session directly on Chorus:", chorusNoImg: "An image of the proposal is needed first.",
     q: null, qLabel: { green: "More green", seats: "More seating", lesspaint: "Calmer paint" },
-    saved: "Saved in this browser.",
+    saved: "Saved in this browser. Pick a version: the image, Chorus and the costs follow it.",
+    versions: "Versions", selected: "selected", costsOf: "Costs of V{v} · {m}", estOf: "Estimate V{v}",
+    chorusFor: "Connected to Chorus · V{v}", chorusNone: "V{v} is not on Chorus yet.", chorusSendV: "Create the Chorus session for V{v}",
   },
 };
 LT.en.q = LT.it.q;
@@ -1575,7 +1585,7 @@ const DB = {
   async put(rec) { const db = await this.open(); return new Promise((ok, bad) => { const t = db.transaction("streets", "readwrite"); t.objectStore("streets").put(rec); t.oncomplete = ok; t.onerror = () => bad(t.error); }); },
   async all() { const db = await this.open(); return new Promise((ok, bad) => { const r = db.transaction("streets").objectStore("streets").getAll(); r.onsuccess = () => ok(r.result || []); r.onerror = () => bad(r.error); }); },
 };
-const KEEP = ["id", "name", "area", "status", "updated", "version", "people", "comments", "like", "dislike", "idea", "shared", "type", "transit", "park", "len", "wid", "scen", "on", "overrides", "edits", "photo", "photoName", "facts", "img", "paint", "ratio", "chorusUrl", "summary", "themes", "pins", "created"];
+const KEEP = ["sel", "chorus", "id", "name", "area", "status", "updated", "version", "people", "comments", "like", "dislike", "idea", "shared", "type", "transit", "park", "len", "wid", "scen", "on", "overrides", "edits", "photo", "photoName", "facts", "img", "paint", "ratio", "chorusUrl", "summary", "themes", "pins", "created"];
 function persist(p) {
   if (!p.photo) return;
   const rec = {}; KEEP.forEach(k => { if (p[k] !== undefined) rec[k] = p[k]; });
@@ -1609,7 +1619,14 @@ async function call(body) {
   return j;
 }
 const imgsOf = (p, m = p.scen) => (p.img && p.img[m]) || [];
-const curImg = (p, m = p.scen) => imgsOf(p, m).slice(-1)[0];
+const modeOfV = (p, x) => x.mode || (imgsOf(p, "perm").includes(x) ? "perm" : "temp");
+const allVersions = (p) => [...imgsOf(p, "temp"), ...imgsOf(p, "perm")].sort((a, b) => a.v - b.v);
+// the selected version (V1, V2…) if it exists, else the newest one of the chosen scenario
+const curImg = (p, m) => {
+  if (!m) { const s = allVersions(p).find(x => x.v === p.sel); if (s) return s; }
+  return imgsOf(p, m || p.scen).slice(-1)[0];
+};
+const selectV = (p, x) => { p.sel = x.v; p.scen = modeOfV(p, x); };
 const choicesOf = (p, m = p.scen) => ({ kind: KIND[p.type] || "school", mode: m, paint: p.paint || "dots", transit: !!p.transit });
 const refresh = (p) => { if (state.view === "project" && cur().id === p.id) render(); else if (["streets", "home", "files"].includes(state.view)) render(); };
 const setBusy = (p, b) => { LIVE[p.id] = { busy: b, err: null }; refresh(p); };
@@ -1644,7 +1661,8 @@ async function generate(p, m = p.scen, why = "render") {
     p.img = p.img || { temp: [], perm: [] };
     const v = imgsOf(p, "temp").length + imgsOf(p, "perm").length + 1;
     const label = why === "paint" ? { k: "vPaint", m, p: p.paint } : { k: "vRender", m };
-    p.img[m].push({ src: small.src, label, v });
+    const x = { src: small.src, label, v, mode: m };
+    p.img[m].push(x); selectV(p, x);
     p.version = v; p.updated = today();
     addFile(p, small.src, v, label);
     LIVE[p.id] = { busy: null, err: null };
@@ -1658,11 +1676,12 @@ async function aiEdit(p, request, shown) {
   if (!base) { setErr(p, { what: lt().chorusNoImg, todo: "", tech: "" }); return; }
   try {
     setBusy(p, "edit");
-    const r = await call({ action: "edit", facts: p.facts || {}, choices: choicesOf(p), request, image: base.src, reference: p.photo });
+    const r = await call({ action: "edit", facts: p.facts || {}, choices: choicesOf(p, modeOfV(p, base)), request, image: base.src, reference: p.photo });
     const small = await toJpeg(r.image, 1600, 0.86);
     const v = imgsOf(p, "temp").length + imgsOf(p, "perm").length + 1;
     const label = { k: "vEdit", t: shown || request };
-    p.img[p.scen].push({ src: small.src, label, v });
+    const m = modeOfV(p, base), x = { src: small.src, label, v, mode: m };
+    p.img[m].push(x); selectV(p, x);
     p.edits.push(shown || request); p.version = v; p.updated = today();
     addFile(p, small.src, v, label);
     LIVE[p.id] = { busy: null, err: null };
@@ -1680,7 +1699,7 @@ async function toChorus(p) {
     catch (e) { throw { what: lt().errNet, todo: lt().errNetTodo, tech: String(e.message || e) }; }
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.url) throw { what: T[state.lang].chorusOff, todo: lt().errSrvTodo, tech: `${r.status} · ${j.error || r.statusText}${j.detail ? " — " + j.detail : ""}` };
-    p.chorusUrl = j.url; p.shared = true; if (p.status === "draft") p.status = "wait";
+    p.chorus = p.chorus || {}; p.chorus[im.v] = j.url; p.shared = true; if (p.status === "draft") p.status = "wait";
     LIVE[p.id] = { busy: null, err: null }; persist(p); refresh(p);
   } catch (e) { setErr(p, e); }
 }
@@ -1701,7 +1720,7 @@ function addPascal() {
   const p = mk({ id: "pascal", sample: true, name: "Via Carlo Pascal", area: "Città Studi", status: "draft", updated: "2026-12-05", version: 1, people: 0, comments: 0, like: 0, dislike: 0, idea: 0, shared: false,
     type: "school", transit: false, park: "2", len: 110, wid: 9, scen: "temp", pins: [], summary: null, themes: [],
     photo: PASCAL_BEFORE, ratio: 1600 / 555, paint: "fields", facts: null,
-    img: { temp: [{ src: PASCAL_AFTER, label: { k: "vRender", m: "temp" }, v: 1 }], perm: [] } });
+    img: { temp: [{ src: PASCAL_AFTER, label: { k: "vRender", m: "temp" }, v: 1, mode: "temp" }], perm: [] }, sel: 1 });
   PROJECTS.unshift(p);
   FILES.unshift({ id: "pascal-photo", project: "pascal", kind: "photo", name: "via-carlo-pascal-streetview.jpg", by: "Google Street View", date: "2026-12-05", size: "—", src: PASCAL_BEFORE });
   FILES.unshift({ id: "pascal-r1", project: "pascal", kind: "render", v: 1, name: "via-carlo-pascal-v1.jpg", by: "IA · Solta", date: "2026-12-05", size: "—", src: PASCAL_AFTER });
@@ -1766,16 +1785,26 @@ function renderLive(L, p) {
   $("plancap").textContent = X.capLive;
   $("edit-apply").disabled = isBusy(p) || !im;
   // versions
-  const all = [...imgsOf(p, "temp"), ...imgsOf(p, "perm")].sort((a, b) => a.v - b.v);
-  $("versions").innerHTML = all.length ? all.map(x => `<li>V${x.v} · ${versionLabel(x.label)}</li>`).join("") : `<li class="muted">${X.busyRead}</li>`;
+  const all = allVersions(p);
+  $("versions").innerHTML = all.length ? all.map(x => `<li><button class="link" type="button" data-v="${x.v}" style="color:var(--ink);min-height:32px;font-weight:${im && x.v === im.v ? 700 : 400}" aria-pressed="${!!(im && x.v === im.v)}">V${x.v} · ${versionLabel(x.label)}</button>${im && x.v === im.v ? ` <span class="small muted">(${X.selected})</span>` : ""}</li>`).join("") : `<li class="muted">${X.busyRead}</li>`;
+  // version tabs above the image
+  $("vtabs").hidden = !all.length;
+  $("vtabs").setAttribute("aria-label", X.versions);
+  $("vtabs").innerHTML = all.map(x => `<button type="button" class="vtab" data-v="${x.v}" aria-pressed="${!!(im && x.v === im.v)}"${isBusy(p) ? " disabled" : ""}><b>V${x.v}</b><span>${versionLabel(x.label)}</span></button>`).join("");
+  // costs and the estimate follow the selected version
+  if (im) {
+    $("s3-title").textContent = fill(X.costsOf, { v: im.v, m: modeName(modeOfV(p, im)) });
+    const dt = $("p-summary").querySelectorAll("dt"); if (dt[3]) dt[3].textContent = fill(X.estOf, { v: im.v });
+  }
   $("versions-note").textContent = X.saved;
   // Chorus
-  if (!p.chorusUrl) {
-    $("chorus-box").innerHTML = `<div class="inner" style="padding:1.5rem;color:var(--ink)"><p style="font-weight:600">${L.chorusOff}</p><p>${L.chorusOffText}</p><button class="btn" type="button" id="chorus-live"${im && !isBusy(p) ? "" : " disabled"}><span>${X.chorusSend}</span></button>${im ? "" : `<p class="small muted">${X.chorusNoImg}</p>`}<p class="small">${X.chorusManual} <a class="link" style="color:var(--ink);font-size:15px" href="https://chorus-nine-ruby.vercel.app/" target="_blank" rel="noopener noreferrer">${X.chorusOpenLink}<span class="sr"> ${L.chorusOpenNote}</span></a></p></div>`;
+  const url = im && p.chorus ? p.chorus[im.v] : null;
+  if (!url) {
+    $("chorus-box").innerHTML = `<div class="inner" style="padding:1.5rem;color:var(--ink)"><p style="font-weight:600">${im ? fill(X.chorusNone, { v: im.v }) : L.chorusOff}</p><p>${L.chorusOffText}</p><button class="btn" type="button" id="chorus-live"${im && !isBusy(p) ? "" : " disabled"}><span>${im ? fill(X.chorusSendV, { v: im.v }) : X.chorusSend}</span></button>${im ? "" : `<p class="small muted">${X.chorusNoImg}</p>`}<p class="small">${X.chorusManual} <a class="link" style="color:var(--ink);font-size:15px" href="https://chorus-nine-ruby.vercel.app/" target="_blank" rel="noopener noreferrer">${X.chorusOpenLink}<span class="sr"> ${L.chorusOpenNote}</span></a></p></div>`;
   } else {
-    $("chorus-box").innerHTML = `<div class="inner" style="padding:1.5rem;color:var(--ink)"><span class="conn">${L.chorusOn}</span><p class="small">${X.chorusMade}</p>
-      <div class="fieldrow"><span class="label">${L.chorusLinkLabel}</span><div class="chorus-link" id="chorus-url">${esc(p.chorusUrl)}</div></div>
-      <div class="row"><button class="btn sm" type="button" id="chorus-copy"><span>${L.chorusCopy}</span></button><a class="link" style="color:var(--ink)" href="${esc(p.chorusUrl)}" target="_blank" rel="noopener noreferrer">${X.chorusOpenLink}<span class="sr"> ${L.chorusOpenNote}</span></a></div>
+    $("chorus-box").innerHTML = `<div class="inner" style="padding:1.5rem;color:var(--ink)"><span class="conn">${fill(X.chorusFor, { v: im.v })}</span><p class="small">${X.chorusMade}</p>
+      <div class="fieldrow"><span class="label">${L.chorusLinkLabel}</span><div class="chorus-link" id="chorus-url">${esc(url)}</div></div>
+      <div class="row"><button class="btn sm" type="button" id="chorus-copy"><span>${L.chorusCopy}</span></button><a class="link" style="color:var(--ink)" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${X.chorusOpenLink}<span class="sr"> ${L.chorusOpenNote}</span></a></div>
       <p class="small muted" role="status">${state.copied === true ? L.chorusCopied : state.copied === false ? L.chorusCopyFail : ""}</p></div>`;
   }
 }
@@ -1791,10 +1820,13 @@ document.addEventListener("click", (e) => {
   const p = cur(); if (!p.photo) return;
   const stop = () => { e.stopImmediatePropagation(); e.preventDefault(); };
   if (b.dataset.set === "scen") {
-    stop(); p.scen = b.dataset.val; persist(p); render(); b.focus();
-    if (!curImg(p) && !isBusy(p)) generate(p, p.scen);
+    stop(); const m = b.dataset.val, last = imgsOf(p, m).slice(-1)[0];
+    if (last) selectV(p, last); else { p.scen = m; p.sel = null; }
+    persist(p); render(); b.focus();
+    if (!last && !isBusy(p)) generate(p, m);
     return;
   }
+  if (b.dataset.v) { stop(); const x = allVersions(p).find(y => y.v === +b.dataset.v); if (x) { selectV(p, x); persist(p); render(); const again = document.querySelector(`#vtabs [data-v="${x.v}"]`); if (again) again.focus(); } return; }
   if (b.dataset.paint) { stop(); if (isBusy(p)) return; p.paint = b.dataset.paint; render(); generate(p, "temp", "paint"); return; }
   if (b.id === "live-regen" || b.id === "live-retry") { stop(); LIVE[p.id] = {}; generate(p, p.scen); return; }
   if (b.dataset.live) { stop(); aiEdit(p, lt().q[b.dataset.live], lt().qLabel[b.dataset.live]); return; }

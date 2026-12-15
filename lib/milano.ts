@@ -10,9 +10,12 @@
 //   wooden benches and picnic tables, steel bike racks.
 // - Permanent follows Piazza Dergano: level pale stone paving, planting in the ground, black bollards.
 
-import { SYSTEM } from "./prompts.js";
+import { SYSTEM as BASE_SYSTEM } from "./prompts.js";
 
-export { SYSTEM };
+// Same rule as Transform Your School Street (solta repo, api/generate.ts): a Street View or Maps
+// screenshot loses its interface and the Google logo, filled with the scene behind it.
+export const NO_UI = "If the photo is a Street View or Maps screenshot, remove every piece of screen interface: search bar, place card, mini-map, arrows, buttons, the Google logo, copyright text and white boxes, filling those areas with the scene behind them.";
+export const SYSTEM = `${BASE_SYSTEM}\n${NO_UI}`;
 
 export type Kind = "school" | "reg" | "comm";
 export type Mode = "temp" | "perm";
@@ -186,6 +189,7 @@ ${!isPartial(o, c) ? "CAR-FREE: there is NO car, van, truck or motorbike anywher
 Building positions, heights and facades must not change; shop fronts, doors and windows stay identical.
 The existing trees stay exactly where they are, with the same size and shape.
 Perspective and camera angle must stay identical.
+${NO_UI} No Google logo or watermark anywhere in the result.
 Photorealistic, same light, shadows and weather as the original photo.`;
 }
 
@@ -213,6 +217,7 @@ DO NOT ADD: cars, text, logos, signs with words, new buildings.
 CRITICAL GEOMETRY RULES — NON-NEGOTIABLE:
 ${c.mode === "temp" ? TEMP_RULE : PERM_RULE}
 Street width, buildings, facades, existing trees, perspective and camera angle stay identical to IMAGE 2.
+${NO_UI} No Google logo or watermark anywhere in the result.
 Photorealistic, same light, shadows and weather as the original photo.`,
   };
 }

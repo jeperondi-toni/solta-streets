@@ -162,6 +162,14 @@ nav.main a[aria-current="page"] { border-bottom-color: var(--yellow); }
 .balbl { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
 .balbl svg { width: 1.6rem; height: auto; flex: none; opacity: .8; }
 .ba { position: relative; aspect-ratio: 2.88 / 1; overflow: hidden; border-radius: var(--radius-lg); background: var(--surface-soft); cursor: col-resize; user-select: none; touch-action: none; }
+.furn-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1.25rem; }
+.furn { display: flex; flex-direction: column; border: 1.5px solid var(--hairline); border-radius: var(--radius-lg); overflow: hidden; background: #fff; color: var(--ink); }
+.furn-img { aspect-ratio: 16 / 10; background: var(--surface-soft); }
+.furn-img svg, .furn-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.furn-body { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 14px 16px 16px; }
+.furn-body h3 { font-size: 1.1rem; }
+.furn-up { cursor: pointer; }
+.furn-up:focus-within { outline: 3px solid var(--ink); outline-offset: 3px; }
 .vtabs { display: flex; flex-wrap: wrap; gap: 8px; }
 .vtab { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 44px; max-width: 15rem; padding: 6px 12px; border: 1.5px solid var(--hairline); border-radius: var(--radius-xs); background: #fff; color: var(--ink); text-align: left; cursor: pointer; }
 .vtab b { font: 600 1rem/1.1 var(--font-display); }
@@ -594,7 +602,7 @@ footer .note-f { font-size: 12.8px; color: rgba(255,255,255,.65); text-align: ce
           <p class="label" data-i18n="mgmt"></p>
           <h1 id="files-title" data-i18n="filesTitle"></h1>
           <p class="lead" data-i18n="filesLead"></p>
-          <p class="row" style="gap:4px 24px"><a class="link" href="#listino" data-i18n="listTitle"></a><a class="link" href="#files-list" data-i18n="filesH2"></a></p>
+          <p class="row" style="gap:4px 24px"><a class="link" href="#listino" data-i18n="listTitle"></a><a class="link" href="#arredi" data-lt="furnLink"></a><a class="link" href="#files-list" data-i18n="filesH2"></a></p>
         </div>
         <label class="btn" for="ref-upload"><span class="zz" aria-hidden="true"></span><span data-i18n="refBtn"></span><input id="ref-upload" type="file" class="sr"></label>
       </div>
@@ -604,12 +612,17 @@ footer .note-f { font-size: 12.8px; color: rgba(255,255,255,.65); text-align: ce
         <div class="boxhead" style="justify-content:space-between"><h2 id="listino-title" data-i18n="listTitle"></h2><span class="small muted" id="list-source"></span></div>
         <p class="muted" style="max-width:70ch;margin-bottom:1rem" data-i18n="listLead"></p>
         <div class="tablewrap" tabindex="0" role="region" aria-labelledby="listino-title">
-          <table class="listtable" style="min-width:680px">
-            <thead><tr><th scope="col" data-i18n="thItem"></th><th scope="col" data-i18n="thUnitCol"></th><th scope="col" class="num" data-i18n="thTemp"></th><th scope="col" class="num" data-i18n="thPerm"></th><th scope="col" style="padding-left:24px" data-i18n="thOwn"></th></tr></thead>
+          <table class="listtable" style="min-width:520px">
+            <thead><tr><th scope="col" data-i18n="thItem"></th><th scope="col" data-i18n="thUnitCol"></th><th scope="col" class="num" data-i18n="thTemp"></th><th scope="col" class="num" data-i18n="thPerm"></th></tr></thead>
             <tbody id="list-rows"></tbody>
           </table>
         </div>
         <div role="status" id="list-note" style="color:var(--ink);margin-top:.75rem"></div>
+      </section>
+      <section class="box" id="arredi" tabindex="-1" aria-labelledby="furn-title">
+        <div class="boxhead" style="justify-content:space-between"><h2 id="furn-title"></h2><span class="small muted" id="furn-count"></span></div>
+        <p class="muted" style="max-width:70ch;margin-bottom:1.25rem" id="furn-lead"></p>
+        <ul class="furn-grid" id="furn-grid"></ul>
       </section>
       <section class="box" id="files-list" tabindex="-1" aria-labelledby="files-h2">
         <div class="boxhead" style="justify-content:space-between"><h2 id="files-h2" data-i18n="filesH2"></h2><span class="small muted" id="file-count" aria-live="polite"></span></div>
@@ -1305,7 +1318,7 @@ function renderFiles(L) {
   $("list-rows").innerHTML = ITEMS.map(it => {
     const own = PROJECTS.filter(q => (q.overrides[it.id] || []).some(v => v != null)).map(q => esc(q.name));
     const cell = (i) => CITY_PRICES[it.id][i] === null ? "–" : `<input class="list-price" type="number" min="0" step="10" inputmode="numeric" id="cp-${it.id}-${i}" data-cityprice="${it.id}" data-idx="${i}" value="${CITY_PRICES[it.id][i]}" aria-label="${(i ? L.thPerm : L.thTemp)}: ${L.items[it.id][i] || L.items[it.id][1]}">`;
-    return `<tr><th scope="row" style="font-weight:400">${L.items[it.id][0] || L.items[it.id][1]}<div class="small muted">${L.items[it.id][1]}</div></th><td>${L.unit[it.unit]}</td><td class="num">${cell(0)}</td><td class="num">${cell(1)}</td><td class="small">${own.length ? own.join(", ") : `<span class="muted">${L.ownNone}</span>`}</td></tr>`;
+    return `<tr><th scope="row" style="font-weight:400">${L.items[it.id][0] || L.items[it.id][1]}<div class="small muted">${L.items[it.id][1]}</div></th><td>${L.unit[it.unit]}</td><td class="num">${cell(0)}</td><td class="num">${cell(1)}</td></tr>`;
   }).join("");
   $("list-note").innerHTML = state.listNote ? `<p class="small">${state.listNote}</p>` : "";
   const sel = $("file-filter");
@@ -1541,7 +1554,7 @@ const LT = {
     q: { green: "Add more greenery: more of the large planters with small trees, and flowers.", seats: "Add more places to sit: more benches and one more picnic table, in loose groups.", lesspaint: "Make the ground paint calmer: fewer colours and a simpler pattern, keeping the same idea." },
     qLabel: { green: "Più verde", seats: "Più sedute", lesspaint: "Pittura più calma" },
     saved: "Salvata in questo browser. Scegli una versione: immagine, Chorus e costi seguono quella.",
-    versions: "Versioni", selected: "selezionata", costsOf: "Costi di V{v} · {m}", estOf: "Stima V{v}",
+    furnLink: "Riferimenti degli arredi", versions: "Versioni", selected: "selezionata", costsOf: "Costi di V{v} · {m}", estOf: "Stima V{v}",
     chorusFor: "Collegata a Chorus · V{v}", chorusNone: "V{v} non è ancora su Chorus.", chorusSendV: "Crea la sessione Chorus per V{v}",
   },
   en: {
@@ -1561,7 +1574,7 @@ const LT = {
     chorusOpenLink: "Open on Chorus", chorusManual: "Or download the image and create the session directly on Chorus:", chorusNoImg: "An image of the proposal is needed first.",
     q: null, qLabel: { green: "More green", seats: "More seating", lesspaint: "Calmer paint" },
     saved: "Saved in this browser. Pick a version: the image, Chorus and the costs follow it.",
-    versions: "Versions", selected: "selected", costsOf: "Costs of V{v} · {m}", estOf: "Estimate V{v}",
+    furnLink: "Furniture references", versions: "Versions", selected: "selected", costsOf: "Costs of V{v} · {m}", estOf: "Estimate V{v}",
     chorusFor: "Connected to Chorus · V{v}", chorusNone: "V{v} is not on Chorus yet.", chorusSendV: "Create the Chorus session for V{v}",
   },
 };
@@ -1849,6 +1862,102 @@ document.addEventListener("change", (e) => { const p = cur(); if (p.photo && (e.
 
 addPascal();
 loadSaved();
+
+/* ── Furniture references (Archive) ──
+   The street furniture and materials the city uses. Mockup for now: in the future the tool reads
+   from here what to put in the renders (today the same descriptions live in lib/milano.ts). */
+
+const FURN_T = {
+  it: {
+    title: "Riferimenti degli arredi", lead: "Gli arredi e i materiali che la città usa nelle piazze aperte. In futuro lo strumento prenderà da qui forma, colori e materiali per le immagini; per ora è un'anteprima.",
+    tag: { temp: "Temporaneo", perm: "Permanente", both: "Temporaneo e permanente" },
+    seen: "Visto in", upload: "Carica foto di riferimento", replace: "Cambia foto", added: "Foto caricata: {n}",
+    render: "Nelle immagini: in arrivo", count: "{n} riferimenti",
+  },
+  en: {
+    title: "Furniture references", lead: "The furniture and materials the city uses in its open squares. In the future the tool will take shape, colours and materials for the images from here; for now this is a preview.",
+    tag: { temp: "Temporary", perm: "Permanent", both: "Temporary and permanent" },
+    seen: "Seen in", upload: "Upload a reference photo", replace: "Change photo", added: "Photo uploaded: {n}",
+    render: "In the images: coming soon", count: "{n} references",
+  },
+};
+
+const D = (body) => `<svg viewBox="0 0 160 100" aria-hidden="true"><rect width="160" height="100" fill="#f4f4f0"/><path d="M0 78h160" stroke="#c9c9c2" stroke-width="2"/>${body}</svg>`;
+const FURN = [
+  { id: "pingpong", use: "both", seen: "Piazza Dergano",
+    it: ["Tavolo da ping-pong in cemento", "Cemento grigio, piano verde, rete fissa in cemento, su un piede unico. Almeno 2 m liberi intorno."],
+    en: ["Concrete ping-pong table", "Grey concrete, green top, fixed concrete net, on a single foot. At least 2 m free all around."],
+    svg: D(`<rect x="66" y="56" width="28" height="22" fill="#9a9e9b"/><path d="M28 50h104l-8 8H36z" fill="#5f8f6a"/><rect x="28" y="46" width="104" height="5" fill="#6f9478"/><rect x="78" y="34" width="4" height="14" fill="#8b8f8c"/>`) },
+  { id: "planter", use: "temp", seen: "Via Spoleto, Via Corridoni, Via Verga",
+    it: ["Vaso rotondo grande", "Ø 1,2 m, alto 80 cm, colore pieno (rosso corallo, blu cobalto o turchese), con un alberello e arbusti bassi."],
+    en: ["Large round planter", "1.2 m wide, 80 cm high, solid colour (coral red, cobalt blue or turquoise), with one small tree and low shrubs."],
+    svg: D(`<path d="M52 48h56l-4 30H56z" fill="#fd5a46"/><rect x="50" y="44" width="60" height="6" rx="2" fill="#e04a38"/><rect x="78" y="18" width="4" height="28" fill="#8c6b4f"/><circle cx="80" cy="20" r="14" fill="#6f9478"/><circle cx="66" cy="42" r="6" fill="#7fa585"/><circle cx="96" cy="42" r="7" fill="#7fa585"/>`) },
+  { id: "bench", use: "both", seen: "Piazze Aperte, Piazza Dergano",
+    it: ["Panchina in legno", "Doghe di legno naturale su telaio scuro; nel permanente su basi in cemento chiaro. Rivolta verso lo spazio, mai verso il traffico."],
+    en: ["Wooden bench", "Natural wooden slats on a dark frame; in the permanent version on pale concrete bases. Faces the space, never the traffic."],
+    svg: D(`<rect x="34" y="52" width="92" height="6" fill="#b08a63"/><rect x="34" y="60" width="92" height="5" fill="#a07a55"/><rect x="40" y="65" width="5" height="13" fill="#3c3c3a"/><rect x="115" y="65" width="5" height="13" fill="#3c3c3a"/><rect x="34" y="36" width="92" height="5" fill="#b08a63"/><rect x="34" y="43" width="92" height="5" fill="#a07a55"/>`) },
+  { id: "picnic", use: "temp", seen: "Piazze Aperte",
+    it: ["Tavolo da picnic in legno", "Tavolo e panche in un solo pezzo, legno naturale, in gruppi intorno ai vasi."],
+    en: ["Wooden picnic table", "Table and benches in one piece, natural wood, in groups around the planters."],
+    svg: D(`<rect x="40" y="40" width="80" height="6" fill="#b08a63"/><path d="M52 46l-12 32M108 46l12 32M64 46l-6 32M96 46l6 32" stroke="#8c6b4f" stroke-width="4"/><rect x="28" y="60" width="104" height="5" fill="#a07a55"/>`) },
+  { id: "rack", use: "both", seen: "Via Spoleto",
+    it: ["Rastrelliera ad archetto", "Acciaio zincato grigio, a U rovesciata, in fila da 5–6."],
+    en: ["Hoop bike rack", "Galvanised grey steel, inverted U, in a row of 5–6."],
+    svg: D(`${[30, 58, 86, 114].map(x => `<path d="M${x} 78V46a8 8 0 0 1 16 0v32" fill="none" stroke="#8b8f8c" stroke-width="4"/>`).join("")}`) },
+  { id: "posts", use: "temp", seen: "Piazze Aperte",
+    it: ["Delineatore flessibile", "Bianco con bande rifrangenti rosse, su base nera, circa 1 m l'uno dall'altro."],
+    en: ["Flexible traffic post", "White with red reflective bands, on a black base, about 1 m apart."],
+    svg: D(`${[50, 80, 110].map(x => `<rect x="${x - 4}" y="34" width="8" height="42" rx="4" fill="#fff" stroke="#c9c9c2"/><rect x="${x - 4}" y="40" width="8" height="5" fill="#fd5a46"/><rect x="${x - 4}" y="50" width="8" height="5" fill="#fd5a46"/><rect x="${x - 8}" y="74" width="16" height="4" fill="#2b2b2b"/>`).join("")}`) },
+  { id: "bollard", use: "perm", seen: "Piazza Dergano",
+    it: ["Dissuasore in ghisa", "Tondo, nero, alto circa 70 cm, ogni 1,5 m; uno removibile per i mezzi di soccorso."],
+    en: ["Cast-iron bollard", "Round, black, about 70 cm high, every 1.5 m; one removable for emergency vehicles."],
+    svg: D(`${[48, 80, 112].map(x => `<rect x="${x - 5}" y="44" width="10" height="34" rx="3" fill="#2b2b2b"/><circle cx="${x}" cy="44" r="6" fill="#3c3c3a"/>`).join("")}`) },
+  { id: "paint", use: "temp", seen: "Piazza Dergano, Via Spoleto, piazza a strisce",
+    it: ["Pittura a terra", "Vernice stradale opaca sull'asfalto, da cordolo a cordolo, in tre stili: pois, campiture, geometrie. I marciapiedi non si dipingono."],
+    en: ["Ground paint", "Matte road paint on the asphalt, kerb to kerb, in three styles: dots, colour fields, geometric. Sidewalks are never painted."],
+    svg: `<svg viewBox="0 0 160 100" aria-hidden="true"><rect width="160" height="100" fill="#55585a"/><rect width="53" height="100" fill="#55585a"/>${[[12, 20], [34, 52], [16, 80], [40, 18]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="9" fill="${i % 2 ? "#fff" : "#fceb5b"}"/>`).join("")}<rect x="53" width="54" height="100" fill="#2a9db0"/><path d="M53 60q27-30 54-6v46H53z" fill="#fceb5b"/><circle cx="80" cy="30" r="8" fill="#fff"/><rect x="107" width="53" height="100" fill="#111"/>${[0, 1, 2].map(i => `<rect x="${113 + i * 7}" y="${8 + i * 7}" width="${41 - i * 14}" height="${84 - i * 14}" fill="none" stroke="#fff" stroke-width="3"/>`).join("")}</svg>` },
+  { id: "stone", use: "perm", seen: "Piazza Dergano (definitiva)",
+    it: ["Pavimentazione in granito chiaro", "Lastre rettangolari grigio chiaro in file dritte, opache, con una fascia più scura ai bordi. Un solo livello da facciata a facciata."],
+    en: ["Pale granite paving", "Pale grey rectangular slabs in straight rows, matte, with a darker band at the edges. One level from facade to facade."],
+    svg: `<svg viewBox="0 0 160 100" aria-hidden="true"><rect width="160" height="100" fill="#d9d8d3"/>${Array.from({ length: 6 }, (_, r) => Array.from({ length: 5 }, (_, c) => `<rect x="${c * 34 - (r % 2) * 17}" y="${r * 17}" width="33" height="16" fill="${(r + c) % 3 ? "#cfcdc7" : "#d6d4cf"}"/>`).join("")).join("")}<rect y="88" width="160" height="12" fill="#9e9c97"/></svg>` },
+  { id: "beds", use: "perm", seen: "Piazza Dergano (definitiva)",
+    it: ["Aiuola a terra", "Forma arrotondata di 3–6 m, alberi giovani, erbe e arbusti bassi, bordata da paletti bassi in legno scuro."],
+    en: ["Planted bed in the ground", "Rounded, 3–6 m, young trees, grasses and low shrubs, edged with low dark timber posts."],
+    svg: D(`<ellipse cx="80" cy="70" rx="56" ry="10" fill="#7a6a52"/><ellipse cx="80" cy="68" rx="52" ry="8" fill="#6f9478"/>${[34, 50, 66, 94, 110, 126].map(x => `<rect x="${x}" y="66" width="3" height="12" fill="#4a3a2c"/>`).join("")}<rect x="78" y="24" width="4" height="44" fill="#8c6b4f"/><circle cx="80" cy="26" r="15" fill="#5f8f6a"/>`) },
+];
+const furnPhoto = {}; // id → { src, name } (this session only, mockup)
+
+function renderFurniture() {
+  const X = FURN_T[state.lang];
+  $("furn-title").textContent = X.title;
+  $("furn-lead").textContent = X.lead;
+  $("furn-count").textContent = fill(X.count, { n: FURN.length });
+  $("furn-grid").innerHTML = FURN.map(f => {
+    const [name, spec] = f[state.lang], ph = furnPhoto[f.id];
+    return `<li class="furn">
+      <div class="furn-img">${ph ? `<img src="${ph.src}" alt="">` : f.svg}</div>
+      <div class="furn-body">
+        <span class="status ${f.use === "perm" ? "ok" : f.use === "temp" ? "wait" : "draft"}">${X.tag[f.use]}</span>
+        <h3>${name}</h3>
+        <p class="small">${spec}</p>
+        <p class="caption muted">${X.seen}: ${f.seen}</p>
+        <label class="link furn-up" style="color:var(--ink);font-size:15px"><span>${ph ? X.replace : X.upload}</span><span class="sr"> · ${name}</span><input type="file" accept="image/jpeg,image/png,image/webp" class="sr" data-furn="${f.id}"></label>
+        ${ph ? `<p class="caption" role="status">${fill(X.added, { n: esc(ph.name) })}</p>` : ""}
+        <p class="caption muted">${X.render}</p>
+      </div>
+    </li>`;
+  }).join("");
+}
+const _renderFiles = renderFiles;
+renderFiles = function (L) { _renderFiles(L); renderFurniture(); };
+document.addEventListener("change", (e) => {
+  const el = e.target; if (!el.dataset || !el.dataset.furn || !el.files || !el.files[0]) return;
+  const f = el.files[0], id = el.dataset.furn;
+  if (!/^image\//.test(f.type)) return;
+  const rd = new FileReader();
+  rd.onload = () => { furnPhoto[id] = { src: rd.result, name: f.name }; render(); const again = document.querySelector(`[data-furn="${id}"]`); if (again) again.focus(); };
+  rd.readAsDataURL(f);
+});
 
 route();
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Milano · Strade scolastiche</title>
+<title>Milano · Strade e piazze</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600&family=Inter:wght@400;500;600&family=Titillium+Web:wght@400;600&display=swap">
@@ -170,6 +170,18 @@ nav.main a[aria-current="page"] { border-bottom-color: var(--yellow); }
 .furn-body h3 { font-size: 1.1rem; }
 .furn-up { cursor: pointer; }
 .furn-up:focus-within { outline: 3px solid var(--ink); outline-offset: 3px; }
+.gone { display: none !important; }
+.ap-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.ap-step { position: relative; display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 14px; padding-bottom: 1.5rem; }
+.ap-step:not(:last-child)::before { content: ""; position: absolute; left: 17px; top: 36px; bottom: 0; width: 2px; background: var(--hairline); }
+.ap-step.ap-ok:not(:last-child)::before { background: var(--base-dark); }
+.ap-dot { width: 36px; height: 36px; border-radius: 999px; display: grid; place-items: center; background: var(--surface-soft); color: var(--ink); }
+.ap-dot svg { width: 18px; height: 18px; }
+.ap-ok .ap-dot { background: var(--base-dark); color: #fff; }
+.ap-review .ap-dot { background: #fff; box-shadow: inset 0 0 0 2px var(--ink); }
+.ap-changes .ap-dot { background: var(--error-fill); }
+.ap-body { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding-top: 4px; min-width: 0; }
+.ap-body > .row:first-child { width: 100%; }
 .vtabs { display: flex; flex-wrap: wrap; gap: 8px; }
 .vtab { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 44px; max-width: 15rem; padding: 6px 12px; border: 1.5px solid var(--hairline); border-radius: var(--radius-xs); background: #fff; color: var(--ink); text-align: left; cursor: pointer; }
 .vtab b { font: 600 1rem/1.1 var(--font-display); }
@@ -487,12 +499,12 @@ footer .note-f { font-size: 12.8px; color: rgba(255,255,255,.65); text-align: ce
             </div>
             <div class="inner" id="ai-edit" aria-labelledby="ai-title">
               <h3 id="ai-title" data-i18n="aiTitle"></h3>
-              <div class="opts" id="ai-quick-sample">
+              <div class="opts gone" id="ai-quick-sample">
                 <button class="opt" type="button" data-quick="green" data-i18n="q1"></button>
                 <button class="opt" type="button" data-quick="noplay" data-i18n="q2"></button>
                 <button class="opt" type="button" data-quick="nopaint" data-i18n="q3"></button>
               </div>
-              <div class="opts" id="ai-quick-live" hidden>
+              <div class="opts gone" id="ai-quick-live" hidden>
                 <button class="opt" type="button" data-live="green" data-lt="qLabel.green"></button>
                 <button class="opt" type="button" data-live="seats" data-lt="qLabel.seats"></button>
                 <button class="opt" type="button" data-live="lesspaint" data-lt="qLabel.lesspaint"></button>
@@ -501,9 +513,9 @@ footer .note-f { font-size: 12.8px; color: rgba(255,255,255,.65); text-align: ce
               <button class="btn sm" id="edit-apply" type="button"><span class="zz" aria-hidden="true"></span><span data-i18n="editApply"></span></button>
               <ul class="plain" id="edit-list" aria-live="polite" style="color:var(--ink)"></ul>
             </div>
-            <p class="desc" id="desc-before"></p>
-            <p class="desc" id="desc-after"></p>
-            <figcaption id="plancap"></figcaption>
+            <p class="desc gone" id="desc-before"></p>
+            <p class="desc gone" id="desc-after"></p>
+            <figcaption id="plancap" class="gone"></figcaption>
           </figure>
           <div class="col">
             <div class="opts two" role="group" aria-labelledby="scen-title">
@@ -511,7 +523,7 @@ footer .note-f { font-size: 12.8px; color: rgba(255,255,255,.65); text-align: ce
               <button class="opt" type="button" data-set="scen" data-val="temp"><span data-i18n="scenTemp"></span><span class="sub" data-i18n="scenTempT"></span></button>
               <button class="opt" type="button" data-set="scen" data-val="perm"><span data-i18n="scenPerm"></span><span class="sub" data-i18n="scenPermT"></span></button>
             </div>
-            <div role="group" aria-labelledby="paint-title" id="paint-group" style="display:flex;flex-direction:column;gap:8px" hidden>
+            <div role="group" aria-labelledby="paint-title" id="paint-group" class="gone" style="display:flex;flex-direction:column;gap:8px" hidden>
               <span id="paint-title" class="label" data-lt="paintTitle"></span>
               <div class="opts">
                 <button class="opt" type="button" data-paint="dots" data-lt="paintDots"></button>
@@ -590,6 +602,13 @@ footer .note-f { font-size: 12.8px; color: rgba(255,255,255,.65); text-align: ce
             <div role="status" id="reset-note" style="color:var(--ink)"></div>
           </div>
         </div>
+      </section>
+      <section class="box" aria-labelledby="ap-title" id="approval">
+        <div class="boxhead"><span class="secnum" aria-hidden="true">4</span><h2 id="ap-title" tabindex="-1"></h2><span class="label" id="ap-sim"></span></div>
+        <p class="muted" style="max-width:70ch;margin-bottom:.5rem" id="ap-lead"></p>
+        <p style="font-weight:600;color:var(--ink);margin-bottom:1.5rem" id="ap-progress" role="status"></p>
+        <ol class="ap-steps" id="ap-steps"></ol>
+        <button class="link" type="button" id="ap-reset" style="color:var(--ink);font-size:15px"></button>
       </section>
     </div></div>
   </div>
@@ -733,11 +752,11 @@ const ICON = {
 const T = {
   it: {
     skip: "Vai al contenuto principale", help: "Aiuto e contatti", warn: "Attenzione:", pause: "Pausa", play: "Riprendi",
-    product: "Strade scolastiche", mgmt: "Gestione",
+    product: "Strade e piazze", mgmt: "Gestione",
     navHome: "Home", navStreets: "Tutte le strade", navFiles: "Archivio e listino", navTeam: "Accessi", logout: "Esci",
-    homeH1: "Vedi la strada prima di trasformarla",
+    homeH1: "Ogni strada, dall'idea all'approvazione",
     exTitle1: "Così cambia", exTitle2: "Via Carlo Pascal.", baLabel1: "Prima e dopo", baLabel2: "Trascina per confrontare",
-    homeLead: "Carica la foto di una strada e visualizza la versione temporanea o permanente, raccogli il parere dei residenti sull'immagine e stima il costo. Ogni scelta parte da ciò che i residenti hanno detto.",
+    homeLead: "Un solo posto per seguire tutto il progetto: l'immagine della proposta, il parere dei residenti, i costi e l'approvazione dei vari uffici.",
     homeCta: "Carica la foto della strada", howTitle: "Come funziona",
     heroAlt: "Via Carlo Pascal, davanti alla scuola. Prima: una strada d'asfalto con auto parcheggiate lungo la recinzione. Dopo: strada senza auto con pergolato, rastrelliere, alberi, aiuole, giochi dipinti a terra, un'area di equilibrio con tronchi, un'altalena e dissuasori all'ingresso.",
     heroCredit: "Via Carlo Pascal · foto: Google Street View",
@@ -746,7 +765,7 @@ const T = {
     step2: "Ascolta i residenti", step2t: "Commentano sull'immagine, senza registrarsi, anche a voce.",
     step3: "Migliora", step3t: "I commenti generano una nuova versione, con il suo costo.",
     resultsTitle: "Ultimi risultati", resultsAll: "Vedi tutte le strade",
-    loginH1: "Strade scolastiche: dalla foto alla decisione.",
+    loginH1: "Strade e piazze: dall'idea all'approvazione",
     loginLead: "Lo strumento del Comune per visualizzare ogni strada, ascoltare i residenti e stimare il costo, strada per strada.",
     loginTitle: "Accedi", email: "E-mail", password: "Password", show: "Mostra", hide: "Nascondi", loginBtn: "Accedi",
     forgot: "Password dimenticata?", forgotNote: "Demo: nel prodotto reale ti mandiamo un link per scegliere una nuova password.",
@@ -798,7 +817,7 @@ const T = {
     capEye: "Illustrazione schematica. Nel prodotto reale qui appare il rendering generato dalla foto.",
     capTop: "Pianta disegnata dal codice a partire dalla lista di interventi, non in scala.",
     editBtn: "Modifica i dati della strada", aiTitle: "Modifica l'immagine con l'IA", q1: "Più verde", q2: "Senza giochi", q3: "Senza pittura a terra",
-    editLabel: "Oppure descrivi la modifica", editPh: "Es. sposta le panchine all'ombra degli alberi", editApply: "Applica", escHint: "Esc per chiudere",
+    editLabel: "Descrivi la modifica che vuoi", editPh: "Es. sposta le panchine all'ombra degli alberi", editApply: "Applica", escHint: "Esc per chiudere",
     shareTitle: "Link per i residenti", shareText: "I residenti aprono il link, senza registrarsi, e lasciano un pin sull'immagine o un commento a voce.",
     shareBtn: "Condividi per feedback", shareDone: "Demo: nel prodotto reale qui c'è il link da copiare, il QR code per il cartello in strada e la condivisione via WhatsApp o e-mail.",
     notShared: "Questa strada non è ancora stata condivisa con i residenti.",
@@ -861,11 +880,11 @@ const T = {
   },
   en: {
     skip: "Skip to main content", help: "Help and contact", warn: "Note:", pause: "Pause", play: "Play",
-    product: "School streets", mgmt: "Management",
+    product: "Streets and squares", mgmt: "Management",
     navHome: "Home", navStreets: "All streets", navFiles: "Archive and prices", navTeam: "Access", logout: "Log out",
-    homeH1: "See the street before you transform it",
+    homeH1: "Every street, from idea to approval",
     exTitle1: "This is what", exTitle2: "Via Carlo Pascal looks like.", baLabel1: "Before & After", baLabel2: "Drag to visualize",
-    homeLead: "Upload a photo of a street to visualize a temporary or permanent version, collect residents' feedback on the image and estimate the cost. Every decision starts from what residents said.",
+    homeLead: "One place to follow the whole project: the image of the proposal, residents' feedback, the costs and the approval of each department.",
     homeCta: "Upload a street photo", howTitle: "How it works",
     heroAlt: "Via Carlo Pascal, in front of the school. Before: an asphalt street with cars parked along the fence. After: a car-free street with a pergola, bike racks, trees, planted beds, painted play shapes, a log balance area, a swing and bollards at the entrance.",
     heroCredit: "Via Carlo Pascal · photo: Google Street View",
@@ -874,7 +893,7 @@ const T = {
     step2: "Hear residents", step2t: "They comment on the image, with no sign-up, by voice too.",
     step3: "Improve", step3t: "The comments generate a new version, with its cost.",
     resultsTitle: "Latest results", resultsAll: "See all streets",
-    loginH1: "School streets: from photo to decision.",
+    loginH1: "Streets and squares: from idea to approval",
     loginLead: "The city's tool to visualize each street, hear residents and estimate the cost, street by street.",
     loginTitle: "Log in", email: "Email", password: "Password", show: "Show", hide: "Hide", loginBtn: "Log in",
     forgot: "Forgot your password?", forgotNote: "Demo: in the real product we email you a link to choose a new password.",
@@ -926,7 +945,7 @@ const T = {
     capEye: "Schematic illustration. In the real product the render generated from the photo appears here.",
     capTop: "Plan drawn by code from the list of interventions, not to scale.",
     editBtn: "Edit street details", aiTitle: "Edit the image with AI", q1: "More green", q2: "No play elements", q3: "No ground paint",
-    editLabel: "Or describe the change", editPh: "E.g. move the benches into the shade of the trees", editApply: "Apply", escHint: "Esc to close",
+    editLabel: "Describe the change you want", editPh: "E.g. move the benches into the shade of the trees", editApply: "Apply", escHint: "Esc to close",
     shareTitle: "Link for residents", shareText: "Residents open the link, with no sign-up, and drop a pin on the image or leave a voice comment.",
     shareBtn: "Share for feedback", shareDone: "Demo: in the real product the link to copy is here, with a QR code for the street sign and sharing by WhatsApp or email.",
     notShared: "This street hasn't been shared with residents yet.",
@@ -1598,7 +1617,7 @@ const DB = {
   async put(rec) { const db = await this.open(); return new Promise((ok, bad) => { const t = db.transaction("streets", "readwrite"); t.objectStore("streets").put(rec); t.oncomplete = ok; t.onerror = () => bad(t.error); }); },
   async all() { const db = await this.open(); return new Promise((ok, bad) => { const r = db.transaction("streets").objectStore("streets").getAll(); r.onsuccess = () => ok(r.result || []); r.onerror = () => bad(r.error); }); },
 };
-const KEEP = ["sel", "chorus", "id", "name", "area", "status", "updated", "version", "people", "comments", "like", "dislike", "idea", "shared", "type", "transit", "park", "len", "wid", "scen", "on", "overrides", "edits", "photo", "photoName", "facts", "img", "paint", "ratio", "chorusUrl", "summary", "themes", "pins", "created"];
+const KEEP = ["approval", "sel", "chorus", "id", "name", "area", "status", "updated", "version", "people", "comments", "like", "dislike", "idea", "shared", "type", "transit", "park", "len", "wid", "scen", "on", "overrides", "edits", "photo", "photoName", "facts", "img", "paint", "ratio", "chorusUrl", "summary", "themes", "pins", "created"];
 function persist(p) {
   if (!p.photo) return;
   const rec = {}; KEEP.forEach(k => { if (p[k] !== undefined) rec[k] = p[k]; });
@@ -1957,6 +1976,116 @@ document.addEventListener("change", (e) => {
   const rd = new FileReader();
   rd.onload = () => { furnPhoto[id] = { src: rd.result, name: f.name }; render(); const again = document.querySelector(`[data-furn="${id}"]`); if (again) again.focus(); };
   rd.readAsDataURL(f);
+});
+
+/* ── 4 Approval: sharing a street between departments (simulation) ──
+   Architecture prepares the proposal and shares it with Finance, then Engineering.
+   Each department answers: approved, or changes asked. The shared version is the selected one. */
+
+const AP_T = {
+  it: {
+    title: "Approvazione", sim: "Simulazione",
+    lead: "La proposta passa da un ufficio all'altro. Ogni ufficio riceve la versione selezionata, con immagine, parere dei residenti e costi, e risponde qui.",
+    depts: [
+      ["Architettura e spazio pubblico", "Prepara la proposta", "Laura Bianchi"],
+      ["Bilancio e finanze", "Verifica i costi e il budget", "Paolo Greco"],
+      ["Ingegneria e mobilità", "Verifica sicurezza, traffico e mezzi di soccorso", "Sara Conti"],
+    ],
+    st: { todo: "Da condividere", wait: "In attesa", review: "In revisione", ok: "Approvato", changes: "Modifiche richieste" },
+    share: "Condividi V{v} con {d}", approve: "Approva (simulazione)", ask: "Chiedi modifiche (simulazione)", reset: "Ricomincia la simulazione",
+    sharedOn: "V{v} condivisa il {date}", answeredOn: "Risposta il {date}", prepared: "V{v} pronta il {date}",
+    noteOk: "Nessuna osservazione.", noteChanges: { 1: "Il costo supera il budget dell'anno: proporre la versione temporanea.", 2: "Lasciare 3,5 m liberi per i mezzi di soccorso all'ingresso." },
+    done: "Approvata da tutti gli uffici.", progress: "{n} di 3 uffici hanno approvato", needVersion: "Prima serve un'immagine della proposta.",
+    noteChangesTodo: "Modifica la proposta e condividi di nuovo.",
+  },
+  en: {
+    title: "Approval", sim: "Simulation",
+    lead: "The proposal moves from one department to the next. Each one receives the selected version, with the image, residents' feedback and costs, and answers here.",
+    depts: [
+      ["Architecture and public space", "Prepares the proposal", "Laura Bianchi"],
+      ["Budget and finance", "Checks costs and budget", "Paolo Greco"],
+      ["Engineering and mobility", "Checks safety, traffic and emergency access", "Sara Conti"],
+    ],
+    st: { todo: "To share", wait: "Waiting", review: "In review", ok: "Approved", changes: "Changes asked" },
+    share: "Share V{v} with {d}", approve: "Approve (simulation)", ask: "Ask for changes (simulation)", reset: "Restart the simulation",
+    sharedOn: "V{v} shared on {date}", answeredOn: "Answered on {date}", prepared: "V{v} ready on {date}",
+    noteOk: "No remarks.", noteChanges: { 1: "The cost is over this year's budget: suggest the temporary version.", 2: "Keep 3.5 m free for emergency vehicles at the entrance." },
+    done: "Approved by every department.", progress: "{n} of 3 departments approved", needVersion: "An image of the proposal is needed first.",
+    noteChangesTodo: "Change the proposal and share it again.",
+  },
+};
+
+// starting point for the sample streets, from their status
+function apStart(p) {
+  const v = p.version || 1, d = p.updated;
+  const a = [{ s: "ok", v, date: d }, { s: "todo" }, { s: "todo" }];
+  if (p.status === "ok") { a[1] = { s: "ok", v, date: d, sent: d }; a[2] = { s: "review", v, sent: d }; }
+  else if (p.status === "wait") { a[1] = { s: "review", v, sent: d }; }
+  else if (p.status === "no") { a[1] = { s: "changes", v, date: d, sent: d, note: 1 }; }
+  else if (p.status === "draft") { a[0] = { s: "review", v }; }
+  return a;
+}
+const apOf = (p) => (p.approval = p.approval || apStart(p));
+const apSel = (p) => (typeof curImg === "function" && p.photo ? (curImg(p) || {}).v : p.version) || p.version || 1;
+
+const AP_ICON = {
+  ok: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  review: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 4.5V8l2.5 1.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  changes: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  todo: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2 2"/></svg>',
+};
+const AP_CLASS = { ok: "ok", review: "wait", wait: "wait", changes: "no", todo: "draft" };
+
+function renderApproval(L, p) {
+  const X = AP_T[state.lang], a = apOf(p), v = apSel(p);
+  $("ap-title").textContent = X.title; $("ap-sim").textContent = X.sim; $("ap-lead").textContent = X.lead;
+  const nOk = a.filter(x => x.s === "ok").length;
+  $("ap-progress").textContent = nOk === 3 ? X.done : fill(X.progress, { n: nOk });
+  // the next action belongs to the first department not yet approved
+  const next = a.findIndex(x => x.s !== "ok");
+  $("ap-steps").innerHTML = a.map((x, i) => {
+    const [name, role, who] = X.depts[i];
+    const st = i === 0 && x.s === "review" ? "review" : x.s;
+    let meta = "";
+    if (i === 0 && x.s === "ok") meta = fill(X.prepared, { v: x.v, date: dfmt(x.date) });
+    else if (x.sent) meta = fill(X.sharedOn, { v: x.v, date: dfmt(x.sent) }) + (x.date && x.s !== "review" ? ` · ${fill(X.answeredOn, { date: dfmt(x.date) })}` : "");
+    const note = x.s === "changes" ? `<p class="small" style="color:var(--ink)"><b>${X.noteChanges[x.note] || ""}</b> ${X.noteChangesTodo}</p>` : x.s === "ok" && i > 0 ? `<p class="small muted">${X.noteOk}</p>` : "";
+    let act = "";
+    if (i === next) {
+      if (i === 0) act = `<button class="btn sm" type="button" data-ap="ok" data-i="0"><span>${X.approve}</span></button>`;
+      else if (x.s === "todo" || x.s === "changes") act = `<button class="btn sm" type="button" data-ap="share" data-i="${i}"${v ? "" : " disabled"}><span>${fill(X.share, { v, d: name })}</span></button>`;
+      else if (x.s === "review") act = `<div class="row"><button class="btn sm" type="button" data-ap="ok" data-i="${i}"><span>${X.approve}</span></button><button class="link" type="button" data-ap="changes" data-i="${i}" style="color:var(--ink)">${X.ask}</button></div>`;
+    }
+    return `<li class="ap-step ap-${st}">
+      <span class="ap-dot" aria-hidden="true">${AP_ICON[st === "wait" ? "review" : st] || AP_ICON.todo}</span>
+      <div class="ap-body">
+        <div class="row" style="justify-content:space-between;gap:6px 16px"><h3>${name}</h3><span class="status ${AP_CLASS[st]}">${X.st[st]}</span></div>
+        <p class="small muted">${role} · ${who}</p>
+        ${meta ? `<p class="caption">${meta}</p>` : ""}
+        ${note}${act}
+      </div>
+    </li>`;
+  }).join("");
+  $("ap-reset").textContent = X.reset;
+}
+
+const _renderProject2 = renderProject;
+renderProject = function (L) { _renderProject2(L); renderApproval(L, cur()); };
+
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b || state.view !== "project") return;
+  const p = cur();
+  if (b.id === "ap-reset") { p.approval = [{ s: "review", v: apSel(p) }, { s: "todo" }, { s: "todo" }]; render(); $("ap-title").focus(); if (typeof persist === "function") persist(p); return; }
+  if (!b.dataset.ap) return;
+  const a = apOf(p), i = +b.dataset.i, t = today(), v = apSel(p);
+  if (b.dataset.ap === "share") a[i] = { s: "review", v, sent: t };
+  if (b.dataset.ap === "ok") a[i] = { ...a[i], s: "ok", date: t, v: a[i].v || v };
+  if (b.dataset.ap === "changes") a[i] = { ...a[i], s: "changes", date: t, note: i };
+  // status of the street follows the approval
+  if (a.every(x => x.s === "ok")) p.status = "ok"; else if (a.some(x => x.s === "changes")) p.status = "no"; else if (a[1].s !== "todo") p.status = "wait";
+  render();
+  const again = document.querySelector(`#ap-steps [data-ap]`) || $("ap-reset"); if (again) again.focus();
+  if (typeof persist === "function") persist(p);
 });
 
 route();

@@ -171,6 +171,10 @@ nav.main a[aria-current="page"] { border-bottom-color: var(--yellow); }
 .furn-up { cursor: pointer; }
 .furn-up:focus-within { outline: 3px solid var(--ink); outline-offset: 3px; }
 .gone { display: none !important; }
+.ba.solo { cursor: default; }
+.ba.solo .handle, .ba.solo input[type="range"], .ba.solo .tag.b { display: none; }
+.box.focus-sec { box-shadow: 0 0 0 4px var(--yellow); }
+.opt b { display: block; font: inherit; }
 .ap-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .ap-step { position: relative; display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 14px; padding-bottom: 1.5rem; }
 .ap-step:not(:last-child)::before { content: ""; position: absolute; left: 17px; top: 36px; bottom: 0; width: 2px; background: var(--hairline); }
@@ -391,13 +395,31 @@ footer .note-f { font-size: 12.8px; color: rgba(255,255,255,.65); text-align: ce
     <section class="s-base on-dark sec-pad" id="upload" tabindex="-1" aria-labelledby="upload-title">
       <div class="wrap toolsec">
         <div class="intro">
-          <h2 id="upload-title" class="sec-title" data-i18n="newTitle"></h2>
-          <p data-i18n="newLead"></p>
+          <h2 id="upload-title" class="sec-title"></h2>
+          <p id="upload-lead"></p>
         </div>
         <form class="box" id="new-form" novalidate>
+          <fieldset style="border:0;margin:0;padding:0">
+            <legend class="label" style="padding:0;margin-bottom:.75rem" id="entry-title"></legend>
+            <div class="opts two">
+              <button class="opt" id="entry-ai" type="button" data-entry="ai"><b></b><span class="sub"></span></button>
+              <button class="opt" id="entry-own" type="button" data-entry="own"><b></b><span class="sub"></span></button>
+            </div>
+          </fieldset>
           <div class="fieldrow"><label for="new-name" data-i18n="newName"></label><input class="field" id="new-name" type="text" aria-describedby="name-err"><div id="name-err"></div></div>
+          <div class="fieldrow" id="own-block" hidden>
+            <span class="lab" id="own-lab"></span>
+            <label class="drop" for="own-img" id="own-drop">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+              <span class="a" id="own-a"></span>
+              <span class="b" id="own-b" aria-live="polite"></span>
+              <input id="own-img" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="own-err">
+            </label>
+            <div id="own-err" aria-live="polite"></div>
+          </div>
           <div class="fieldrow">
-            <span class="lab" data-i18n="newPhoto"></span>
+            <span class="lab" id="photo-lab"></span>
+            <span class="small muted" id="photo-note"></span>
             <label class="drop" for="photo" id="drop">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
               <span class="a" data-i18n="upTitle"></span>
@@ -414,7 +436,7 @@ footer .note-f { font-size: 12.8px; color: rgba(255,255,255,.65); text-align: ce
               <button class="opt" id="new-comm" type="button" data-newtype="comm"><span data-i18n="typeComm"></span><span class="sub" data-i18n="hintComm"></span></button>
             </div>
           </fieldset>
-          <button type="submit" class="btn"><span class="zz" aria-hidden="true"></span><span data-i18n="createBtn"></span></button>
+          <button type="submit" class="btn"><span class="zz" aria-hidden="true"></span><span id="create-label"></span></button>
         </form>
       </div>
     </section>
@@ -496,6 +518,7 @@ footer .note-f { font-size: 12.8px; color: rgba(255,255,255,.65); text-align: ce
             <div class="row" id="live-tools" hidden>
               <a class="link" id="live-download" style="color:var(--ink)" hidden></a>
               <button class="link" type="button" id="live-regen" style="color:var(--ink)"></button>
+              <label class="link furn-up" id="own-tools" style="color:var(--ink)" hidden><span id="own-alt-label"></span><input id="own-alt" type="file" accept="image/jpeg,image/png,image/webp" class="sr"></label>
             </div>
             <div class="inner" id="ai-edit" aria-labelledby="ai-title">
               <h3 id="ai-title" data-i18n="aiTitle"></h3>
@@ -518,6 +541,7 @@ footer .note-f { font-size: 12.8px; color: rgba(255,255,255,.65); text-align: ce
             <figcaption id="plancap" class="gone"></figcaption>
           </figure>
           <div class="col">
+            <span class="label" id="scen-own-label" hidden></span>
             <div class="opts two" role="group" aria-labelledby="scen-title">
               <span id="scen-title" class="sr" data-i18n="scenTitle"></span>
               <button class="opt" type="button" data-set="scen" data-val="temp"><span data-i18n="scenTemp"></span><span class="sub" data-i18n="scenTempT"></span></button>
@@ -596,6 +620,12 @@ footer .note-f { font-size: 12.8px; color: rgba(255,255,255,.65); text-align: ce
               <div><dt data-i18n="f1"></dt><dd id="f-area"></dd></div>
               <div><dt data-i18n="f2"></dt><dd id="f-park"></dd></div>
             </dl>
+            <div class="fieldrow" id="own-cost-block" hidden>
+              <label for="own-cost" id="own-cost-label"></label>
+              <input class="field" id="own-cost" type="text" inputmode="numeric" aria-describedby="own-cost-hint own-cost-err" style="max-width:220px">
+              <span class="small muted" id="own-cost-hint"></span>
+              <div id="own-cost-err" aria-live="polite"></div>
+            </div>
             <div class="bars" id="bars"></div>
             <p class="small muted" data-i18n="estNote"></p>
             <button class="link" type="button" id="reset-prices" style="align-self:flex-start;color:var(--ink)" data-i18n="resetPrices"></button>
@@ -847,7 +877,7 @@ const T = {
     ownNone: "nessuna", listSaved: "Listino aggiornato: {item}. Cambia in {n} strade.",
     refBtn: "Carica un riferimento", fileFilter: "Mostra", fileAll: "Tutti i file", fileRefs: "Riferimenti della città", fileCount: "{n} file",
     thPreview: "Anteprima", thFile: "File", thUse: "Uso", thBy: "Caricato da", thDate: "Data",
-    use: { photo: "Foto di partenza", render: "Immagine generata · V{v}", ref: "Riferimento" },
+    use: { photo: "Foto di partenza", render: "Immagine generata · V{v}", project: "Progetto caricato · V{v}", ref: "Riferimento" },
     allStreets: "Tutta la città",
     teamTitle: "Accessi", teamLead: "Chi può entrare nello strumento. Ogni persona riceve un invito per e-mail e sceglie la propria password.",
     thName: "Persona", thRole: "Ruolo", thAccess: "Ultimo accesso",
@@ -975,7 +1005,7 @@ const T = {
     ownNone: "none", listSaved: "Price list updated: {item}. It changes in {n} streets.",
     refBtn: "Upload a reference", fileFilter: "Show", fileAll: "All files", fileRefs: "City references", fileCount: "{n} files",
     thPreview: "Preview", thFile: "File", thUse: "Use", thBy: "Uploaded by", thDate: "Date",
-    use: { photo: "Starting photo", render: "Generated image · V{v}", ref: "Reference" },
+    use: { photo: "Starting photo", render: "Generated image · V{v}", project: "Uploaded project · V{v}", ref: "Reference" },
     allStreets: "Whole city",
     teamTitle: "Access", teamLead: "Who can use the tool. Each person gets an email invitation and chooses their own password.",
     thName: "Person", thRole: "Role", thAccess: "Last access",
@@ -1349,7 +1379,7 @@ function renderFiles(L) {
     const p = PROJECTS.find(x => x.id === f.project);
     const prev = f.kind === "ref" ? `<span class="thumb" style="display:grid;place-items:center;font-weight:700;font-size:14px">${esc(f.name.split(".").pop().toUpperCase())}</span>`
       : f.src ? `<span class="thumb"><img src="${f.src}" alt=""></span>` : `<span class="thumb">${thumbSvg(p, f.kind === "render")}</span>`;
-    const use = f.kind === "render" ? fill(L.use.render, { v: f.v }) : L.use[f.kind];
+    const use = f.kind === "render" || f.kind === "project" ? fill(L.use[f.kind], { v: f.v }) : L.use[f.kind];
     return `<tr><td>${prev}</td><th scope="row" style="font-weight:600">${esc(f.name)}<div class="small muted">${f.size}</div></th><td class="small">${use}</td>
       <td>${p ? `<a href="#street-${p.id}">${esc(p.name)}</a>` : `<span class="muted">${L.allStreets}</span>`}</td><td class="small">${esc(f.by)}</td><td class="num small">${dfmt(f.date)}</td></tr>`;
   }).join("");
@@ -1561,7 +1591,7 @@ const LT = {
     regen: "Genera di nuovo", download: "Scarica l'immagine", capLive: "Proposta generata dall'IA dalla foto caricata, con le regole di Piazze Aperte. Da verificare con i tecnici.",
     descLiveTemp: "Proposta temporanea: pittura a terra, grandi vasi con alberi, ping-pong, panchine e rastrelliere, tutto appoggiato sulla strada di oggi.",
     descLivePerm: "Proposta permanente: pavimentazione in pietra chiara, aiuole e alberi in terra, dissuasori neri, ping-pong e panchine fissi.",
-    vRender: "{m}, dalla foto caricata", vPaint: "{m}, pittura: {p}", vEdit: "modifica: “{t}”",
+    vOwn: "progetto caricato dal Comune{n}", vRender: "{m}, dalla foto caricata", vPaint: "{m}, pittura: {p}", vEdit: "modifica: “{t}”",
     errNet: "Il server non risponde.", errNetTodo: "Controlla la connessione e riprova.",
     errSrv: "La generazione dell'immagine non è riuscita.", errSrvTodo: "Riprova tra un momento. Se succede ancora, scrivi a hello@solta.city con il dettaglio qui sotto.",
     errBig: "La foto è troppo grande.", errBigTodo: "Usa una foto più piccola di circa 2 MB.",
@@ -1582,7 +1612,7 @@ const LT = {
     regen: "Generate again", download: "Download the image", capLive: "AI proposal generated from the uploaded photo, with Piazze Aperte rules. To be checked by the technical team.",
     descLiveTemp: "Temporary proposal: ground paint, large planters with trees, ping-pong, benches and bike racks, all resting on today's street.",
     descLivePerm: "Permanent proposal: pale stone paving, beds and trees in the ground, black bollards, fixed ping-pong and benches.",
-    vRender: "{m}, from the uploaded photo", vPaint: "{m}, paint: {p}", vEdit: "edit: “{t}”",
+    vOwn: "project uploaded by the city{n}", vRender: "{m}, from the uploaded photo", vPaint: "{m}, paint: {p}", vEdit: "edit: “{t}”",
     errNet: "The server is not answering.", errNetTodo: "Check the connection and try again.",
     errSrv: "The image could not be generated.", errSrvTodo: "Try again in a moment. If it happens again, write to hello@solta.city with the detail below.",
     errBig: "The photo is too large.", errBigTodo: "Use a photo smaller than about 2 MB.",
@@ -1599,6 +1629,7 @@ const LT = {
 };
 LT.en.q = LT.it.q;
 const lt = () => LT[state.lang];
+const isLive = (p) => !!(p && (p.photo || p.own));
 const modeName = (m) => (m === "perm" ? T[state.lang].scenPerm : T[state.lang].scenTemp).toLowerCase();
 const KIND = { school: "school", reg: "reg", comm: "comm" };
 
@@ -1617,9 +1648,9 @@ const DB = {
   async put(rec) { const db = await this.open(); return new Promise((ok, bad) => { const t = db.transaction("streets", "readwrite"); t.objectStore("streets").put(rec); t.oncomplete = ok; t.onerror = () => bad(t.error); }); },
   async all() { const db = await this.open(); return new Promise((ok, bad) => { const r = db.transaction("streets").objectStore("streets").getAll(); r.onsuccess = () => ok(r.result || []); r.onerror = () => bad(r.error); }); },
 };
-const KEEP = ["approval", "sel", "chorus", "id", "name", "area", "status", "updated", "version", "people", "comments", "like", "dislike", "idea", "shared", "type", "transit", "park", "len", "wid", "scen", "on", "overrides", "edits", "photo", "photoName", "facts", "img", "paint", "ratio", "chorusUrl", "summary", "themes", "pins", "created"];
+const KEEP = ["own", "ownCost", "approval", "sel", "chorus", "id", "name", "area", "status", "updated", "version", "people", "comments", "like", "dislike", "idea", "shared", "type", "transit", "park", "len", "wid", "scen", "on", "overrides", "edits", "photo", "photoName", "facts", "img", "paint", "ratio", "chorusUrl", "summary", "themes", "pins", "created"];
 function persist(p) {
-  if (!p.photo) return;
+  if (!isLive(p)) return;
   const rec = {}; KEEP.forEach(k => { if (p[k] !== undefined) rec[k] = p[k]; });
   DB.put(JSON.parse(JSON.stringify(rec))).catch(err => console.warn("Could not save the street in this browser:", err));
 }
@@ -1677,7 +1708,7 @@ async function readFacts(p) {
 }
 
 function addFile(p, src, v, label) {
-  FILES.unshift({ id: `${p.id}-r${Date.now()}`, project: p.id, kind: "render", v, name: `${p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-v${v}.jpg`, by: "IA · Solta", date: today(), size: "—", src, note: label });
+  FILES.unshift({ id: `${p.id}-r${Date.now()}${v}`, project: p.id, kind: label && label.k === "vOwn" ? "project" : "render", v, name: `${p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-v${v}.jpg`, by: label && label.k === "vOwn" ? state.user : "IA · Solta", date: today(), size: "—", src, note: label });
 }
 
 async function generate(p, m = p.scen, why = "render") {
@@ -1765,7 +1796,7 @@ async function loadSaved() {
       const had = PROJECTS.find(q => q.id === r.id);
       if (had) { Object.assign(had, r); return; } // the Via Carlo Pascal example, with images made later
       const p = mk(r); PROJECTS.unshift(p);
-      FILES.unshift({ id: p.id + "-photo", project: p.id, kind: "photo", name: p.photoName || "foto.jpg", by: state.user, date: p.updated, size: "—", src: p.photo });
+      if (p.photo) FILES.unshift({ id: p.id + "-photo", project: p.id, kind: "photo", name: p.photoName || "foto.jpg", by: state.user, date: p.updated, size: "—", src: p.photo });
       ["temp", "perm"].forEach(m => imgsOf(p, m).forEach(im => addFile(p, im.src, im.v, im.label)));
     });
     if (recs.length) render();
@@ -1776,13 +1807,14 @@ async function loadSaved() {
 const versionLabel = (lb) => {
   const X = lt();
   if (!lb) return "";
+  if (lb.k === "vOwn") return fill(X.vOwn, { n: esc(lb.n || "") });
   if (lb.k === "vEdit") return fill(X.vEdit, { t: esc(lb.t) });
   if (lb.k === "vPaint") return fill(X.vPaint, { m: modeName(lb.m), p: X["paint" + lb.p[0].toUpperCase() + lb.p.slice(1)] });
   return fill(X.vRender, { m: modeName(lb.m) });
 };
 
 function renderLive(L, p) {
-  const live = !!p.photo, X = lt();
+  const live = isLive(p), X = lt();
   ["plan-before", "plan-after"].forEach(id => { $(id).hidden = live; });
   $("img-before").hidden = $("img-after").hidden = !live;
   $("live-tools").hidden = !live;
@@ -1791,7 +1823,11 @@ function renderLive(L, p) {
   if (!live) { $("busy-ov").hidden = true; $("live-status").textContent = ""; $("live-err").innerHTML = ""; return; }
   const im = curImg(p), st = LIVE[p.id] || {};
   $("cmp").style.aspectRatio = String(p.ratio || 2);
-  if ($("img-before").getAttribute("src") !== p.photo) $("img-before").src = p.photo;
+  // a project uploaded as it is may come without a photo of the street today: then no before
+  const noBefore = !p.photo;
+  $("img-before").hidden = noBefore;
+  $("cmp").classList.toggle("solo", noBefore);
+  if (p.photo && $("img-before").getAttribute("src") !== p.photo) $("img-before").src = p.photo;
   const after = im ? im.src : p.photo;
   if ($("img-after").getAttribute("src") !== after) $("img-after").src = after;
   $("after-tag").textContent = im ? fill(L.afterV, { v: im.v }) : L.after;
@@ -1826,6 +1862,7 @@ function renderLive(L, p) {
   // costs and the estimate follow the selected version
   if (im) {
     $("s3-title").textContent = fill(X.costsOf, { v: im.v, m: modeName(modeOfV(p, im)) });
+    const dd0 = $("p-summary").querySelector("dd"); if (dd0) dd0.textContent = "V" + im.v;
     const dt = $("p-summary").querySelectorAll("dt"); if (dt[3]) dt[3].textContent = fill(X.estOf, { v: im.v });
   }
   $("versions-note").textContent = X.saved;
@@ -1845,13 +1882,13 @@ function renderLive(L, p) {
 const _renderProject = renderProject;
 renderProject = function (L) { _renderProject(L); renderLive(L, cur()); };
 const _thumb = thumbSvg;
-thumbSvg = (p, after) => { if (p && p.photo) { const im = after ? curImg(p, "temp") || curImg(p, "perm") : null; return `<img src="${(im && im.src) || p.photo}" alt="">`; } return _thumb(p, after); };
+thumbSvg = (p, after) => { if (isLive(p)) { const im = after || !p.photo ? curImg(p, "temp") || curImg(p, "perm") || allVersions(p)[0] : null; return `<img src="${(im && im.src) || p.photo}" alt="">`; } return _thumb(p, after); };
 
 document.addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b || state.view !== "project") return;
-  const p = cur(); if (!p.photo) return;
+  const p = cur(); if (!isLive(p)) return;
   const stop = () => { e.stopImmediatePropagation(); e.preventDefault(); };
-  if (b.dataset.set === "scen") {
+  if (b.dataset.set === "scen" && !p.own) {
     stop(); const m = b.dataset.val, last = imgsOf(p, m).slice(-1)[0];
     if (last) selectV(p, last); else { p.scen = m; p.sel = null; }
     persist(p); render(); b.focus();
@@ -1874,10 +1911,10 @@ document.addEventListener("submit", (e) => {
   // runs after the prototype's own handler created the street (bubble order): start the real work
   if (e.target.id !== "new-form") return;
   const p = PROJECTS[0];
-  if (p && p.photo && !p.img && !p.sample) startLive(p);
+  if (p && p.photo && !p.img && !p.sample && !p.own) startLive(p);
 });
-document.addEventListener("input", (e) => { if (["len", "wid", "transit"].includes(e.target.id)) { const p = cur(); if (p.photo) persist(p); } });
-document.addEventListener("change", (e) => { const p = cur(); if (p.photo && (e.target.dataset.price || e.target.dataset.item)) persist(p); });
+document.addEventListener("input", (e) => { if (["len", "wid", "transit"].includes(e.target.id)) { const p = cur(); if (isLive(p)) persist(p); } });
+document.addEventListener("change", (e) => { const p = cur(); if (isLive(p) && (e.target.dataset.price || e.target.dataset.item)) persist(p); });
 
 addPascal();
 loadSaved();
@@ -2086,6 +2123,166 @@ document.addEventListener("click", (e) => {
   render();
   const again = document.querySelector(`#ap-steps [data-ap]`) || $("ap-reset"); if (again) again.focus();
   if (typeof persist === "function") persist(p);
+});
+
+/* ── Second way in: "I already have a project" ──
+   The city uploads a project it already has (render, perspective, plan) to collect residents'
+   feedback with Chorus. No AI image; the photo of the street today is optional; cost typed in
+   by hand or estimated from the price list; approval as for every street. */
+
+const OWN_T = {
+  it: {
+    entryTitle: "Come vuoi iniziare?", entryAi: "Crea una proposta dalla foto", entryAiT: "L'IA disegna la versione temporanea o permanente.",
+    entryOwn: "Ho già un progetto", entryOwnT: "Carica il tuo progetto e raccogli il parere dei residenti.",
+    title: "Carica il tuo progetto", lead: "Hai già un render, una vista o una pianta? Caricalo così com'è: lo mostri ai residenti con Chorus, segui i costi e l'approvazione degli uffici.",
+    projImg: "Immagine del progetto", projUp: "Trascina qui l'immagine del progetto, o clicca per sceglierla", projDone: "Progetto caricato: {n}",
+    photoOpt: "Foto della strada oggi (facoltativa)", photoOptNote: "Con la foto di oggi si vede il prima e dopo.",
+    create: "Crea la scheda del progetto",
+    projErr: "Manca l'immagine del progetto.", projFix: "Carica l'immagine del progetto: JPG, PNG o WEBP.",
+    alt: "Carica un'alternativa (V{v})", altDone: "Alternativa caricata come V{v}.",
+    isMode: "Questo progetto è", uploaded: "Caricato dal Comune",
+    costLabel: "Costo del progetto (€)", costHint: "Il costo che avete già. Se lo lasci vuoto, la stima viene dal listino della città.",
+    costMine: "Costo indicato per V{v}", costBad: "Scrivi solo numeri, senza punti né spazi.", costBadTodo: "Per esempio 85000.",
+  },
+  en: {
+    entryTitle: "How do you want to start?", entryAi: "Create a proposal from a photo", entryAiT: "AI draws the temporary or permanent version.",
+    entryOwn: "I already have a project", entryOwnT: "Upload your project and collect residents' feedback.",
+    title: "Upload your project", lead: "Already have a render, a view or a plan? Upload it as it is: show it to residents with Chorus, follow the costs and the departments' approval.",
+    projImg: "Project image", projUp: "Drop the project image here, or click to browse", projDone: "Project loaded: {n}",
+    photoOpt: "Photo of the street today (optional)", photoOptNote: "With today's photo you get the before and after.",
+    create: "Create the project page",
+    projErr: "The project image is missing.", projFix: "Upload the project image: JPG, PNG or WEBP.",
+    alt: "Upload an alternative (V{v})", altDone: "Alternative uploaded as V{v}.",
+    isMode: "This project is", uploaded: "Uploaded by the city",
+    costLabel: "Project cost (€)", costHint: "The cost you already have. Leave it empty to estimate from the city's price list.",
+    costMine: "Cost given for V{v}", costBad: "Use numbers only, no dots or spaces.", costBadTodo: "For example 85000.",
+  },
+};
+const ot = () => OWN_T[state.lang];
+state.entry = "ai";
+state.own = { img: null, name: "", ratio: 2, err: false };
+
+const readImg = (file) => new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => bad(r.error); r.readAsDataURL(file); });
+
+/* the upload form */
+const _renderNew = renderNew;
+renderNew = function (L) {
+  _renderNew(L);
+  const X = ot(), own = state.entry === "own";
+  $("entry-title").textContent = X.entryTitle;
+  [["ai", X.entryAi, X.entryAiT], ["own", X.entryOwn, X.entryOwnT]].forEach(([k, a, t]) => {
+    const b = $("entry-" + k); b.setAttribute("aria-pressed", String(state.entry === k)); b.querySelector("b").textContent = a; b.querySelector(".sub").textContent = t;
+  });
+  $("own-block").hidden = !own;
+  $("upload-title").textContent = own ? X.title : L.newTitle;
+  $("upload-lead").textContent = own ? X.lead : L.newLead;
+  $("own-lab").textContent = X.projImg;
+  $("own-a").textContent = X.projUp;
+  $("own-b").textContent = state.own.img ? fill(X.projDone, { n: esc(state.own.name) }).replace(/&amp;/g, "&") : L.upIdle;
+  $("own-drop").classList.toggle("has", !!state.own.img);
+  $("own-err").innerHTML = state.own.err ? errBox(X.projErr, X.projFix) : "";
+  $("photo-lab").textContent = own ? X.photoOpt : L.newPhoto;
+  $("photo-note").textContent = own ? X.photoOptNote : "";
+  $("create-label").textContent = own ? X.create : L.createBtn;
+  if (own && !state.nw.fileErr) $("photo-status").innerHTML = ""; // the photo is optional here
+};
+
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-entry]"); if (!b) return;
+  state.entry = b.dataset.entry; state.own.err = false; state.nw.tried = false; render(); b.focus();
+});
+document.addEventListener("change", async (e) => {
+  if (e.target.id !== "own-img" || !e.target.files || !e.target.files[0]) return;
+  const f = e.target.files[0];
+  if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { state.own = { img: null, name: "", err: true }; render(); return; }
+  const j = await toJpeg(await readImg(f), 1600, 0.88);
+  state.own = { img: j.src, ratio: j.ratio, name: f.name, err: false }; render();
+});
+
+// runs before the prototype's own submit handler: in "own" mode it creates the project page itself
+document.addEventListener("submit", async (e) => {
+  if (e.target.id !== "new-form" || state.entry !== "own") return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  const n = state.nw; n.name = $("new-name").value; n.tried = true;
+  state.own.err = !state.own.img;
+  if (!n.name.trim() || state.own.err) { render(); (n.name.trim() ? $("own-img") : $("new-name")).focus(); return; }
+  const id = "p" + Date.now().toString(36);
+  let photo = null, ratio = state.own.ratio;
+  if (n.photo) { const j = await toJpeg(n.photo, 1600, 0.88); photo = j.src; ratio = j.ratio; }
+  const first = { src: state.own.img, label: { k: "vOwn", n: "" }, v: 1, mode: "perm" };
+  const p = mk({ id, name: n.name.trim(), area: "—", status: "draft", updated: today(), version: 1, people: 0, comments: 0, like: 0, dislike: 0, idea: 0, shared: false,
+    type: n.type, transit: false, park: "2", len: 120, wid: 8, scen: "perm", pins: [], summary: null, themes: [],
+    own: true, photo, photoName: n.photoName, ratio, img: { temp: [], perm: [first] }, sel: 1, ownCost: {}, created: Date.now() });
+  if (n.type !== "school") p.on.play = false;
+  PROJECTS.unshift(p);
+  if (photo) FILES.unshift({ id: id + "-photo", project: id, kind: "photo", name: n.photoName, by: state.user, date: today(), size: "—", src: photo });
+  addFile(p, first.src, 1, first.label);
+  persist(p);
+  state.nw = { name: "", photo: null, photoName: "", type: "school", tried: false, fileErr: false };
+  state.own = { img: null, name: "", ratio: 2, err: false }; state.entry = "ai";
+  $("own-img").value = ""; $("photo").value = "";
+  nav("street-" + id);
+  setTimeout(() => { const r = $("residents"); if (r) { r.scrollIntoView({ block: "start" }); r.focus({ preventScroll: true }); } }, 60);
+}, true);
+
+/* the street page for an uploaded project */
+function renderOwn(L, p) {
+  const own = !!p.own, X = ot();
+  $("ai-edit").classList.toggle("gone", own);
+  $("live-regen").classList.toggle("gone", own);
+  $("own-tools").hidden = !own;
+  $("residents").classList.toggle("focus-sec", own);
+  $("own-cost-block").hidden = !own;
+  $("scen-own-label").hidden = !own;
+  document.querySelector("#view-project .balbl").hidden = own && !p.photo;
+  if (!own) return;
+  const im = curImg(p), v = im ? im.v : 1, next = allVersions(p).length + 1;
+  $("scen-own-label").textContent = X.isMode;
+  $("own-alt-label").textContent = fill(X.alt, { v: next });
+  $("after-tag").textContent = im ? `V${im.v} · ${X.uploaded}` : X.uploaded;
+  // cost typed in by hand, per version; else the price list estimate
+  $("own-cost-label").textContent = X.costLabel; $("own-cost-hint").textContent = X.costHint;
+  const c = (p.ownCost || {})[v];
+  if (document.activeElement !== $("own-cost")) $("own-cost").value = c != null ? c : "";
+  $("own-cost-err").innerHTML = state.ownCostBad ? errBox(X.costBad, X.costBadTodo) : "";
+  if (c != null) {
+    $("range").textContent = eur(c);
+    $("perm2").textContent = fill(X.costMine, { v });
+    const dd = $("p-summary").querySelectorAll("dd"); if (dd[3]) dd[3].textContent = eur(c);
+  }
+}
+const _renderProject3 = renderProject;
+renderProject = function (L) { _renderProject3(L); renderOwn(L, cur()); };
+
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b || state.view !== "project") return;
+  const p = cur(); if (!p.own) return;
+  if (b.dataset.set === "scen") {
+    // an uploaded project is not generated: the buttons say whether the selected version is temporary or permanent
+    e.stopImmediatePropagation(); e.preventDefault();
+    const im = curImg(p); if (!im) return;
+    const m = b.dataset.val, from = modeOfV(p, im);
+    if (from !== m) { p.img[from] = p.img[from].filter(x => x !== im); im.mode = m; p.img[m].push(im); }
+    p.scen = m; p.sel = im.v; persist(p); render(); b.focus();
+  }
+}, true);
+document.addEventListener("change", async (e) => {
+  if (e.target.id !== "own-alt" || !e.target.files || !e.target.files[0]) return;
+  const p = cur(), f = e.target.files[0];
+  if (!/^image\//.test(f.type)) return;
+  const j = await toJpeg(await readImg(f), 1600, 0.86);
+  const v = allVersions(p).length + 1, x = { src: j.src, label: { k: "vOwn", n: "" }, v, mode: p.scen };
+  p.img[p.scen].push(x); p.sel = v; p.version = v; p.updated = today();
+  addFile(p, x.src, v, x.label); persist(p); e.target.value = ""; render();
+  $("live-status").textContent = fill(ot().altDone, { v });
+});
+document.addEventListener("input", (e) => {
+  if (e.target.id !== "own-cost") return;
+  const p = cur(), im = curImg(p), raw = e.target.value.trim();
+  state.ownCostBad = !!raw && !/^\d+$/.test(raw);
+  p.ownCost = p.ownCost || {};
+  if (!raw) delete p.ownCost[im ? im.v : 1]; else if (!state.ownCostBad) p.ownCost[im ? im.v : 1] = +raw;
+  persist(p); render();
 });
 
 route();

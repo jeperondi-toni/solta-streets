@@ -331,6 +331,12 @@ footer a{color:var(--w)}
 .ft{font:600 clamp(26px,2.6vw,32px)/1.15 Inter,system-ui,sans-serif;letter-spacing:-.015em;color:var(--ink);text-wrap:balance}
 .ex{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;align-items:start;font-size:16px}
 .ex .n,.fr .n{width:28px;height:28px;border-radius:999px;background:var(--y);border:2px solid var(--pd);font:600 13px/24px Inter,sans-serif;text-align:center;color:var(--pd)}
+.ctxlink{display:flex;flex-direction:column;gap:4px;width:100%;text-align:left;background:var(--soft);border:1px dashed var(--mut);border-radius:6px;padding:16px 18px;margin-top:4px;color:var(--ink);font-size:15px}
+.ctxlink b{font:600 18px Syne,sans-serif;color:var(--pd)}
+.ctxlink span{color:var(--mut)}
+.ctxq{margin:6px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.ctxq li{background:var(--soft);border-radius:4px;padding:10px 12px}
+.dx.context #dxStage .pin{opacity:.15}
 .ctx{background:var(--soft);border-radius:6px;padding:16px 18px;font-size:15px;color:var(--mut);margin-top:4px}
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--pd);color:var(--w);z-index:15}
 .bar .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:84px;padding-top:12px;padding-bottom:12px;flex-wrap:wrap}
@@ -350,6 +356,7 @@ footer a{color:var(--w)}
 <button type="button" data-layer="all" aria-pressed="true">All</button>
 <button type="button" data-layer="Building" aria-pressed="false">The building</button>
 <button type="button" data-layer="Street" aria-pressed="false">The street</button>
+<button type="button" data-layer="Context" aria-pressed="false">The context</button>
 </div>
 <p class="sample">Each pin marks one example; a photo never shows everything.</p>
 </div>
@@ -357,11 +364,7 @@ footer a{color:var(--w)}
 <div class="sumx" id="sumx"></div>
 <section class="insp" aria-live="polite" id="insp"></section>
 <div class="list" id="list"></div>
-<section class="ctx" aria-labelledby="ctxT">
-<h3 id="ctxT" style="font-family:Syne,sans-serif;font-size:20px;letter-spacing:-.01em;text-transform:none;color:var(--pd);margin:0 0 8px">What a photo can’t see</h3>
-<p style="margin:0 0 8px">The City at Eye Level reads a street at three levels: the building, the street and the context around it. A photo shows the first two. The third you know better than any scan: who looks after the street, what is around it, how it changes from morning to night and from weekday to weekend.</p>
-<p style="margin:0">Keep that in mind before you decide anything, and ask the people who use the street every day. That is what step 4, What’s next, is for.</p>
-</section>
+<button type="button" class="ctxlink" data-layer-go="Context"><b>What a photo can’t see</b><span>The building and the street are in your photo. The context is not. See why it matters →</span></button>
 </div>
 </div>
 </div>
@@ -370,6 +373,25 @@ footer a{color:var(--w)}
 
 <!-- ============ POSSIBILITIES ============ -->
 <style>
+.hero2{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(20px,3vw,36px);margin-top:24px;align-items:start}
+.imgcol{display:flex;flex-direction:column;gap:12px;position:sticky;top:88px}
+.whycol{display:flex;flex-direction:column;gap:10px}
+.whycol h2{font-size:26px;color:var(--pd);margin-bottom:4px}
+.whys{display:flex;flex-direction:column;gap:10px}
+.why{display:grid;grid-template-columns:minmax(0,5fr) 22px minmax(0,7fr);align-items:center;gap:10px;border:1px solid var(--hair);border-radius:6px;padding:12px 14px;background:var(--w)}
+.why .from{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);line-height:1.3}
+.why .from .pins{display:flex;gap:2px;flex:none}
+.why .arrowr{color:var(--pd)}
+.why .to b{display:block;font:600 17px/1.2 Syne,sans-serif;color:var(--pd)}
+.why .to span{display:block;font-size:13.5px;color:var(--mut);margin-top:2px;line-height:1.4}
+.why.yours{background:var(--soft)}
+.why.ctxwhy{border-style:dashed;background:var(--soft);grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.pin.sm{position:static;transform:none;width:26px;height:26px;font-size:12px;border-width:2px;flex:none;display:inline-flex}
+.more{margin-top:56px;padding-top:36px;border-top:1px solid var(--hair)}
+.more>h2{font-size:30px;color:var(--pd)}
+.moregrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,36px);margin-top:18px;align-items:start}
+.moregrid .sec{margin-top:0;padding-top:0;border:0}
+@media(max-width:860px){.hero2,.moregrid{grid-template-columns:minmax(0,1fr)}.imgcol{position:static}}
 .px{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:clamp(24px,3vw,40px);margin-top:24px;align-items:start}
 .px .left{position:sticky;top:88px;display:flex;flex-direction:column;gap:14px}
 .ba{position:relative;border-radius:6px;overflow:hidden;aspect-ratio:8/5;background:#dce6ee;touch-action:pan-y}
@@ -437,29 +459,31 @@ footer a{color:var(--w)}
 <p class="lbl">Possibilities</p>
 <h1 style="margin-top:8px">Some ideas <mark>for your street</mark></h1>
 <p class="sub">Each idea responds to something we noticed. They are suggestions to start a conversation, not a plan. Drag the line to compare.</p>
-<div class="px">
-<div class="left">
-<div class="ba" id="ba"><div class="layer" id="baBefore"></div><div class="layer after" id="baAfter"></div><div class="handle" aria-hidden="true"></div><span class="tag" style="left:12px" id="afterTag">Built to last</span><span class="tag" style="right:12px">Today</span><input type="range" min="0" max="100" value="60" id="baRange" aria-label="Compare today and the proposal"></div>
+<div class="hero2">
+<div class="imgcol">
 <div class="vrow" id="verRow" role="group" aria-label="Versions"></div>
+<div class="ba" id="ba"><div class="layer" id="baBefore"></div><div class="layer after" id="baAfter"></div><div class="handle" aria-hidden="true"></div><span class="tag" style="left:12px" id="afterTag">Built to last</span><span class="tag" style="right:12px">Today</span><input type="range" min="0" max="100" value="60" id="baRange" aria-label="Compare today and the proposal"></div>
 <div class="seg" role="group" aria-label="How do you want to start?"><button type="button" data-mode="perm" aria-pressed="true">Built to last</button><button type="button" data-mode="temp" aria-pressed="false">Try it out first</button></div>
-<div class="fix" id="fixes"></div>
-<p class="sample">This image is a starting point, not a design. Before any change, talk with residents, shop owners and the city. A photo can’t show everything, such as pipes and cables, deliveries or emergency access.</p>
-<div class="happy"><span>Happy with these ideas? Adding your own is optional.</span><button class="btn" type="button" data-go="share">Share it as it is →</button></div>
+<p class="sample">This image is a starting point, not a design. A photo can’t show everything, such as pipes and cables, deliveries or emergency access.</p>
 </div>
-<div>
-<div class="sec">
-<h2>Add your own ideas</h2>
-<p style="color:var(--mut)">Grouped the way the diagnosis read your street. What is already in your image is ticked.</p>
+<aside class="whycol" aria-labelledby="whyT">
+<h2 id="whyT">Why these ideas</h2>
+<div id="fixes" class="whys"></div>
+<div class="why ctxwhy"><div class="from"><span class="pin k-meh sm" aria-hidden="true">?</span><span>The context</span></div><div class="to"><b>Ask the people who use it</b><span>Who looks after the street, what is around it, how it changes. You’ll ask them in What’s next.</span></div></div>
+<div class="happy"><span>Happy with these ideas?</span><button class="btn" type="button" data-go="share">Share it as it is →</button></div>
+</aside>
 </div>
+<section class="more" aria-labelledby="moreT">
+<h2 id="moreT">Want to try more? Add your own ideas</h2>
+<p style="color:var(--mut);max-width:42rem">Optional. Grouped the way the diagnosis read your street; what is already in your image is ticked. Then make a new version and compare.</p>
+<div class="moregrid">
 <div class="sec" id="secB"><h2 style="font-size:24px">The building</h2></div>
 <div class="sec" id="secS"><h2 style="font-size:24px">The street</h2>
 <div class="q"><b>How much space for people?</b><div class="radios" role="radiogroup" aria-label="How much space for people?" id="space"></div></div>
 </div>
-<div class="sec">
-<label class="field" style="margin:0">Something else you’d like to see?<input id="other" type="text" placeholder="e.g. a water fountain, more flowers"></label>
 </div>
-</div>
-</div>
+<label class="field" style="margin-top:22px;max-width:640px">Something else you’d like to see?<input id="other" type="text" placeholder="e.g. a water fountain, more flowers"></label>
+</section>
 </div>
 <div class="bar dark"><div class="wrap"><div><b id="countT">Happy with these ideas?</b><small id="countS">Share them as they are, or add your own first.</small></div><div class="acts"><button class="btn" type="button" id="shareNow" data-go="share">Share my street →</button><button class="btn" type="button" id="makeNew" hidden>Make a new version →</button></div></div></div>
 </main>
@@ -775,7 +799,15 @@ function renderDx() {
   drawDx();
 }
 function visibleIdx() { const v = F.map((f, i) => i).filter((i) => ST.layer === 'all' || F[i].g === ST.layer); return v.length ? v : F.map((f, i) => i); }
+const CONTEXT_CARD = `<div class="nav"><span class="lbl">The context · not in the photo</span></div>
+<span class="chip meh"><i></i>Ask the people who use it</span>
+<h3 class="ft">What a photo can’t see</h3>
+<p>The City at Eye Level reads a street at three levels: the building, the street and the context around it. A photo shows the first two. The third you know better than any scan.</p>
+<dl><div><dt>Questions to ask</dt><dd><ul class="ctxq"><li>Who looks after this street: the city, residents, shop owners, nobody yet?</li><li>What is around it: a school, a market, a park, a station?</li><li>How does it change from morning to night, and from weekday to weekend?</li></ul></dd></div>
+<div><dt>Where you’ll ask</dt><dd>In step 4, What’s next: share your image with the people who use the street every day, and hear what they think.</dd></div></dl>`;
 function drawDx() {
+  $('.dx').classList.toggle('context', ST.layer === 'Context');
+  if (ST.layer === 'Context') { $('#insp').innerHTML = CONTEXT_CARD; $('#list').innerHTML = ''; $$('#dxStage .pin').forEach((p) => p.classList.remove('act')); return; }
   const vis = visibleIdx(); if (!vis.includes(ST.cur)) ST.cur = vis[0];
   const pos = vis.indexOf(ST.cur), f = F[ST.cur];
   $$('#dxStage .pin').forEach((p) => { const i = +p.dataset.i; p.classList.toggle('dim', !vis.includes(i)); p.classList.toggle('act', i === ST.cur); });
@@ -788,8 +820,8 @@ function drawDx() {
   $('#list').innerHTML = ['Building', 'Street'].filter((g) => ST.layer === 'all' || g === ST.layer).map((g) => `<div><h3>${g === 'Building' ? 'The building' : 'The street'}</h3>${F.map((f, i) => f.g !== g ? '' : `<button type="button" class="fr" data-i="${i}" aria-current="${i === ST.cur}"><span class="n">${i + 1}</span><span><span class="t">${esc(f.t)}</span><br><span class="chip ${f.k}" style="margin-top:4px;padding:2px 10px;font-size:12px"><i></i>${KIND[f.k]}</span></span></button>`).join('')}</div>`).join('');
 }
 $('#v-diagnosis').addEventListener('click', (e) => {
-  const p = e.target.closest('#dxStage .pin, .fr'); if (p) { ST.cur = +p.dataset.i; drawDx(); if (p.classList.contains('fr') && innerWidth < 860) $('#insp').scrollIntoView({ block: 'start' }); }
-  const l = e.target.closest('[data-layer]'); if (l) { ST.layer = l.dataset.layer; $$('[data-layer]').forEach((b) => b.setAttribute('aria-pressed', b === l)); drawDx(); }
+  const p = e.target.closest('#dxStage .pin, .fr'); if (p) { if (ST.layer === 'Context') { ST.layer = 'all'; $$('[data-layer]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.layer === 'all')); } ST.cur = +p.dataset.i; drawDx(); if (p.classList.contains('fr') && innerWidth < 860) $('#insp').scrollIntoView({ block: 'start' }); }
+  const lg = e.target.closest('[data-layer-go]'); const l = e.target.closest('[data-layer]') || (lg && $(`[data-layer="${lg.dataset.layerGo}"]`)); if (l) { ST.layer = l.dataset.layer; $$('[data-layer]').forEach((b) => b.setAttribute('aria-pressed', b === l)); drawDx(); if (lg) $('#insp').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
 });
 document.addEventListener('keydown', (e) => { if (!$('#v-diagnosis').classList.contains('on') || e.target.matches('input')) return; if (e.key === 'ArrowRight') $('#next')?.click(); if (e.key === 'ArrowLeft') $('#prev')?.click(); });
 
@@ -809,17 +841,19 @@ const SPACE = [['keep', '1 · A bit more', 'Better sidewalks'], ['calm', '2 · M
 const bikesFor = (cars) => (cars === 'carfree' ? 'nopath' : 'none');
 
 function v1Choices() { return { cars: 'keep', bikes: 'none', elements: ST.first.elements.slice(), other: '', variant: 0 }; }
-function fixesOf(ch, isFirst) {
-  const title = (id) => F.find((f) => f.id === id)?.t;
+function fixesOf(ch, isFirst) { // [{ idea, desc, from: [finding index…] }]
+  const idx = (id) => F.findIndex((f) => f.id === id);
+  const DESC = Object.fromEntries(GROUPS.flatMap((g) => g.o.map(([id, , d]) => [id, d])));
+  const SPACE_DESC = { keep: 'Greener sidewalks that are nicer to walk and stay on.', calm: 'One side becomes a wide sidewalk; cars drive slowly, as guests.', carfree: 'The whole street is for walking, playing and meeting.' };
   const out = [];
-  const space = SPACE.find((s) => s[0] === ch.cars)[2];
-  const sp = (ST.first.space || []).map(title).filter(Boolean);
-  out.push([space, sp.length ? `For “${sp.join('” and “')}”.` : 'More room for people on foot.']);
+  const sp = isFirst ? (ST.first.space || []).map(idx).filter((i) => i >= 0) : [];
+  out.push({ idea: SPACE.find((x) => x[0] === ch.cars)[2], desc: SPACE_DESC[ch.cars], from: sp });
   for (const el of ch.elements) {
     const a = isFirst && ST.first.answers.find((x) => x.element === el);
-    out.push([NAME[el] || el, a && title(a.situation) ? `For “${title(a.situation)}”.` : 'Your idea.']);
+    const i = a ? idx(a.situation) : -1;
+    out.push({ idea: NAME[el] || el, desc: DESC[el] || '', from: i >= 0 ? [i] : [] });
   }
-  if (ch.other) out.push([ch.other, 'Your idea.']);
+  if (ch.other) out.push({ idea: ch.other, desc: 'Your own idea.', from: [] });
   return out;
 }
 // One version = one set of choices, rendered once per mode and kept.
@@ -849,7 +883,7 @@ function paintAfter() {
   else if (ver.error[ST.mode]) $('#baAfter').innerHTML = `<div class="wait"><b>We couldn’t make the image.</b><span>${esc(ver.error[ST.mode])}</span><button class="btn" type="button" id="retryImg">Try again</button></div>`;
   else $('#baAfter').innerHTML = `<div class="wait"><span class="spin" aria-hidden="true"></span><b>Making your image</b><span>${esc(ver.progress || 'Starting…')} About a minute.</span></div>`;
   $('#ba').classList.toggle('ready', !!img);
-  $('#fixes').innerHTML = `<span class="lbl">Ideas in this image, and why</span>` + fixesOf(ver.choices, ver.isFirst).map(([t, d]) => `<div><i><svg width="14" height="11" viewBox="0 0 14 11" aria-hidden="true"><path d="M1 5.5l4 4L13 1" fill="none" stroke="#fff" stroke-width="2"/></svg></i><p><b>${esc(t)}</b><span>${esc(d)}</span></p></div>`).join('');
+  $('#fixes').innerHTML = fixesOf(ver.choices, ver.isFirst).map((x) => { const fs = x.from.map((i) => F[i]); const from = fs.length ? `<span class="pins">${x.from.map((i) => `<span class="pin sm k-${F[i].k}" aria-hidden="true">${i + 1}</span>`).join('')}</span><span>${esc(fs.map((f) => f.t).join(' · '))}</span>` : `<span class="pins"><span class="pin sm k-good" aria-hidden="true">+</span></span><span>Your choice</span>`; return `<div class="why${fs.length ? '' : ' yours'}"><div class="from">${from}</div><span class="arrowr" aria-hidden="true"><svg width="20" height="14" viewBox="0 0 20 14"><path d="M1 7h17M12 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><div class="to"><b>${esc(x.idea)}</b><span>${esc(x.desc)}</span></div></div>`; }).join('');
   $('#verRow').innerHTML = ST.versions.length > 1 ? ST.versions.map((x, i) => `<button type="button" data-ver="${i}" aria-pressed="${i === ST.v}">${esc(x.label.split(' ·')[0])}</button>`).join('') : '';
 }
 $('#ba').addEventListener('click', (e) => { if (e.target.closest('#retryImg')) renderVersion(curVer(), ST.mode); });
@@ -945,7 +979,7 @@ function renderShare() {
   $('.vers span:last-child').textContent = ver.label;
   const items = fixesOf(ver.choices, ver.isFirst);
   $('#ivCount').textContent = items.length + ' changes';
-  $('#ivList').innerHTML = items.map(([t, d]) => `<li><b>${esc(t)}</b> <span>— ${esc(d)}</span></li>`).join('');
+  $('#ivList').innerHTML = items.map((x) => `<li><b>${esc(x.idea)}</b> <span>— ${esc(x.from.length ? 'for “' + x.from.map((i) => F[i].t).join('” and “') + '”' : 'your idea')}</span></li>`).join('');
   const link = location.origin + '/eye-level';
   $('#waLink').href = 'https://wa.me/?text=' + encodeURIComponent('Hi! I read our street at eye level and imagined what it could become. Want to help try it for one day? ' + link);
   $('#copyLink').dataset.link = link;

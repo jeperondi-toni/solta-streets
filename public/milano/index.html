@@ -171,6 +171,9 @@ nav.main a[aria-current="page"] { border-bottom-color: var(--yellow); }
 .furn-up { cursor: pointer; }
 .furn-up:focus-within { outline: 3px solid var(--ink); outline-offset: 3px; }
 .gone { display: none !important; }
+.drop-prev { grid-column: 1 / -1; justify-self: center; display: block; max-width: 100%; max-height: 240px; border-radius: var(--radius-sm); margin-bottom: .75rem; object-fit: contain; }
+.drop.has { padding-top: 1rem; grid-template-columns: 1fr; justify-items: center; text-align: center; }
+.drop.has > svg { display: none; }
 .chorus-share { display: flex; flex-wrap: wrap; gap: 16px 20px; align-items: flex-start; }
 .qr { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: none; }
 .qr svg { display: block; width: 128px; height: 128px; background: #fff; border-radius: var(--radius-sm); }
@@ -414,6 +417,7 @@ footer .note-f { font-size: 12.8px; color: rgba(255,255,255,.65); text-align: ce
           <div class="fieldrow" id="own-block" hidden>
             <span class="lab" id="own-lab"></span>
             <label class="drop" for="own-img" id="own-drop">
+              <img class="drop-prev" id="own-prev" alt="" hidden>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
               <span class="a" id="own-a"></span>
               <span class="b" id="own-b" aria-live="polite"></span>
@@ -425,6 +429,7 @@ footer .note-f { font-size: 12.8px; color: rgba(255,255,255,.65); text-align: ce
             <span class="lab" id="photo-lab"></span>
             <span class="small muted" id="photo-note"></span>
             <label class="drop" for="photo" id="drop">
+              <img class="drop-prev" id="photo-prev" alt="" hidden>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
               <span class="a" data-i18n="upTitle"></span>
               <span class="b" id="up-status" aria-live="polite"></span>
@@ -4482,6 +4487,10 @@ renderNew = function (L) {
   $("own-a").textContent = X.projUp;
   $("own-b").textContent = state.own.img ? fill(X.projDone, { n: esc(state.own.name) }).replace(/&amp;/g, "&") : L.upIdle;
   $("own-drop").classList.toggle("has", !!state.own.img);
+  // show the uploaded images inside their boxes
+  const show = (id, src, alt) => { const im = $(id); im.hidden = !src; if (src && im.getAttribute("src") !== src) im.src = src; im.alt = src ? alt : ""; };
+  show("own-prev", state.own.img, X.projImg);
+  show("photo-prev", state.nw.photo, L.newPhoto);
   $("own-err").innerHTML = state.own.err ? errBox(X.projErr, X.projFix) : "";
   $("photo-lab").textContent = own ? X.photoOpt : L.newPhoto;
   $("photo-note").textContent = own ? X.photoOptNote : "";

@@ -302,6 +302,14 @@ footer a{color:var(--w)}
 .sumx li{display:flex;gap:8px;align-items:baseline}
 .sumx li i{width:10px;height:10px;border-radius:999px;flex:none;transform:translateY(1px)}
 @media(max-width:600px){.sumx{grid-template-columns:minmax(0,1fr)}}
+.stype{display:flex;align-items:center;gap:14px 18px;flex-wrap:wrap;background:var(--bl);border-radius:6px;padding:14px 18px;margin:18px 0 6px}
+.stype .ico{flex:none;width:44px;height:44px;border-radius:999px;background:var(--pd);display:flex;align-items:center;justify-content:center}
+.stype .ico svg{width:24px;height:24px}
+.stype .txt{flex:1 1 22rem;min-width:0}
+.stype .k{display:block;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--pd);opacity:.8}
+.stype b{display:block;font:600 clamp(20px,2.2vw,26px)/1.15 Syne,sans-serif;color:var(--pd);margin:2px 0 4px}
+.stype p{margin:0;color:var(--ink);font-size:15px}
+.stype .link{color:var(--pd);flex:none}
 .chip{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:600;align-self:flex-start;color:var(--ink);white-space:nowrap}
 .chip i{width:12px;height:12px;border-radius:999px;flex:none}
 .chip.bad{background:var(--nobg);border:1px solid var(--no)}
@@ -353,7 +361,8 @@ footer a{color:var(--w)}
 <button class="back" type="button" data-go="upload">← Another photo</button>
 <p class="lbl" id="dxStreet">Your street</p>
 <h1 style="margin-top:8px">Your street <mark>at eye level</mark></h1>
-<p class="sub">We read your photo the way a person walking sees it: first the buildings, then the street. Each pin marks one example.</p>
+<p class="sub">We read your photo the way a person walking sees it: first the buildings, then the street. Each number marks where we saw something.</p>
+<div class="stype" id="stype"></div>
 <div class="dx">
 <div class="left">
 <div class="stage" id="dxStage"></div>
@@ -363,7 +372,7 @@ footer a{color:var(--w)}
 <button type="button" data-layer="Street" aria-pressed="false">The street</button>
 <button type="button" data-layer="Context" aria-pressed="false">The context</button>
 </div>
-<p class="sample">Each pin marks one example; a photo never shows everything.</p>
+<p class="sample">Each number marks where we saw something; the same number can show up in more than one place. A photo never shows everything.</p>
 <p class="ainote"><b>An AI reading.</b> It may contain mistakes. It is only an exercise to sharpen how you see your street, not an expert assessment.</p>
 </div>
 <div>
@@ -466,7 +475,7 @@ footer a{color:var(--w)}
 <main id="v-ideas" class="view">
 <div class="wrap tool">
 <button class="back" type="button" data-go="diagnosis">← Back to the diagnosis</button>
-<p class="lbl">Possibilities</p>
+<p class="lbl" id="ideasLbl">Possibilities</p>
 <h1 style="margin-top:8px">Some ideas <mark>for your street</mark></h1>
 <p class="sub">Each idea responds to something we noticed. They are suggestions to start a conversation, not a plan. Drag the line to compare.</p>
 <div class="hero2">
@@ -678,7 +687,8 @@ async function post(path, body) {
   return j;
 }
 
-const pinsHTML = () => F.map((f, i) => `<button type="button" class="pin k-${f.k}" data-i="${i}" style="left:${f.x}%;top:${f.y}%" aria-label="Finding ${i + 1}: ${esc(f.t)}, ${KIND[f.k].toLowerCase()}">${i + 1}</button>`).join('');
+// One pin per place: a finding seen in more than one place repeats its number.
+const pinsHTML = () => F.map((f, i) => f.pts.map((p, j) => `<button type="button" class="pin k-${f.k}" data-i="${i}" style="left:${p.x}%;top:${p.y}%" aria-label="Finding ${i + 1}${f.pts.length > 1 ? `, place ${j + 1} of ${f.pts.length}` : ''}: ${esc(f.t)}, ${KIND[f.k].toLowerCase()}">${i + 1}</button>`).join('')).join('');
 const photoHTML = () => `<img src="${ST.photo}" alt="Your street photo">`;
 
 // ---------- router ----------
@@ -731,7 +741,7 @@ function take(f) {
     const img = new Image();
     img.onload = () => {
       if (img.width < 600) return fail(`This photo is only ${img.width} pixels wide.`, ' We need at least 600 to see the ground floors. Use the original photo, not a thumbnail.');
-      ST.photo = shrink(img); ST.scanned = false; ST.versions = []; ST.picked = {};
+      ST.photo = shrink(img); ST.scanned = false; ST.versions = []; ST.picked = {}; ST.forceType = null;
       drop.querySelectorAll('img,.change').forEach((n) => n.remove());
       drop.insertAdjacentHTML('beforeend', `<img src="${ST.photo}" alt="Your photo, ready to read"><span class="btn ghost change" style="background:var(--w);color:var(--ink);min-height:44px">Change photo</span>`);
       go.disabled = false;
@@ -766,15 +776,15 @@ async function runScan() {
     if (t % 25 === 0) $('#lessonText').textContent = LESSONS[(t / 25) % LESSONS.length];
   }, 100);
   try {
-    const [scan, read] = await Promise.all([post('/api/scan', { image: ST.photo }), post('/api/read', { image: ST.photo })]);
+    const [scan, read] = await Promise.all([post('/api/scan', ST.forceType ? { image: ST.photo, streetType: ST.forceType } : { image: ST.photo }), post('/api/read', { image: ST.photo })]);
     if (run !== scanRun) return;
     const p = scan.photo;
     if (!p.isStreet) throw new Error('This doesn’t look like a street. Take a photo outdoors, standing on the sidewalk and looking along the street.');
     if (p.view === 'across') throw new Error('This photo looks across the street, at one façade. Stand on the sidewalk and look along the street, so we can see the sidewalk and the ground floors on both sides.');
     if (!p.groundFloors) throw new Error('We couldn’t see the ground floors of the buildings. Try again with the shops or front doors in view, at eye level.');
-    F = scan.findings.filter((f) => f.status !== 'unclear').map((f) => ({ id: f.id, g: f.level === 'building' ? 'Building' : 'Street', k: f.status, t: f.title, x: f.x * 100, y: f.y * 100, see: f.example, why: f.why, help: f.ideas, seen: f.seen }));
+    F = scan.findings.filter((f) => f.status !== 'unclear').map((f) => ({ id: f.id, g: f.level === 'building' ? 'Building' : 'Street', k: f.status, t: f.title, x: f.x * 100, y: f.y * 100, pts: (f.points?.length ? f.points : [{ x: f.x, y: f.y }]).map((q) => ({ x: q.x * 100, y: q.y * 100 })), see: f.example, why: f.why, help: f.ideas, seen: f.seen }));
     if (F.length < 2) throw new Error('We could read too little in this photo. Try again in daylight, looking along the street, with nothing big in front of the camera.');
-    ST.facts = read.facts; ST.type = p.streetType; ST.first = scan.first; ST.scanned = true; ST.cur = 0; ST.layer = 'all';
+    ST.facts = read.facts; ST.type = p.streetType; ST.typeFrom = p.typeFrom || 'photo'; ST.first = scan.first; ST.scanned = true; ST.cur = 0; ST.layer = 'all';
     done = true;
     st.insertAdjacentHTML('beforeend', pinsHTML());
     $$('.pin', st).forEach((el, i) => setTimeout(() => el.classList.add('in'), 120 * i));
@@ -788,7 +798,24 @@ async function runScan() {
 }
 
 // ---------- diagnosis ----------
+const TYPE_TEXT = {
+  residential: { name: 'A residential street', how: 'Mostly homes at ground level. So we look at front doors, homes facing the street and the edge between home and sidewalk.', other: 'commercial',
+    ico: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>' },
+  commercial: { name: 'A commercial street', how: 'Shops, cafés and businesses at ground level. So we look at shop fronts, how open they are and how they meet the sidewalk.', other: 'residential',
+    ico: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 9 5 4h14l2 5"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8h14v-8"/><path d="M10 20v-5h4v5"/></svg>' },
+};
+function renderType() {
+  const t = TYPE_TEXT[ST.type] || TYPE_TEXT.commercial;
+  $('#stype').innerHTML = `<span class="ico">${t.ico}</span><span class="txt"><span class="k">${ST.typeFrom === 'person' ? 'You told us this is' : 'We read this as'}</span><b>${t.name}</b><p>${t.how}</p></span><button type="button" class="link" id="swapType">Not right? Read it as a ${t.other} street</button>`;
+}
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('#swapType')) return;
+  ST.forceType = (TYPE_TEXT[ST.type] || TYPE_TEXT.commercial).other;
+  ST.scanned = false; ST.versions = []; ST.v = 0; ST.picked = {};
+  show('scan');
+});
 function renderDx() {
+  renderType();
   $('#dxStreet').textContent = (ST.street || 'Your street') + ' · Diagnosis';
   $('#dxStage').innerHTML = photoHTML() + pinsHTML();
   const li = (f) => `<li><i style="background:${f.k === 'good' ? 'var(--ok)' : f.k === 'bad' ? 'var(--no)' : 'var(--mid)'}"></i>${esc(f.t)}</li>`;
@@ -888,6 +915,7 @@ $('#ba').addEventListener('click', (e) => { if (e.target.closest('#retryImg')) r
 // ---------- ideas: the menu ----------
 let built = false;
 function renderIdeas() {
+  $('#ideasLbl').textContent = 'Possibilities · ' + (ST.type === 'residential' ? 'for a residential street' : 'for a commercial street');
   if (!ST.versions.length) addVersion(v1Choices(), 'V1 · the first ideas', true);
   $('#baBefore').innerHTML = photoHTML();
   if (!built) buildMenu();

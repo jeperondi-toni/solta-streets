@@ -14,7 +14,7 @@
    COLOUR Solta tools: purple-dark #2a1744, purple #6b4e8e, blue-light #dce6fb, yellow #fceb5b for action, coral #fd5a46 for what works against people
    TYPE Syne 600 titles + Inter text
    LAYOUT home = colour bands; tool screens = white, photo left (sticky), working panel right; phone stacks photo, then panel */
-:root{color-scheme:light;--pd:#2a1744;--p:#6b4e8e;--bl:#dce6fb;--y:#fceb5b;--red:#fd5a46;--ink:#111;--mut:#55554f;--line:#767670;--soft:#f4f4f0;--hair:rgba(17,17,17,.14);--w:#fff}
+:root{color-scheme:light;--ok:#3fbf73;--okbg:rgba(63,191,115,.14);--mid:#c4c4bd;--midbg:#efefea;--no:#f2473a;--nobg:rgba(242,71,58,.12);--pd:#2a1744;--p:#6b4e8e;--bl:#dce6fb;--y:#fceb5b;--red:#fd5a46;--ink:#111;--mut:#55554f;--line:#767670;--soft:#f4f4f0;--hair:rgba(17,17,17,.14);--w:#fff}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:80px}
 body{margin:0;background:var(--w);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
@@ -81,9 +81,9 @@ mark{background:var(--y);color:var(--pd);padding:0 .12em;-webkit-box-decoration-
 .scanline{position:absolute;top:0;bottom:0;width:4px;background:var(--y);box-shadow:0 0 0 6px rgba(252,235,91,.25);left:0;animation:sweep 6s cubic-bezier(.5,0,.2,1) infinite}
 @keyframes sweep{0%{left:0}55%{left:calc(100% - 4px)}100%{left:calc(100% - 4px);opacity:0}}
 .pin{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:999px;background:var(--y);border:2.5px solid var(--pd);color:var(--pd);font:600 14px Syne,sans-serif;display:flex;align-items:center;justify-content:center;padding:0}
-.pin.k-good{background:var(--bl);border:2.5px solid var(--pd);color:var(--pd)}
-.pin.k-meh{background:var(--w);border:2.5px dashed var(--pd);color:var(--pd)}
-.pin.k-bad{background:var(--red);border:2.5px solid var(--pd);color:var(--pd)}
+.pin.k-good{background:var(--ok);border:2.5px solid var(--w);color:var(--pd);box-shadow:0 0 0 1.5px var(--pd)}
+.pin.k-meh{background:var(--mid);border:2.5px solid var(--w);color:var(--pd);box-shadow:0 0 0 1.5px var(--pd)}
+.pin.k-bad{background:var(--no);border:2.5px solid var(--w);color:var(--pd);box-shadow:0 0 0 1.5px var(--pd)}
 .hero .pin{animation:pop 6s infinite both}
 @keyframes pop{0%,8%{opacity:0;transform:translate(-50%,-50%) scale(.4)}14%,85%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0}}
 .ideas3{background:var(--bl);color:var(--pd)}
@@ -303,12 +303,14 @@ footer a{color:var(--w)}
 @media(max-width:600px){.sumx{grid-template-columns:minmax(0,1fr)}}
 .chip{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:600;align-self:flex-start;color:var(--ink);white-space:nowrap}
 .chip i{width:12px;height:12px;border-radius:999px;flex:none}
-.chip.bad{background:rgba(253,90,70,.12);border:1px solid var(--red)}
-.chip.bad i{background:var(--red)}
-.chip.meh{background:var(--w);border:1px dashed var(--mut)}
-.chip.meh i{border:2px dashed var(--mut)}
-.chip.good{background:var(--bl);border:1px solid var(--pd);color:var(--pd)}
-.chip.good i{background:var(--pd)}
+.chip.bad{background:var(--nobg);border:1px solid var(--no)}
+.chip.bad i{background:var(--no)}
+.chip.meh{background:var(--midbg);border:1px solid var(--mid)}
+.chip.meh i{background:var(--mid)}
+.chip.good{background:var(--okbg);border:1px solid var(--ok);color:var(--ink)}
+.chip.good i{background:var(--ok)}
+.chip.info{background:var(--soft);border:1px solid var(--hair)}
+.chip.info i{background:var(--pd)}
 .insp{border:1px solid var(--hair);border-radius:6px;padding:22px 24px;margin-top:20px;display:flex;flex-direction:column;gap:12px}
 .insp .nav{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .arrows{display:flex;gap:8px;align-items:center}
@@ -331,6 +333,7 @@ footer a{color:var(--w)}
 .ft{font:600 clamp(26px,2.6vw,32px)/1.15 Inter,system-ui,sans-serif;letter-spacing:-.015em;color:var(--ink);text-wrap:balance}
 .ex{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;align-items:start;font-size:16px}
 .ex .n,.fr .n{width:28px;height:28px;border-radius:999px;background:var(--y);border:2px solid var(--pd);font:600 13px/24px Inter,sans-serif;text-align:center;color:var(--pd)}
+.ainote{font-size:13px;color:var(--ink);background:var(--soft);border-radius:4px;padding:10px 12px;margin:0}
 .ctxlink{display:flex;flex-direction:column;gap:4px;width:100%;text-align:left;background:var(--soft);border:1px dashed var(--mut);border-radius:6px;padding:16px 18px;margin-top:4px;color:var(--ink);font-size:15px}
 .ctxlink b{font:600 18px Syne,sans-serif;color:var(--pd)}
 .ctxlink span{color:var(--mut)}
@@ -359,12 +362,13 @@ footer a{color:var(--w)}
 <button type="button" data-layer="Context" aria-pressed="false">The context</button>
 </div>
 <p class="sample">Each pin marks one example; a photo never shows everything.</p>
+<p class="ainote"><b>An AI reading.</b> It may contain mistakes. It is only an exercise to sharpen how you see your street, not an expert assessment.</p>
 </div>
 <div>
 <div class="sumx" id="sumx"></div>
 <section class="insp" aria-live="polite" id="insp"></section>
 <div class="list" id="list"></div>
-<button type="button" class="ctxlink" data-layer-go="Context"><b>What a photo can’t see</b><span>The building and the street are in your photo. The context is not. See why it matters →</span></button>
+<button type="button" class="ctxlink" data-layer-go="Context"><b>What a photo can’t see</b><span>The building and the street are in your photo; the context around them is not. A reading is only complete with it →</span></button>
 </div>
 </div>
 </div>
@@ -385,6 +389,9 @@ footer a{color:var(--w)}
 .why .to b{display:block;font:600 17px/1.2 Syne,sans-serif;color:var(--pd)}
 .why .to span{display:block;font-size:13.5px;color:var(--mut);margin-top:2px;line-height:1.4}
 .why.yours{background:var(--soft)}
+.why.s-bad{border-color:var(--no);background:var(--nobg)}
+.why.s-meh{border-color:var(--mid);background:var(--midbg)}
+.why.s-good{border-color:var(--ok);background:var(--okbg)}
 .why.ctxwhy{border-style:dashed;background:var(--soft);grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
 .pin.sm{position:static;transform:none;width:26px;height:26px;font-size:12px;border-width:2px;flex:none;display:inline-flex}
 .more{margin-top:56px;padding-top:36px;border-top:1px solid var(--hair)}
@@ -462,14 +469,15 @@ footer a{color:var(--w)}
 <div class="hero2">
 <div class="imgcol">
 <div class="vrow" id="verRow" role="group" aria-label="Versions"></div>
-<div class="ba" id="ba"><div class="layer" id="baBefore"></div><div class="layer after" id="baAfter"></div><div class="handle" aria-hidden="true"></div><span class="tag" style="left:12px" id="afterTag">Built to last</span><span class="tag" style="right:12px">Today</span><input type="range" min="0" max="100" value="60" id="baRange" aria-label="Compare today and the proposal"></div>
-<div class="seg" role="group" aria-label="How do you want to start?"><button type="button" data-mode="perm" aria-pressed="true">Built to last</button><button type="button" data-mode="temp" aria-pressed="false">Try it out first</button></div>
+<div class="ba" id="ba"><div class="layer" id="baBefore"></div><div class="layer after" id="baAfter"></div><div class="handle" aria-hidden="true"></div><span class="tag" style="left:12px" id="afterTag">Permanent</span><span class="tag" style="right:12px">Today</span><input type="range" min="0" max="100" value="60" id="baRange" aria-label="Compare today and the proposal"></div>
+<div class="seg" role="group" aria-label="How do you want to start?"><button type="button" data-mode="perm" aria-pressed="true">Permanent</button><button type="button" data-mode="temp" aria-pressed="false">Temporary</button></div>
 <p class="sample">This image is a starting point, not a design. A photo can’t show everything, such as pipes and cables, deliveries or emergency access.</p>
+<p class="ainote"><b>Made with AI.</b> The reading and the image may contain mistakes. They are only an exercise to sharpen how you see your street, not a design proposal.</p>
 </div>
 <aside class="whycol" aria-labelledby="whyT">
 <h2 id="whyT">Why these ideas</h2>
 <div id="fixes" class="whys"></div>
-<div class="why ctxwhy"><div class="from"><span class="pin k-meh sm" aria-hidden="true">?</span><span>The context</span></div><div class="to"><b>Ask the people who use it</b><span>Who looks after the street, what is around it, how it changes. You’ll ask them in What’s next.</span></div></div>
+<div class="why ctxwhy"><div class="from"><span class="pin k-meh sm" aria-hidden="true">?</span><span>The context</span></div><div class="to"><b>Not in the photo</b><span>These ideas only read the building and the street. A full reading also needs the context of the street as a whole.</span></div></div>
 <div class="happy"><span>Happy with these ideas?</span><button class="btn" type="button" data-go="share">Share it as it is →</button></div>
 </aside>
 </div>
@@ -574,7 +582,7 @@ footer a{color:var(--w)}
 <h1 style="margin-top:8px">What's next</h1>
 <p class="sub" id="shSub">You are sharing the first version: the first ideas. Adding ideas was optional.</p>
 </div>
-<div class="pair"><figure><div id="shBefore"></div><figcaption>Today</figcaption></figure><figure><div id="shAfter"></div><figcaption id="shAfterCap">Built to last</figcaption></figure></div>
+<div class="pair"><figure><div id="shBefore"></div><figcaption>Today</figcaption></figure><figure><div id="shAfter"></div><figcaption id="shAfterCap">Permanent</figcaption></figure></div>
 </div>
 <nav class="path" aria-label="Three next steps">
 <a href="#wn-play"><b>1</b><span>Play with it</span><small>Try ideas before anyone sees it.</small></a>
@@ -793,18 +801,17 @@ async function runScan() {
 function renderDx() {
   $('#dxStreet').textContent = (ST.street || 'Your street') + ' · Diagnosis';
   $('#dxStage').innerHTML = photoHTML() + pinsHTML();
-  const li = (f) => `<li><i style="background:${f.k === 'good' ? 'var(--pd)' : f.k === 'bad' ? 'var(--red)' : 'transparent'};${f.k === 'meh' ? 'border:2px dashed var(--mut)' : ''}"></i>${esc(f.t)}</li>`;
+  const li = (f) => `<li><i style="background:${f.k === 'good' ? 'var(--ok)' : f.k === 'bad' ? 'var(--no)' : 'var(--mid)'}"></i>${esc(f.t)}</li>`;
   const good = F.filter((f) => f.k === 'good'), grow = F.filter((f) => f.k === 'bad').concat(F.filter((f) => f.k === 'meh'));
   $('#sumx').innerHTML = `<div style="background:var(--bl)"><h2>Already working</h2>${good.length ? `<ul>${good.map(li).join('')}</ul>` : '<p>Nothing stands out yet, and that leaves room for good ideas.</p>'}</div><div style="background:var(--soft)"><h2>Room to grow</h2>${grow.length ? `<ul>${grow.map(li).join('')}</ul>` : '<p>This street already works well at eye level.</p>'}</div>`;
   drawDx();
 }
 function visibleIdx() { const v = F.map((f, i) => i).filter((i) => ST.layer === 'all' || F[i].g === ST.layer); return v.length ? v : F.map((f, i) => i); }
 const CONTEXT_CARD = `<div class="nav"><span class="lbl">The context · not in the photo</span></div>
-<span class="chip meh"><i></i>Ask the people who use it</span>
+<span class="chip info"><i></i>Not in the photo</span>
 <h3 class="ft">What a photo can’t see</h3>
-<p>The City at Eye Level reads a street at three levels: the building, the street and the context around it. A photo shows the first two. The third you know better than any scan.</p>
-<dl><div><dt>Questions to ask</dt><dd><ul class="ctxq"><li>Who looks after this street: the city, residents, shop owners, nobody yet?</li><li>What is around it: a school, a market, a park, a station?</li><li>How does it change from morning to night, and from weekday to weekend?</li></ul></dd></div>
-<div><dt>Where you’ll ask</dt><dd>In step 4, What’s next: share your image with the people who use the street every day, and hear what they think.</dd></div></dl>`;
+<p>The City at Eye Level reads a street at three levels: the building, the street and the context around it. A photo shows the first two.</p>
+<p style="margin-top:10px">A reading of a street is only complete with an understanding of its context as a whole: who uses it and looks after it, what is around it, and how it changes over the day and the year.</p>`;
 function drawDx() {
   $('.dx').classList.toggle('context', ST.layer === 'Context');
   if (ST.layer === 'Context') { $('#insp').innerHTML = CONTEXT_CARD; $('#list').innerHTML = ''; $$('#dxStage .pin').forEach((p) => p.classList.remove('act')); return; }
@@ -878,12 +885,12 @@ const curImg = () => curVer()?.img[ST.mode];
 function paintAfter() {
   const ver = curVer(); if (!ver) return;
   const img = ver.img[ST.mode];
-  $('#afterTag').textContent = (ST.mode === 'perm' ? 'Built to last' : 'As a trial') + ` · ${ver.label.split(' ·')[0]}`;
+  $('#afterTag').textContent = (ST.mode === 'perm' ? 'Permanent' : 'Temporary') + ` · ${ver.label.split(' ·')[0]}`;
   if (img) $('#baAfter').innerHTML = `<img src="${img}" alt="Your street with some ideas">`;
   else if (ver.error[ST.mode]) $('#baAfter').innerHTML = `<div class="wait"><b>We couldn’t make the image.</b><span>${esc(ver.error[ST.mode])}</span><button class="btn" type="button" id="retryImg">Try again</button></div>`;
   else $('#baAfter').innerHTML = `<div class="wait"><span class="spin" aria-hidden="true"></span><b>Making your image</b><span>${esc(ver.progress || 'Starting…')} About a minute.</span></div>`;
   $('#ba').classList.toggle('ready', !!img);
-  $('#fixes').innerHTML = fixesOf(ver.choices, ver.isFirst).map((x) => { const fs = x.from.map((i) => F[i]); const from = fs.length ? `<span class="pins">${x.from.map((i) => `<span class="pin sm k-${F[i].k}" aria-hidden="true">${i + 1}</span>`).join('')}</span><span>${esc(fs.map((f) => f.t).join(' · '))}</span>` : `<span class="pins"><span class="pin sm k-good" aria-hidden="true">+</span></span><span>Your choice</span>`; return `<div class="why${fs.length ? '' : ' yours'}"><div class="from">${from}</div><span class="arrowr" aria-hidden="true"><svg width="20" height="14" viewBox="0 0 20 14"><path d="M1 7h17M12 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><div class="to"><b>${esc(x.idea)}</b><span>${esc(x.desc)}</span></div></div>`; }).join('');
+  $('#fixes').innerHTML = fixesOf(ver.choices, ver.isFirst).map((x) => { const fs = x.from.map((i) => F[i]); const from = fs.length ? `<span class="pins">${x.from.map((i) => `<span class="pin sm k-${F[i].k}" aria-hidden="true">${i + 1}</span>`).join('')}</span><span>${esc(fs.map((f) => f.t).join(' · '))}</span>` : `<span class="pins"><span class="pin sm k-good" aria-hidden="true">+</span></span><span>Your choice</span>`; const worst = fs.some((f) => f.k === 'bad') ? 'bad' : fs.some((f) => f.k === 'meh') ? 'meh' : fs.length ? 'good' : ''; return `<div class="why${fs.length ? ' s-' + worst : ' yours'}"><div class="from">${from}</div><span class="arrowr" aria-hidden="true"><svg width="20" height="14" viewBox="0 0 20 14"><path d="M1 7h17M12 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><div class="to"><b>${esc(x.idea)}</b><span>${esc(x.desc)}</span></div></div>`; }).join('');
   $('#verRow').innerHTML = ST.versions.length > 1 ? ST.versions.map((x, i) => `<button type="button" data-ver="${i}" aria-pressed="${i === ST.v}">${esc(x.label.split(' ·')[0])}</button>`).join('') : '';
 }
 $('#ba').addEventListener('click', (e) => { if (e.target.closest('#retryImg')) renderVersion(curVer(), ST.mode); });
@@ -970,7 +977,7 @@ function renderShare() {
   $('#shAfter').innerHTML = after; $('#shThumb').innerHTML = after;
   $('#chorusImg').innerHTML = after + '<span class="cp" style="left:20%;top:62%;background:#DCE6FB">+</span><span class="say-b keep" style="left:calc(20% + 24px);top:calc(62% - 18px)">Love the benches!</span><span class="cp" style="left:48%;top:30%;background:#FCEB5B">!</span><span class="say-b" style="left:calc(48% + 24px);top:calc(30% - 18px)">0:12 · A bakery in the empty shop?</span><span class="cp" style="left:78%;top:66%;background:#FD5A46">−</span><span class="say-b" style="right:calc(22% + 24px);top:calc(66% - 18px)">Where do deliveries stop?</span>';
   const temp = ST.mode === 'temp';
-  $('#shAfterCap').textContent = temp ? 'As a trial' : 'Built to last';
+  $('#shAfterCap').textContent = temp ? 'Temporary' : 'Permanent';
   $('#swapQ').textContent = temp ? 'Curious about the long term?' : 'Want the quick, temporary version?';
   $('#swapBtn').textContent = temp ? 'See the permanent version' : 'See the temporary version';
   $('#shSub').textContent = ST.changed && ver.isFirst

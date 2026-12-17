@@ -57,7 +57,7 @@ mark{background:var(--y);color:var(--pd);padding:0 .12em;-webkit-box-decoration-
 <button type="button" data-go="upload">1 Photo</button>
 <button type="button" data-go="diagnosis" data-need="photo">2 Diagnosis</button>
 <button type="button" data-go="ideas" data-need="photo">3 Possibilities</button>
-<button type="button" data-go="share" data-need="photo">4 What’s next</button>
+<button type="button" data-go="share" data-need="photo">4 Share</button>
 </nav>
 </div>
 </header>
@@ -215,6 +215,7 @@ footer a{color:var(--w)}
 </style>
 <main id="v-upload" class="view">
 <div class="wrap tool">
+<button class="back" type="button" data-go="home">← Back</button>
 <h1>Show us your street</h1>
 <p class="sub">Stand on the sidewalk and look along the street, at eye level. We read the photo the way a person walking sees it.</p>
 <div class="up">
@@ -349,6 +350,7 @@ footer a{color:var(--w)}
 </style>
 <main id="v-diagnosis" class="view">
 <div class="wrap tool">
+<button class="back" type="button" data-go="upload">← Another photo</button>
 <p class="lbl" id="dxStreet">Your street</p>
 <h1 style="margin-top:8px">Your street <mark>at eye level</mark></h1>
 <p class="sub">We read your photo the way a person walking sees it: first the buildings, then the street. Each pin marks one example.</p>
@@ -463,6 +465,7 @@ footer a{color:var(--w)}
 </style>
 <main id="v-ideas" class="view">
 <div class="wrap tool">
+<button class="back" type="button" data-go="diagnosis">← Back to the diagnosis</button>
 <p class="lbl">Possibilities</p>
 <h1 style="margin-top:8px">Some ideas <mark>for your street</mark></h1>
 <p class="sub">Each idea responds to something we noticed. They are suggestions to start a conversation, not a plan. Drag the line to compare.</p>
@@ -499,7 +502,12 @@ footer a{color:var(--w)}
 
 <!-- ============ WHAT'S NEXT (adapted from Transform Your School Street) ============ -->
 <style>
-.wn-top{padding-top:clamp(28px,4vw,48px);padding-bottom:12px}
+.wn-top{padding-top:clamp(20px,3vw,36px);padding-bottom:clamp(32px,5vw,56px)}
+.back{background:none;border:0;padding:0;min-height:44px;color:var(--pd);font-weight:600;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.shacts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.shacts .btn{min-height:48px;font-size:16px;text-decoration:none}
+.btn.second-d{background:transparent;color:var(--pd);border:1.5px solid var(--pd)}
+.shmsg{min-height:1.4em;margin-top:10px;font-size:15px;color:var(--mut)}
 .wn-top h1{font-size:clamp(34px,4.6vw,56px);color:var(--pd)}
 .wn-sum{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,48px);align-items:center;margin-top:22px}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -576,38 +584,28 @@ footer a{color:var(--w)}
 </style>
 <main id="v-share" class="view">
 <section class="wrap wn-top">
-<p class="lbl" id="shStreet">What's next</p>
+<button class="back" type="button" data-go="ideas">← Back to the ideas</button>
+<p class="lbl" id="shStreet">Your street</p>
 <div class="wn-sum">
 <div>
-<h1 style="margin-top:8px">What's next</h1>
-<p class="sub" id="shSub">You are sharing the first version: the first ideas. Adding ideas was optional.</p>
+<h1 style="margin-top:8px">Share your street</h1>
+<p class="sub" id="shSub">Keep the image, send it around, and hear what the people who use the street think.</p>
+<div class="shacts">
+<button class="btn" type="button" id="dlImg">Download image</button>
+<button class="btn second-d" type="button" id="dlPair">Download before and after</button>
+<button class="btn second-d" type="button" id="shareLink">Share link</button>
+<a class="btn second-d" id="waLink" href="#" target="_blank" rel="noopener">WhatsApp</a>
+</div>
+<p class="shmsg" id="shMsg" role="status"></p>
 </div>
 <div class="pair"><figure><div id="shBefore"></div><figcaption>Today</figcaption></figure><figure><div id="shAfter"></div><figcaption id="shAfterCap">Permanent</figcaption></figure></div>
-</div>
-<nav class="path" aria-label="Three next steps">
-<a href="#wn-play"><b>1</b><span>Play with it</span><small>Try ideas before anyone sees it.</small></a>
-<a href="#wn-listen" class="rec"><b>2</b><span>Hear your community</span><small>Recommended: share it and collect what people think.</small></a>
-<a href="#wn-act"><b>3</b><span>Make it real</span><small>Try it on the street for one day.</small></a>
-</nav>
-</section>
-
-<section class="st s1" id="wn-play" aria-labelledby="wn-p1">
-<div class="wrap st-in">
-<div><span class="num">1</span><h2 id="wn-p1">Play with it</h2><p class="say">This is a first idea, not a plan. Change it as many times as you like: open up another ground floor, ask for more shade. Every version stays here.</p></div>
-<div class="cardw">
-<h3>Your versions</h3>
-<div class="vers"><span class="th" id="shThumb"></span><span>V1 · the first ideas</span></div>
-<div class="swap"><span id="swapQ">Want the quick, temporary version?</span><button type="button" class="ghostp" id="swapBtn">See the temporary version</button></div>
-<details><summary><b>What's in your image</b> <span style="color:var(--mut);font-size:14px" id="ivCount"></span></summary><ol id="ivList"></ol></details>
-<button class="link" type="button" data-go="ideas" style="align-self:flex-start;color:var(--pd)">Add your own ideas →</button>
-</div>
 </div>
 </section>
 
 <section class="st s2 dark" id="wn-listen" aria-labelledby="wn-p2">
 <div class="wrap">
 <div class="s2-head">
-<div><span class="num">2</span><span class="badge">Recommended next step</span><h2 id="wn-p2" style="margin-bottom:0">Hear your community</h2></div>
+<div><span class="badge" style="margin-left:0">Recommended</span><h2 id="wn-p2" style="margin:10px 0 0">Hear your community</h2></div>
 <p class="say">Share one link or a QR code with neighbours and the shops on your street. People mark the image or leave a voice note, no account needed. You see it all on one dashboard.</p>
 </div>
 <div class="chorus" aria-hidden="true" id="chorusImg"></div>
@@ -617,20 +615,6 @@ footer a{color:var(--w)}
 </div>
 <div class="err" id="askErr" role="alert" style="margin-top:12px"></div>
 <div class="ok" id="askOk" role="status" style="margin-top:12px"></div>
-</div>
-</section>
-
-<section class="st s3" id="wn-act" aria-labelledby="wn-p3">
-<div class="wrap st-in">
-<div><span class="num">3</span><h2 id="wn-p3">Make it real: try it on the street for one day</h2><p class="say">A few neighbours, some chairs, plants and chalk are enough. Photos of that day convince more than any plan.</p>
-</div>
-<ul class="go">
-<li><a id="waLink" href="#" target="_blank" rel="noopener">Invite neighbours on WhatsApp</a><span>A ready message with a link to your image.</span></li>
-<li><button type="button" data-proto="A letter to your district asking for a one-day trial on your street, with your before and after and the diagnosis attached.">Write to the city</button><span>A letter asking for a one-day trial.</span></li>
-<li><button type="button" data-proto="Free guides to build benches, planters and a façade garden for the trial, from the street tool's library.">Build the street furniture</button><span>Free guides for benches, planters and more.</span></li>
-<li><button type="button" data-proto="The steps from one day on the street to a permanent change: trial, evaluation with neighbours, a proposal to the city, the works.">See the full process</button><span>From one day to a permanent street.</span></li>
-<li><button type="button" id="copyLink">Copy the link</button><span id="copyMsg">To paste anywhere.</span></li>
-</ul>
 </div>
 </section>
 
@@ -699,7 +683,7 @@ const photoHTML = () => `<img src="${ST.photo}" alt="Your street photo">`;
 
 // ---------- router ----------
 const VIEWS = ['home', 'upload', 'scan', 'diagnosis', 'ideas', 'share'];
-function show(v) {
+function show(v, push = true) {
   if (['diagnosis', 'ideas', 'share'].includes(v) && !ST.scanned) v = ST.photo ? 'upload' : 'upload';
   if (v === 'scan' && !ST.photo) v = 'upload';
   $$('.view').forEach((el) => el.classList.toggle('on', el.id === 'v-' + v));
@@ -713,11 +697,17 @@ function show(v) {
   if (v === 'diagnosis') renderDx();
   if (v === 'ideas') renderIdeas();
   if (v === 'share') renderShare();
-  if (location.hash.slice(1) !== v) history.replaceState(null, '', '#' + v);
+  const from = location.hash.slice(1);
+  if (from !== v) {
+    // a new page in the browser history, so the back button works; the scan is a passing screen, so it is replaced
+    if (push && from !== 'scan' && from !== '') history.pushState(null, '', '#' + v); else history.replaceState(null, '', '#' + v);
+  }
   window.scrollTo(0, 0);
 }
 document.addEventListener('click', (e) => { const sc = e.target.closest('[data-scroll]'); if (sc) { e.preventDefault(); document.getElementById(sc.dataset.scroll)?.scrollIntoView({ behavior: 'smooth' }); return; } const g = e.target.closest('[data-go]'); if (g && !g.disabled) show(g.dataset.go); });
-window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (VIEWS.includes(h) && !$('#v-' + h).classList.contains('on')) show(h); });
+function fromHistory() { let h = location.hash.slice(1) || 'home'; if (h === 'scan') h = ST.scanned ? 'diagnosis' : 'upload'; if (VIEWS.includes(h) && !$('#v-' + h).classList.contains('on')) show(h, false); }
+window.addEventListener('popstate', fromHistory);
+window.addEventListener('hashchange', fromHistory);
 
 // ---------- upload ----------
 const drop = $('#drop'), file = $('#file'), err = $('#err'), go = $('#goScan');
@@ -967,32 +957,52 @@ $('#dlgClose').addEventListener('click', () => { $('#dlg').classList.remove('on'
 $('#dlg').addEventListener('keydown', (e) => { if (e.key === 'Escape') $('#dlgClose').click(); });
 function proto(text) { $('#dlgT').textContent = 'Coming soon'; $('#dlgP').textContent = text + ' This part isn’t built yet.'; $('#dlg').classList.add('on'); $('#dlgClose').focus(); }
 
-// ---------- what's next ----------
+// ---------- share ----------
+const LINK = () => location.origin + '/eye-level';
 function renderShare() {
   const ver = curVer(); if (!ver) return;
-  $('#shStreet').textContent = (ST.street || 'Your street') + ' · What’s next';
+  $('#shStreet').textContent = ST.street || 'Your street';
   const img = curImg();
   const after = img ? `<img src="${img}" alt="">` : `<div class="wait small"><span class="spin" aria-hidden="true"></span><span>Making your image…</span></div>`;
   $('#shBefore').innerHTML = photoHTML();
-  $('#shAfter').innerHTML = after; $('#shThumb').innerHTML = after;
+  $('#shAfter').innerHTML = after;
   $('#chorusImg').innerHTML = after + '<span class="cp" style="left:20%;top:62%;background:#DCE6FB">+</span><span class="say-b keep" style="left:calc(20% + 24px);top:calc(62% - 18px)">Love the benches!</span><span class="cp" style="left:48%;top:30%;background:#FCEB5B">!</span><span class="say-b" style="left:calc(48% + 24px);top:calc(30% - 18px)">0:12 · A bakery in the empty shop?</span><span class="cp" style="left:78%;top:66%;background:#FD5A46">−</span><span class="say-b" style="right:calc(22% + 24px);top:calc(66% - 18px)">Where do deliveries stop?</span>';
-  const temp = ST.mode === 'temp';
-  $('#shAfterCap').textContent = temp ? 'Temporary' : 'Permanent';
-  $('#swapQ').textContent = temp ? 'Curious about the long term?' : 'Want the quick, temporary version?';
-  $('#swapBtn').textContent = temp ? 'See the permanent version' : 'See the temporary version';
-  $('#shSub').textContent = ST.changed && ver.isFirst
-    ? 'You are sharing the first version, without the ideas you ticked. Go back to Possibilities if you want a new version with them first.'
-    : `You are sharing ${ver.label.split(' · ')[0]}: ${ver.label.split(' · ')[1]}. Adding ideas was optional.`;
-  $('.vers span:last-child').textContent = ver.label;
-  const items = fixesOf(ver.choices, ver.isFirst);
-  $('#ivCount').textContent = items.length + ' changes';
-  $('#ivList').innerHTML = items.map((x) => `<li><b>${esc(x.idea)}</b> <span>— ${esc(x.from.length ? 'for “' + x.from.map((i) => F[i].t).join('” and “') + '”' : 'your idea')}</span></li>`).join('');
-  const link = location.origin + '/eye-level';
-  $('#waLink').href = 'https://wa.me/?text=' + encodeURIComponent('Hi! I read our street at eye level and imagined what it could become. Want to help try it for one day? ' + link);
-  $('#copyLink').dataset.link = link;
-  $('#askBtn').disabled = !img;
+  $('#shAfterCap').textContent = ST.mode === 'temp' ? 'Temporary' : 'Permanent';
+  $('#waLink').href = 'https://wa.me/?text=' + encodeURIComponent('Hi! I read our street at eye level and imagined what it could become. Have a look and tell me what you think: ' + LINK());
+  ['#dlImg', '#dlPair', '#askBtn'].forEach((q) => { $(q).disabled = !img; });
+  $('#shMsg').textContent = img ? '' : 'Your image is still being made. The downloads work as soon as it shows.';
 }
-$('#swapBtn').addEventListener('click', () => { ST.mode = ST.mode === 'temp' ? 'perm' : 'temp'; $$('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === ST.mode)); renderShare(); renderVersion(curVer(), ST.mode); });
+const shMsg = (t) => { $('#shMsg').textContent = t; };
+function save(url, name) { const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+const slug = () => (ST.street || 'my-street').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'my-street';
+const loadImg = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('image')); i.src = src; });
+$('#dlImg').addEventListener('click', () => {
+  const img = curImg(); if (!img) return;
+  const ext = /^data:image\/png/.test(img) ? 'png' : 'jpg';
+  save(img, `${slug()}-at-eye-level.${ext}`); shMsg('Image downloaded.');
+});
+$('#dlPair').addEventListener('click', async () => {
+  try {
+    const [b, a] = await Promise.all([loadImg(ST.photo), loadImg(curImg())]);
+    const W = 1200, H = Math.round(W * b.naturalHeight / b.naturalWidth), G = 16, T = 64, FOOT = 56;
+    const c = document.createElement('canvas'); c.width = W * 2 + G * 3; c.height = H + T + FOOT + G;
+    const x = c.getContext('2d');
+    x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height);
+    const cover = (im, dx) => { const r = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * r, h = im.naturalHeight * r; x.save(); x.beginPath(); x.rect(dx, T, W, H); x.clip(); x.drawImage(im, dx + (W - w) / 2, T + (H - h) / 2, w, h); x.restore(); };
+    cover(b, G); cover(a, W + G * 2);
+    x.fillStyle = '#2A1744'; x.font = '600 28px Inter, sans-serif'; x.textBaseline = 'middle';
+    x.fillText('TODAY', G, T / 2); x.fillText(ST.mode === 'temp' ? 'TEMPORARY' : 'PERMANENT', W + G * 2, T / 2);
+    x.font = '400 22px Inter, sans-serif'; x.fillStyle = '#6b6478';
+    x.fillText('Street at Eye Level · Made with AI: a starting point, not a design · solta.city', G, T + H + FOOT / 2 + 4);
+    save(c.toDataURL('image/jpeg', 0.9), `${slug()}-before-after.jpg`); shMsg('Before and after downloaded.');
+  } catch { shMsg('We couldn’t put the two images together. Download the image instead, or try again.'); }
+});
+$('#shareLink').addEventListener('click', async () => {
+  const l = LINK();
+  if (navigator.share) { try { await navigator.share({ title: 'Street at Eye Level', text: 'I read our street at eye level and imagined what it could become.', url: l }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(l); shMsg('Link copied.'); }
+  catch { shMsg('Your browser didn’t let us copy. Select and copy this link: ' + l); }
+});
 $('#v-share').addEventListener('click', (e) => { const b = e.target.closest('[data-proto]'); if (b) proto(b.dataset.proto); });
 $('#askBtn').addEventListener('click', async () => {
   const er = $('#askErr'), ok = $('#askOk'), b = $('#askBtn');
@@ -1007,11 +1017,6 @@ $('#askBtn').addEventListener('click', async () => {
     er.innerHTML = `<b>We couldn’t open Chorus.</b> ${esc(e2.message)}. Try again in a minute; if it keeps failing, write to hello@solta.city.`; er.classList.add('on');
   }
   b.disabled = false; b.textContent = 'Collect feedback on Chorus';
-});
-$('#copyLink').addEventListener('click', async () => {
-  const l = $('#copyLink').dataset.link;
-  try { await navigator.clipboard.writeText(l); $('#copyMsg').textContent = 'Link copied.'; }
-  catch { $('#copyMsg').textContent = 'Your browser didn’t let us copy. Select and copy this link: ' + l; }
 });
 $('#scanAgain').addEventListener('click', () => show('upload'));
 

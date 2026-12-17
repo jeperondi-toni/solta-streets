@@ -3,6 +3,7 @@
 // Body { action: "render", facts, choices, step, image, reference? } → { image, steps }
 //   step 0: image is the photo; step 1: image is step 0's result, reference is the photo
 // Body { action: "edit", facts, choices, request, image, reference } → { image }
+// Body { action: "publish", image, before? } → { image, before? } public URLs for the Chorus hand-off
 // Prompts are built here from the choices (lib/milano.ts); the client never sends prompt text.
 
 import type { VercelRequest, VercelResponse } from "@vercel/node";
@@ -36,7 +37,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const b = (req.body ?? {}) as any;
   const image = b.image, reference = b.reference;
   if (typeof image !== "string" || !image) return res.status(400).json({ error: "The photo is missing from the request" });
-  if (image.length + (typeof reference === "string" ? reference.length : 0) > MAX_B64) return res.status(413).json({ error: "The images are too large", detail: "Use a photo under about 2 MB." });
+  if (image.length + (typeof reference === "string" ? reference.length : 0) + (typeof b.before === "string" ? b.before.length : 0) > MAX_B64) return res.status(413).json({ error: "The images are too large", detail: "Use a photo under about 2 MB." });
 
   try {
     if (b.action === "read") {
@@ -48,6 +49,22 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       let facts: any;
       try { facts = JSON.parse(text); } catch { return res.status(502).json({ error: "The photo reading came back unreadable", detail: text.slice(0, 200) }); }
       return res.status(200).json({ facts });
+    }
+
+    if (b.action === "publish") {
+      // Public copies for the Chorus hand-off (same storage Transform Your School Street uses):
+      // Chorus only loads images from public storage hosts.
+      const base = (process.env.TYSS_URL || "https://solta-chi.vercel.app").replace(/\/$/, "");
+      const up = async (img: string) => {
+        const { mimeType, data } = splitDataUrl(img);
+        const r = await fetch(`${base}/api/upload-image`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ imageBase64: data, mimeType }) });
+        const j: any = await r.json().catch(() => ({}));
+        if (!r.ok || !j.url) throw new UpstreamError(502, "The image could not be published for Chorus", `${r.status} ${j.error ?? ""}`.trim());
+        return j.url as string;
+      };
+      const out: any = { image: await up(image) };
+      if (typeof b.before === "string" && b.before.startsWith("data:")) out.before = await up(b.before);
+      return res.status(200).json(out);
     }
 
     const facts = parseMiFacts(b.facts), choices = parseMiChoices(b.choices);

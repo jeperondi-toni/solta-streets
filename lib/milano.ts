@@ -106,12 +106,16 @@ function stepOne(o: MiFacts, c: MiChoices): string {
   const keepTram = o.tram || c.transit ? "\n- The tram tracks, overhead wires, poles and stops stay EXACTLY as they are, unpainted, and nothing is placed on them or within 1 m of them." : "";
   const schoolGate = o.school === "none" ? "" : ` The school entrance (${o.school === "ahead" ? "ahead" : `on the ${o.school.toUpperCase()}`}) stays fully open, with nothing in front of its gate for 4 m.`;
   const games = c.kind === "school" ? " Inside the pattern, a few children's games in white paint: one hopscotch, a long wavy line to run along, and a spiral." : "";
+  const paint = c.kind === "reg" ? `${PAINT[c.paint]}, but calmer than in a square: only two colours and about a third of the surface painted` : PAINT[c.paint];
+  const bay = c.kind !== "comm" ? "" : c.mode === "temp"
+    ? `\n4. Deliveries: at the far end of the painted area, ONE loading bay for a delivery van, about 2.5 m by 7 m, marked with a yellow painted border and yellow diagonal stripes inside, no text, left empty.`
+    : `\n4. Deliveries: at the far end of the piazza, ONE loading bay for a delivery van, about 2.5 m by 7 m, marked by a band of darker grey stone in the paving, no text, left empty.`;
 
   if (c.mode === "temp") {
     if (!partial) return intro(o) + `CHANGES TO MAKE:
 1. Piazza aperta, tried out first: remove every car, parked and moving, along the whole visible stretch, including far down the street. The kerbs and sidewalks stay exactly as they are.
-2. Ground paint: the whole former road, from kerb to kerb, is painted with ${PAINT[c.paint]}.${games} ${PAINT_LOOK}
-3. In the foreground, across the whole road, the closure: a row of ${POT}, about 1.5 m apart, with one gap of about 3.5 m in the middle closed only by ${POSTS.replace("about 1 m apart", "")}, so emergency vehicles can pass.${schoolGate}
+2. Ground paint: the whole former road, from kerb to kerb, is painted with ${paint}.${games} ${PAINT_LOOK}
+3. In the foreground, across the whole road, the closure: a row of ${POT}, about 1.5 m apart, with one gap of about 3.5 m in the middle closed only by ${POSTS.replace("about 1 m apart", "")}, so emergency vehicles can pass.${schoolGate}${bay}
 
 ZONES:
 - FOREGROUND: the closure across the road.
@@ -120,8 +124,8 @@ ZONES:
 - FAR END: no cars; the paint continues into the distance.${keepTram}`;
     return intro(o) + `CHANGES TO MAKE:
 1. Piazza aperta on one side, tried out first: ${o.tram || c.transit ? "the tram or bus keeps its tracks and lane in the middle" : "the cars keep one lane in each direction"}, next to the ${L} side, in plain grey asphalt with their markings.
-2. The ${W} side is closed to cars: remove EVERY parked car on the ${W} side, along the whole visible stretch. All the asphalt between the kept lane and the ${W} kerb is painted with ${PAINT[c.paint]}.${games} ${PAINT_LOOK} The kept lane is NOT painted.
-3. Along the whole edge between the painted area and the kept lane, a protective line of ${POT}, about 3 m apart, with ${POSTS} between them.${schoolGate}
+2. The ${W} side is closed to cars: remove EVERY parked car on the ${W} side, along the whole visible stretch. All the asphalt between the kept lane and the ${W} kerb is painted with ${paint}.${games} ${PAINT_LOOK} The kept lane is NOT painted.
+3. Along the whole edge between the painted area and the kept lane, a protective line of ${POT}, about 3 m apart, with ${POSTS} between them.${schoolGate}${bay}
 
 ZONES:
 - ${L}: the kept lane${o.tram || c.transit ? " and the tram tracks" : ""}, plain grey asphalt.
@@ -132,7 +136,7 @@ ZONES:
   if (!partial) return intro(o) + `CHANGES TO MAKE:
 1. Built piazza: remove every car, parked and moving, along the whole visible stretch. The road and the sidewalks become ONE level surface of ${STONE}, from building to building: no kerbs, no step, no road markings.
 2. Planting in the ground: 3 or 4 ${BEDS}, in loose groups on the stone, never in a line down the middle. Every existing tree stays in its exact place, now in a planted bed of its own.
-3. Where a cross street meets the piazza, a line of ${BOLLARDS} closes it to cars, with one removable bollard for emergency vehicles.${schoolGate}
+3. Where a cross street meets the piazza, a line of ${BOLLARDS} closes it to cars, with one removable bollard for emergency vehicles.${schoolGate}${bay}
 
 ZONES:
 - FOREGROUND: the open stone piazza and the bollards.
@@ -141,46 +145,87 @@ ZONES:
   return intro(o) + `CHANGES TO MAKE:
 1. Built piazza on one side: ${o.tram || c.transit ? "the tram or bus keeps its tracks and lane in the middle" : "the cars keep one lane in each direction"}, next to the ${L} side, in grey asphalt.
 2. On the ${W} side, remove every parked car along the whole visible stretch. All the space between the kept lane and the ${W} buildings becomes one level surface of ${STONE}, raised to sidewalk height, with a new granite kerb along the lane.
-3. On this new stone area: ${BEDS}, along the edge of the lane, with gaps to walk through, and a line of ${BOLLARDS} in the gaps. Behind them, open stone paving up to the buildings.${schoolGate}
+3. On this new stone area: ${BEDS}, along the edge of the lane, with gaps to walk through, and a line of ${BOLLARDS} in the gaps. Behind them, open stone paving up to the buildings.${schoolGate}${bay}
 
 ZONES:
 - ${L}: the kept lane, grey asphalt.
 - ${W}: the new stone piazza with planted beds and bollards along the lane; open space up to the buildings.${keepTram}`;
 }
 
-function stepTwo(o: MiFacts, c: MiChoices): string {
-  const partial = isPartial(o, c);
-  const where = partial ? "on the new piazza area, away from the kept lane" : "on the piazza";
-  const table = c.mode === "temp" ? PINGPONG : PINGPONG.replace("standing on its own concrete foot", "set on the stone paving");
-  const seats = c.mode === "temp" ? `${SEATS}, with 2 more of the ${POT}` : SEATS.replace("around the round planters", "next to the planted beds").replace("natural slatted wood on a dark metal frame", "natural slatted wood on pale concrete bases");
-  const lines = [
-    `Ping-pong: ${where}, ${partial ? "one" : "two"} ${table.replace("an outdoor", "outdoor")}. Milan always has them.`,
-    `Places to sit: ${where}, ${seats}.`,
-    c.kind === "comm"
-      ? `Dehors: in front of each café or shop, 3 or 4 café tables with chairs and one large plain umbrella without text, against its own shop front, leaving 1.8 m free along the facades.`
-      : c.kind === "school"
-      ? `By the school: near the school entrance (not in front of the gate), ${RACKS.replace("5 steel bike racks", "6 steel bike and scooter racks")}, and one wooden bench for parents.`
-      : `Bike parking: near the edge, ${RACKS}.`,
-  ];
-  return `You receive two images. IMAGE 1 is the street after the first change. IMAGE 2 is the original photo, for reference only: use it to check that the buildings, the street width and the existing trees are unchanged. Edit IMAGE 1 only.
+// ── School street: Transform Your School Street's elements (Jess, 17 Dec): pergola, community garden,
+//    swing, murals, trampoline, many places to play.
+const SHELTER = "a tall wooden pergola on slender natural-wood posts rising clearly above head height, with a solid roof panel against sun and rain and climbing plants along it, with slatted-wood benches with backrests beneath it";
+const GARDEN = "one raised timber growing bed at child waist height, filled with lush vegetables, herbs and flowers, natural wood frame with simple painted edges, a small watering can beside it";
+const SWING = "a slatted natural-wood swing bench with a backrest, hanging from a simple tall timber A-frame rising clearly above head height";
+const MURAL = "a colourful hand-painted mural on ONE blank wall or the school's boundary wall: organic shapes in a warm palette, themes of nature and play, clearly painted by hand with children, no text, no logos";
+const LOGS = "low timber climbing elements: a small stack of rounded logs, a gentle balance beam and a short row of stepping stumps of different heights, in natural wood, on a soft sand-coloured surface, nothing taller than 1 m";
+const TRAMPO = "a trampoline set FLUSH INTO THE GROUND, its dark jumping mat level with the paving, with a subtle metal rim and clear open space around it";
+// ── Commercial street: the street tool's terraces, parklets and lights (Jess, 17 Dec)
+const DECK_EDGE = "Its long side that touches the sidewalk is completely open, so people step straight onto it; the side facing away from the shops and both short ends have wooden planters about 1 m high with grasses and flowers";
+const LIGHTS = "festoon lights (strings of small round bulbs) hung in gentle loops across the street between the existing lamp posts and trees, about 4–5 m above the ground, shown switched off by day; nothing fixed to the facades";
 
-KEEP: everything already changed in IMAGE 1 stays exactly as it is — ${c.mode === "temp" ? "the painted ground with its exact pattern and colours, the round planters, the traffic posts" : "the stone paving, the planted beds, the bollards"} and the street without cars. Return IMAGE 1 with the new things added; never go back to how the street looks in IMAGE 2.
+function kit(o: MiFacts, c: MiChoices, step: number): string[] {
+  const partial = isPartial(o, c), temp = c.mode === "temp";
+  const where = partial ? "on the new piazza area, away from the kept lane" : "on the piazza";
+  const table = temp ? PINGPONG : PINGPONG.replace("standing on its own concrete foot", "set on the stone paving");
+  const seats = temp ? SEATS : SEATS.replace("around the round planters", "next to the planted beds").replace("natural slatted wood on a dark metal frame", "natural slatted wood on pale concrete bases");
+  const gate = o.school === "none" ? "near the school entrance" : `near the school entrance (${o.school === "ahead" ? "ahead" : `on the ${o.school.toUpperCase()}`})`;
+  if (c.kind === "school") {
+    if (step === 1) return [
+      `Shelter at the gate: ${gate}, but leaving the gate itself free, ${SHELTER}.`,
+      `Community garden: in a calm corner ${where}, ${GARDEN}.`,
+      `Swing: along one side, against a wall or fence, never in the walking line, ${SWING}.`,
+      `Ping-pong: ${where}, one ${table.replace("an outdoor", "outdoor")}.`,
+    ];
+    return [
+      `Mural: ${MURAL}. Only one wall; all other facades stay exactly as in the photo.`,
+      `Places to play: ${where}, in the open middle part, ${LOGS}${temp ? "" : `, and ${TRAMPO}`}.`,
+      `Bikes and scooters: ${gate}, not in front of the gate, ${RACKS.replace("5 steel bike racks", "6 steel bike and scooter racks")}.`,
+    ];
+  }
+  if (c.kind === "comm") return [
+    temp
+      ? `Terraces: in front of each café or shop, a wooden parklet: a bold wooden deck at sidewalk height resting on the former road, joined directly to the sidewalk, about 8 m long, with 3–4 café tables and chairs and a large plain umbrella without text. ${DECK_EDGE}. None where there are no cafés or shops.`
+      : `Terraces: in front of each café or shop, a well-designed outdoor seating area on the stone paving, joined to its own shop front: 3–4 café tables and chairs, a large plain umbrella without text, framed by low wooden planter boxes with flowers. Always 1.8 m free for walking along the facades. None where there are no cafés or shops.`,
+    `Lights: ${LIGHTS}.`,
+    `Places to sit: ${where}, a few ${seats.replace("in loose groups around", "in small groups next to")}, never in front of a shop window or entrance.`,
+    `Bike parking: near the edge, ${RACKS}.`,
+  ];
+  // residential: a calm place to stay, more green, a little play
+  return [
+    temp ? `More green: ${where}, 4 more of the ${POT}, in loose groups.` : `More green: ${where}, two more ${BEDS.replace("planted beds in the ground", "planted beds")}.`,
+    `Little living rooms: ${where}, ${seats}, in 2 or 3 small groups.`,
+    `Ping-pong and play: ${where}, one ${table.replace("an outdoor", "outdoor")} and a small corner with low wooden balance logs.`,
+    `Bike parking: near the edge, ${RACKS}. Every garage door and building entrance keeps a free strip at least 3 m wide.`,
+  ];
+}
+
+function stepKit(o: MiFacts, c: MiChoices, step: number): string {
+  const lines = kit(o, c, step);
+  return `You receive two images. IMAGE 1 is the street after the earlier changes. IMAGE 2 is the original photo, for reference only: use it to check that the buildings, the street width and the existing trees are unchanged. Edit IMAGE 1 only.
+
+KEEP: everything already changed in IMAGE 1 stays exactly as it is — ${c.mode === "temp" ? "the painted ground with its exact pattern and colours, the round planters, the traffic posts" : "the stone paving, the planted beds, the bollards"}, everything added before, and the street without cars. Return IMAGE 1 with the new things added; never go back to how the street looks in IMAGE 2.
 
 CHANGES TO MAKE:
 ${lines.map((l, i) => `${i + 1}. ${l}`).join("\n")}
 
 ZONES:
-- The new things stand in loose groups with free space between them, never in a line down the middle and never blocking a door, a gate or a crossing.
+- The new things stand in loose groups with free space between them, never in a line down the middle and never blocking a door, a gate, a shop entrance or a crossing.
 - Everything else exactly as in IMAGE 1.`;
 }
 
-const PEOPLE = `PEOPLE: add a few people using the space in an ordinary, calm way: 8 to 12 in total, in the mid-distance and further away, none close to the camera, mostly seen from the side or from behind, faces small and natural. For example: two children playing ping-pong, a parent with a child, someone sitting on a bench, an older person walking, a few children playing on the painted games. Everyday clothes, nobody looking at the camera. People never cover the changes.`;
+const WHO: Record<Kind, string> = {
+  school: "children playing on the painted games and the logs, a child on the swing, parents waiting under the pergola, a child watering the garden",
+  reg: "a neighbour reading on a bench, an older couple talking, two children balancing on the logs, someone playing ping-pong",
+  comm: "people at the café tables, a person walking out of a shop with a bag, a couple strolling, a cyclist parking a bike",
+};
+const PEOPLE = (k: Kind) => `PEOPLE: add a few people using the space in an ordinary, calm way: 8 to 12 in total, in the mid-distance and further away, none close to the camera, mostly seen from the side or from behind, faces small and natural. For example: ${WHO[k]}. Everyday clothes, nobody looking at the camera. People never cover the changes.`;
 
-function ending(o: MiFacts, c: MiChoices, last: boolean) {
+function ending(o: MiFacts, c: MiChoices, last: boolean, mural = false) {
   const sidewalk = o.sidewalk ? ` (${o.sidewalk})` : "";
   return `
 
-${last ? PEOPLE + "\n\nDO NOT ADD" : "DO NOT ADD"}: cars, vans, scooters, ${last ? "crowds" : "people"}, text, logos, signs with words, fences, walls, new buildings, murals on facades.
+${last ? PEOPLE(c.kind) + "\n\nDO NOT ADD" : "DO NOT ADD"}: cars, vans, scooters, ${last ? "crowds" : "people"}, text, logos, signs with words, fences, walls, new buildings${mural ? ", murals on any wall other than the one mural asked for" : ", murals on facades"}.
 
 CRITICAL GEOMETRY RULES — NON-NEGOTIABLE:
 ${c.mode === "temp" ? TEMP_RULE : PERM_RULE}
@@ -193,11 +238,14 @@ ${NO_UI} No Google logo or watermark anywhere in the result.
 Photorealistic, same light, shadows and weather as the original photo.`;
 }
 
+/** School streets take 3 steps (many elements, at most 4 per step); residential and commercial take 2. */
 export function milanPlan(f: MiFacts, c: MiChoices): MiStep[] {
-  return [
-    { prompt: stepOne(f, c) + ending(f, c, false), withReference: false },
-    { prompt: stepTwo(f, c) + ending(f, c, true), withReference: true },
-  ];
+  const steps: MiStep[] = [{ prompt: stepOne(f, c) + ending(f, c, false), withReference: false }];
+  if (c.kind === "school") {
+    steps.push({ prompt: stepKit(f, c, 1) + ending(f, c, false), withReference: true });
+    steps.push({ prompt: stepKit(f, c, 2) + ending(f, c, true, true), withReference: true });
+  } else steps.push({ prompt: stepKit(f, c, 1) + ending(f, c, true), withReference: true });
+  return steps;
 }
 
 /** One edit asked in words ("Edit the image with AI"), on the current image. */

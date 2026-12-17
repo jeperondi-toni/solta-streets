@@ -3170,12 +3170,15 @@ const T = {
     estNote: "Ordine di grandezza (−15% / +25%), non un preventivo.",
     resetPrices: "Torna ai prezzi del listino", resetDone: "Prezzi riportati al listino della città per questa strada.",
     onlyPerm: "solo nella versione permanente", needsRoad: "richiede la chiusura della carreggiata", notIncluded: "non incluso",
-    unit: { pz: "pz", m2: "m²", set: "set" },
+    unit: { pz: "pz", m2: "m²", set: "set", m: "m" },
     items: {
       access: ["Fioriere mobili agli accessi", "Dissuasori fissi agli accessi"], seating: ["Panchine mobili", "Panchine fisse"],
       trees: ["Alberi in vaso", "Alberi in piena terra"], surface: ["Pittura a terra (circa 40% della superficie)", "Pavimentazione pedonale"],
       depave: [null, "Depavimentazione e giardino della pioggia"], play: ["Giochi dipinti ed elementi mobili", "Elementi gioco fissi"],
-      bikes: ["Rastrelliere per biciclette", "Rastrelliere per biciclette"]
+      bikes: ["Rastrelliere per biciclette", "Rastrelliere per biciclette"],
+      shelter: ["Pergola con sedute all'ingresso della scuola", "Pergola con sedute all'ingresso della scuola"], garden: ["Orto di comunità in cassone rialzato", "Orti di comunità in cassoni rialzati"],
+      swing: ["Altalena a panchina", "Altalena a panchina"], trampo: [null, "Trampolino a filo terra"], mural: ["Murale sul muro (dipinto con la scuola)", "Murale sul muro (dipinto con la scuola)"],
+      terraces: ["Parklet in legno per dehors", "Dehors su pavimentazione con fioriere"], lights: ["Luci a festone", "Luci a festone"], loading: ["Area di carico e scarico (dipinta)", "Area di carico e scarico"]
     },
     filesTitle: "Archivio e listino", filesLead: "Il listino prezzi della città e tutte le foto caricate, le immagini generate e i documenti usati come riferimento per i progetti.",
     filesH2: "File", listTitle: "Listino prezzi della città",
@@ -3298,12 +3301,15 @@ const T = {
     estNote: "Order of magnitude (−15% / +25%), not a quote.",
     resetPrices: "Back to the price list", resetDone: "Prices set back to the city's price list for this street.",
     onlyPerm: "permanent version only", needsRoad: "needs the carriageway closed", notIncluded: "not included",
-    unit: { pz: "pcs", m2: "m²", set: "sets" },
+    unit: { pz: "pcs", m2: "m²", set: "sets", m: "m" },
     items: {
       access: ["Mobile planters at the entrances", "Fixed bollards at the entrances"], seating: ["Movable benches", "Fixed benches"],
       trees: ["Trees in planters", "Trees planted in the ground"], surface: ["Ground paint (about 40% of the surface)", "Pedestrian paving"],
       depave: [null, "Depaving and rain garden"], play: ["Painted games and mobile elements", "Fixed play elements"],
-      bikes: ["Bike racks", "Bike racks"]
+      bikes: ["Bike racks", "Bike racks"],
+      shelter: ["Pergola with seating at the school entrance", "Pergola with seating at the school entrance"], garden: ["Community garden in a raised bed", "Community gardens in raised beds"],
+      swing: ["Swing bench", "Swing bench"], trampo: [null, "Trampoline flush with the ground"], mural: ["Wall mural (painted with the school)", "Wall mural (painted with the school)"],
+      terraces: ["Wooden parklet for outdoor seating", "Outdoor seating on paving with planters"], lights: ["Festoon lights", "Festoon lights"], loading: ["Loading bay (painted)", "Loading bay"]
     },
     filesTitle: "Archive and price list", filesLead: "The city's price list, plus every uploaded photo, generated image and document used as a reference for the projects.",
     filesH2: "Files", listTitle: "City price list",
@@ -3351,14 +3357,24 @@ const ITEMS = [
   { id: "trees",   road: true,  unit: "pz",  qty: (L) => [Math.ceil(L / 10), Math.ceil(L / 8)] },
   { id: "surface", road: true,  unit: "m2",  qty: (L, W) => [Math.round(0.4 * L * W), Math.round(0.7 * L * W)] },
   { id: "depave",  road: true,  unit: "m2",  qty: (L, W) => [0, Math.round(0.2 * L * W)] },
-  { id: "play",    road: true,  unit: "set", qty: (L) => [Math.ceil(L / 40), Math.ceil(L / 40)] },
-  { id: "bikes",   road: false, unit: "pz",  qty: (L) => [Math.ceil(L / 20), Math.ceil(L / 20)] }
+  { id: "play",    road: true,  unit: "set", types: ["school", "reg"], qty: (L) => [Math.ceil(L / 40), Math.ceil(L / 40)] },
+  { id: "bikes",   road: false, unit: "pz",  qty: (L) => [Math.ceil(L / 20), Math.ceil(L / 20)] },
+  // only for some street types (Jess, 17 Dec): school = TYSS play and community elements; commercial = terraces, lights, one loading bay
+  { id: "shelter",  road: true, unit: "pz",  types: ["school"], qty: () => [1, 1] },
+  { id: "garden",   road: true, unit: "pz",  types: ["school"], qty: () => [1, 2] },
+  { id: "swing",    road: true, unit: "pz",  types: ["school"], qty: () => [1, 1] },
+  { id: "trampo",   road: true, unit: "pz",  types: ["school"], qty: () => [0, 1] },
+  { id: "mural",    road: false, unit: "m2", types: ["school"], qty: () => [30, 30] },
+  { id: "terraces", road: true, unit: "pz",  types: ["comm"], qty: (L) => [Math.ceil(L / 30), Math.ceil(L / 30)] },
+  { id: "lights",   road: false, unit: "m",  types: ["comm"], qty: (L) => [L, L] },
+  { id: "loading",  road: true, unit: "pz",  types: ["comm"], qty: () => [1, 1] }
 ];
 
 /* ── data ── */
-const CITY_PRICES = { access: [450, 380], seating: [600, 1100], trees: [900, 1900], surface: [18, 140], depave: [null, 160], play: [2500, 6500], bikes: [180, 180] };
+const CITY_PRICES = { access: [450, 380], seating: [600, 1100], trees: [900, 1900], surface: [18, 140], depave: [null, 160], play: [2500, 6500], bikes: [180, 180],
+  shelter: [6500, 14000], garden: [900, 2500], swing: [2800, 4500], trampo: [null, 7500], mural: [60, 60], terraces: [3500, 9000], lights: [25, 60], loading: [400, 1800] };
 const clonePrices = () => JSON.parse(JSON.stringify(CITY_PRICES));
-const ALL_ON = { access: true, seating: true, trees: true, surface: true, depave: true, play: true, bikes: true };
+const ALL_ON = { access: true, seating: true, trees: true, surface: true, depave: true, play: true, bikes: true, shelter: true, garden: true, swing: true, trampo: true, mural: true, terraces: true, lights: true, loading: true };
 function mk(o) {
   const p = Object.assign({ photo: null, shared: true, edits: [], overrides: {}, on: { ...ALL_ON }, files: [], synced: 6 }, o);
   // effective prices = the street's own price where set, else the city price list
@@ -3474,10 +3490,11 @@ function rows(idx) {
   return ITEMS.map(it => {
     const price = S.prices[it.id][idx];
     const blocked = S.transit && it.road;
-    const available = price !== null && !blocked;
+    const typeOk = !it.types || it.types.includes(S.type);
+    const available = price !== null && !blocked && typeOk;
     const qty = available ? it.qty(S.len, S.wid)[idx] : 0;
     const active = available && S.on[it.id];
-    return { it, price, blocked, available, qty, active, sub: active ? qty * price : 0 };
+    return { it, price, blocked, available, qty, active, typeOk, sub: active ? qty * price : 0 };
   });
 }
 const total = (idx) => rows(idx).reduce((s, r) => s + r.sub, 0);
@@ -3651,7 +3668,7 @@ function renderProject(L) {
   $("versions").innerHTML = Array.from({ length: p.version }, (_, i) => `<li>${i === 0 ? L.vStart : fill(L.vChorus, { v: i + 1 })}</li>`).join("");
   // 3 costs (this street's own prices)
   const rs = rows(idx), sum = rs.reduce((s, r) => s + r.sub, 0);
-  $("price-rows").innerHTML = rs.map(r => {
+  $("price-rows").innerHTML = rs.filter(r => r.typeOk).map(r => {
     const name = L.items[r.it.id][idx] || L.items[r.it.id][1];
     const qty = r.blocked ? L.needsRoad : r.price === null ? L.onlyPerm : r.active ? `${num(r.qty)} ${L.unit[r.it.unit]}` : L.notIncluded;
     const custom = r.price !== null && (p.overrides[r.it.id] || [])[idx] != null;
@@ -3893,7 +3910,7 @@ const PASCAL_AFTER = document.getElementById("hero-img").getAttribute("src");
 const LIVE = {}; // per street id: { busy: string|null, err: {what, todo, tech}|null }
 const LT = {
   it: {
-    busyRead: "Lettura della foto…", busyR: "Creazione della proposta {m}: passo {s} di 2…", busyEdit: "Modifica in corso…", busyNote: "Ci vuole circa un minuto.",
+    busyRead: "Lettura della foto…", busyR: "Creazione della proposta {m}: passo {s} di {n}…", busyEdit: "Modifica in corso…", busyNote: "Ci vuole circa un minuto, un po' di più per le strade scolastiche.",
     paintTitle: "Pittura a terra", paintDots: "Pois", paintFields: "Campiture", paintStripes: "Geometrie",
     regen: "Genera di nuovo", download: "Scarica l'immagine", capLive: "Proposta generata dall'IA dalla foto caricata, con le regole di Piazze Aperte. Da verificare con i tecnici.",
     descLiveTemp: "Proposta temporanea: pittura a terra, grandi vasi con alberi, ping-pong, panchine e rastrelliere, tutto appoggiato sulla strada di oggi.",
@@ -3914,7 +3931,7 @@ const LT = {
     chorusFor: "Collegata a Chorus · V{v}", chorusNone: "V{v} non è ancora su Chorus.", chorusSendV: "Crea la sessione Chorus per V{v}",
   },
   en: {
-    busyRead: "Reading the photo…", busyR: "Making the {m} proposal: step {s} of 2…", busyEdit: "Editing…", busyNote: "It takes about a minute.",
+    busyRead: "Reading the photo…", busyR: "Making the {m} proposal: step {s} of {n}…", busyEdit: "Editing…", busyNote: "It takes about a minute, a bit more for school streets.",
     paintTitle: "Ground paint", paintDots: "Dots", paintFields: "Colour fields", paintStripes: "Geometric",
     regen: "Generate again", download: "Download the image", capLive: "AI proposal generated from the uploaded photo, with Piazze Aperte rules. To be checked by the technical team.",
     descLiveTemp: "Temporary proposal: ground paint, large planters with trees, ping-pong, benches and bike racks, all resting on today's street.",
@@ -4022,12 +4039,16 @@ async function generate(p, m = p.scen, why = "render") {
   if (isBusy(p)) return;
   try {
     const facts = await readFacts(p);
-    setBusy(p, `r1-${m}`);
     const c = choicesOf(p, m);
-    const a = await call({ action: "render", facts, choices: c, step: 0, image: p.photo });
-    setBusy(p, `r2-${m}`);
-    const b = await call({ action: "render", facts, choices: c, step: 1, image: a.image, reference: p.photo });
-    const small = await toJpeg(b.image, 1600, 0.86);
+    // school streets take 3 steps, the others 2; the server says how many
+    let img = p.photo, n = c.kind === "school" ? 3 : 2;
+    for (let s = 0; s < n; s++) {
+      setBusy(p, `r${s + 1}/${n}-${m}`);
+      const r = await call({ action: "render", facts, choices: c, step: s, image: img, reference: s ? p.photo : undefined });
+      n = r.steps || n;
+      img = (await toJpeg(r.image, 1600, 0.88)).src; // keeps each request well under the size limit
+    }
+    const small = { src: img };
     p.img = p.img || { temp: [], perm: [] };
     const v = imgsOf(p, "temp").length + imgsOf(p, "perm").length + 1;
     const label = why === "paint" ? { k: "vPaint", m, p: p.paint } : { k: "vRender", m };
@@ -4141,7 +4162,7 @@ function renderLive(L, p) {
   // busy and errors
   let msg = "";
   if (st.busy === "read") msg = X.busyRead;
-  else if (st.busy && st.busy.startsWith("r")) msg = fill(X.busyR, { m: modeName(st.busy.slice(3)), s: st.busy[1] });
+  else if (st.busy && /^r\d/.test(st.busy)) { const [, s, n, m] = st.busy.match(/^r(\d)\/(\d)-(\w+)$/) || []; msg = fill(X.busyR, { m: modeName(m), s, n }); }
   else if (st.busy === "edit") msg = X.busyEdit;
   else if (st.busy === "chorus") msg = "Chorus…";
   $("busy-ov").hidden = !st.busy || st.busy === "chorus";

@@ -344,6 +344,19 @@ footer .note-f { font-size: 12.8px; color: rgba(255,255,255,.65); text-align: ce
 .rules-type{font-family:var(--display,"Syne",sans-serif);font-weight:600;font-size:1.5rem;line-height:1.1;margin:0}
 .rules-list{margin:0;padding-left:1.1rem;font-size:15px;line-height:1.45}
 .rules-from{margin:0;font-size:13px;color:#55554F}
+.pbar{position:fixed;top:0;left:0;right:0;z-index:20;background:var(--base-dark,#2A1744);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25);transform:translateY(-110%);transition:transform .2s ease;visibility:hidden}
+.pbar.show{transform:none;visibility:visible}
+.pbar-in{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;min-height:60px;padding-block:8px}
+.pbar-name{font:600 clamp(1.2rem,2.2vw,1.6rem)/1.1 var(--font-display,"Syne",sans-serif);letter-spacing:-.02em}
+.pbar-meta{font-size:14px;color:rgba(255,255,255,.8)}
+.fb{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:5px 12px 5px 10px;font-size:14px;font-weight:600;line-height:1.2}
+.fb.on{background:#FCEB5B;color:#2A1744}
+.fb.off{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6);font-weight:500}
+.fb .dot{width:9px;height:9px;border-radius:50%;background:#2A1744;flex:none}
+.fb.on .dot{animation:fbpulse 1.6s ease-in-out infinite}
+.fb.off .dot{background:transparent;border:1.5px solid #fff}
+@keyframes fbpulse{0%,100%{opacity:1}50%{opacity:.3}}
+@media (prefers-reduced-motion: reduce){.fb.on .dot{animation:none}.pbar{transition:none}}
 </style>
 </head>
 <body>
@@ -504,11 +517,12 @@ footer .note-f { font-size: 12.8px; color: rgba(255,255,255,.65); text-align: ce
 
   <!-- ───────── One street ───────── -->
   <div class="view" id="view-project" hidden>
-    <section class="s-dark on-dark phead">
+    <div class="pbar" id="p-bar"><div class="wrap pbar-in"><span class="pbar-name" id="p-bar-name"></span><span class="pbar-meta" id="p-bar-meta"></span><span id="p-bar-fb"></span></div></div>
+    <section class="s-dark on-dark phead" id="p-head">
       <div class="wrap" style="display:flex;flex-direction:column;gap:14px">
         <p class="crumb"><a href="#streets" data-i18n="navStreets"></a> /</p>
         <h1 id="p-title"></h1>
-        <div class="row"><span id="p-status"></span><span style="color:rgba(255,255,255,.82);font-size:15px" id="p-meta"></span></div>
+        <div class="row"><span id="p-status"></span><span id="p-fb"></span><span style="color:rgba(255,255,255,.82);font-size:15px" id="p-meta"></span></div>
         <dl class="summarybar" id="p-summary" style="margin-top:1rem"></dl>
       </div>
     </section>
@@ -4769,6 +4783,36 @@ setInterval(() => {
   const s = simOf(p, curImg(p)); if (!s) return;
   if (simCount(s) !== p.people) { const y = window.scrollY, f = document.activeElement; render(); window.scrollTo(0, y); if (f && f.id && $(f.id)) $(f.id).focus({ preventScroll: true }); persist(p); }
 }, 1000);
+
+/* ── Street name kept in view, and the feedback status in the header (Jess, 21 Dec) ── */
+const FB_T = {
+  it: { on: "Sessione di feedback attiva", off: "Nessuna sessione di feedback", n: "{n} residenti", n1: "1 residente" },
+  en: { on: "Feedback session active", off: "No feedback session yet", n: "{n} residents", n1: "1 resident" },
+};
+function fbActive(p) {
+  if (isLive(p)) { const im = curImg(p); return !!(im && p.chorus && p.chorus[im.v]); }
+  return !!p.shared;
+}
+function fbChip(p) {
+  const T = FB_T[state.lang] || FB_T.en, on = fbActive(p);
+  const n = on && p.people ? " · " + (p.people === 1 ? T.n1 : fill(T.n, { n: p.people })) : "";
+  return `<span class="fb ${on ? "on" : "off"}"><span class="dot" aria-hidden="true"></span>${on ? T.on : T.off}${n}</span>`;
+}
+const _renderProject6 = renderProject;
+renderProject = function (L) {
+  _renderProject6(L);
+  const p = cur(), chip = fbChip(p);
+  $("p-fb").innerHTML = chip; $("p-bar-fb").innerHTML = chip;
+  $("p-bar-name").textContent = p.name;
+  const im = isLive(p) ? curImg(p) : null;
+  $("p-bar-meta").textContent = [typeName(p, L), "V" + (im ? im.v : p.version)].join(" · ");
+};
+if ("IntersectionObserver" in window) {
+  new IntersectionObserver((es) => es.forEach(e => {
+    const show = !e.isIntersecting && state.view === "project";
+    $("p-bar").classList.toggle("show", show); $("p-bar").setAttribute("aria-hidden", String(!show));
+  })).observe($("p-head"));
+}
 
 route();
 

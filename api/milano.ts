@@ -4,11 +4,12 @@
 //   step 0: image is the photo; step 1: image is step 0's result, reference is the photo
 // Body { action: "edit", facts, choices, request, image, reference } → { image }
 // Body { action: "publish", image, before? } → { image, before? } public URLs for the Chorus hand-off
+// Body { action: "count", image } → { counts } elements seen in the final image, for the cost table
 // Prompts are built here from the choices (lib/milano.ts); the client never sends prompt text.
 
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { callGemini, IMAGE_MODEL, READ_MODEL, splitDataUrl, UpstreamError } from "../lib/gemini.js";
-import { milanEdit, milanPlan, parseMiChoices, parseMiFacts, READ_PROMPT, READ_SCHEMA, SYSTEM, type MiStep } from "../lib/milano.js";
+import { COUNT_PROMPT, COUNT_SCHEMA, milanEdit, milanPlan, parseCounts, parseMiChoices, parseMiFacts, READ_PROMPT, READ_SCHEMA, SYSTEM, type MiStep } from "../lib/milano.js";
 
 export const config = { maxDuration: 60 };
 
@@ -51,6 +52,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(200).json({ facts });
     }
 
+    if (b.action === "count") {
+      const r = await callGemini(READ_MODEL, {
+        contents: [{ parts: [{ inlineData: splitDataUrl(image) }, { text: COUNT_PROMPT }] }],
+        generationConfig: { responseMimeType: "application/json", responseSchema: COUNT_SCHEMA, temperature: 0 },
+      });
+      const text = r?.candidates?.[0]?.content?.parts?.map((p: any) => p.text).join("") ?? "";
+      let raw: any;
+      try { raw = JSON.parse(text); } catch { return res.status(502).json({ error: "The image count came back unreadable", detail: text.slice(0, 200) }); }
+      return res.status(200).json({ counts: parseCounts(raw) });
+    }
+
     if (b.action === "publish") {
       // Public copies for the Chorus hand-off (same storage Transform Your School Street uses):
       // Chorus only loads images from public storage hosts.
@@ -83,7 +95,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(200).json({ image: await draw(s, image, reference), steps: plan.length });
     }
 
-    return res.status(400).json({ error: "Unknown action", detail: "Use read, render or edit." });
+    return res.status(400).json({ error: "Unknown action", detail: "Use read, render, edit, count or publish." });
   } catch (e) {
     if (e instanceof UpstreamError) return res.status(e.status).json({ error: e.message, detail: e.detail });
     console.error("milano failed", e);

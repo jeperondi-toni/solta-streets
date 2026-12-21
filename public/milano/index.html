@@ -353,6 +353,7 @@ footer .note-f { font-size: 12.8px; color: rgba(255,255,255,.65); text-align: ce
 .fb.on{background:#FCEB5B;color:#2A1744}
 .fb.off{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6);font-weight:500}
 .fb-confirm{background:#fff;border:2px solid var(--ink,#111);border-radius:4px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;color:var(--ink,#111)}
+.fromimg{display:block;font-size:12px;color:#6B4E8E;font-weight:600}
 .fb .dot{width:9px;height:9px;border-radius:50%;background:#2A1744;flex:none}
 .fb.on .dot{animation:fbpulse 1.6s ease-in-out infinite}
 .fb.off .dot{background:transparent;border:1.5px solid #fff}
@@ -652,7 +653,9 @@ footer .note-f { font-size: 12.8px; color: rgba(255,255,255,.65); text-align: ce
             <p class="small muted" data-i18n="estNote"></p>
             <button class="link" type="button" id="reset-prices" style="align-self:flex-start;color:var(--ink)" data-i18n="resetPrices"></button>
             <div role="status" id="reset-note" style="color:var(--ink)"></div>
-            <div class="inner" style="padding:0;gap:0">
+          </div>
+        </div>
+              <div class="inner" style="padding:0;gap:0;margin-top:1.5rem">
               <button class="disclose" id="edit-toggle" type="button" aria-controls="editor" aria-expanded="false"><span data-i18n="editBtn"></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5 10 12.5 15 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
               <div id="editor" style="display:flex;flex-direction:column;gap:1rem;padding:0 1.25rem 1.25rem" hidden>
                 <div class="sliders">
@@ -670,8 +673,6 @@ footer .note-f { font-size: 12.8px; color: rgba(255,255,255,.65); text-align: ce
                 </div>
               </div>
             </div>
-          </div>
-        </div>
       </section>
       <section class="box" aria-labelledby="ap-title" id="approval">
         <div class="boxhead"><span class="secnum" aria-hidden="true">4</span><h2 id="ap-title" tabindex="-1"></h2><span class="label" id="ap-sim"></span></div>
@@ -3196,7 +3197,7 @@ const T = {
     nPart: "Partecipanti", nComm: "Commenti", pinLike: "Mi piace", pinDislike: "Non mi piace", pinIdea: "Idea",
     aiLabel: "Riassunto con IA", sumTitle: "Cosa dicono i residenti", positive: "Positivi", negative: "Negativi", ideas: "Idee", themesTitle: "Temi principali",
     fbNew: "Genera la versione {v}", fbNewNote: "Versione {v} creata dal riassunto dei residenti. Demo: nel prodotto reale qui appare la nuova immagine, con un nuovo link per il giro successivo. Il file è nell'archivio.",
-    costLead: "Le quantità vengono dalle misure della strada. I prezzi unitari partono dal listino della città e si possono cambiare solo per questa strada: le altre non cambiano.",
+    fromImg: "nell'immagine", costLead: "I pezzi si contano nell'immagine finale; superfici e lunghezze vengono dalle misure della strada. I prezzi unitari partono dal listino della città e si possono cambiare solo per questa strada: le altre non cambiano.",
     thIncl: "Incluso", thItem: "Intervento", thQty: "Quantità", thUnit: "Prezzo unitario (€)", thSub: "Subtotale",
     f1: "Spazio restituito ai pedoni", f2: "Posti auto rimossi",
     perM2: "circa {v} per m² di strada trasformata", noArea: "nessuna superficie di carreggiata trasformata",
@@ -3329,7 +3330,7 @@ const T = {
     nPart: "Participants", nComm: "Comments", pinLike: "Like", pinDislike: "Dislike", pinIdea: "Idea",
     aiLabel: "AI summary", sumTitle: "What residents tell us", positive: "Positive", negative: "Negative", ideas: "Ideas", themesTitle: "Emerging themes",
     fbNew: "Generate version {v}", fbNewNote: "Version {v} created from the residents' summary. Demo: in the real product the new image appears here, with a new link for the next round. The file is in the archive.",
-    costLead: "Quantities come from the street's measurements. Unit prices start from the city's price list and can be changed for this street only: other streets don't change.",
+    fromImg: "in the image", costLead: "Pieces are counted in the final image; areas and lengths come from the street's measurements. Unit prices start from the city's price list and can be changed for this street only: other streets don't change.",
     thIncl: "Included", thItem: "Intervention", thQty: "Quantity", thUnit: "Unit price (€)", thSub: "Subtotal",
     f1: "Space returned to pedestrians", f2: "Parking spaces removed",
     perM2: "about {v} per m² of transformed street", noArea: "no carriageway surface transformed",
@@ -3521,15 +3522,20 @@ function applyTheme() {
   document.querySelectorAll("[data-preset]").forEach(b => { const p = PRESETS[b.dataset.preset]; b.setAttribute("aria-pressed", p.c1 === theme.c1.toLowerCase() && p.font === theme.font); });
 }
 
+// Costs follow the final image (Jess, 21 Dec): pieces counted in the selected version's image,
+// when that count exists; areas and lengths still come from the street's measurements.
+const COUNTED = ["access", "seating", "trees", "play", "bikes", "shelter", "garden", "swing", "trampo", "terraces", "loading"];
+function imgCounts(p) { try { if (!isLive(p)) return null; const im = curImg(p); return im && im.counts ? im.counts : null; } catch (e) { return null; } }
 function rows(idx) {
   return ITEMS.map(it => {
     const price = S.prices[it.id][idx];
     const blocked = S.transit && it.road;
     const typeOk = !it.types || it.types.includes(S.type);
     const available = price !== null && !blocked && typeOk;
-    const qty = available ? it.qty(S.len, S.wid)[idx] : 0;
+    const cnt = imgCounts(S), fromImg = !!(cnt && available && COUNTED.includes(it.id));
+    const qty = available ? (fromImg ? cnt[it.id] : it.qty(S.len, S.wid)[idx]) : 0;
     const active = available && S.on[it.id];
-    return { it, price, blocked, available, qty, active, typeOk, sub: active ? qty * price : 0 };
+    return { it, price, blocked, available, qty, active, typeOk, fromImg, sub: active ? qty * price : 0 };
   });
 }
 const total = (idx) => rows(idx).reduce((s, r) => s + r.sub, 0);
@@ -3710,7 +3716,7 @@ function renderProject(L) {
   const rs = rows(idx), sum = rs.reduce((s, r) => s + r.sub, 0);
   $("price-rows").innerHTML = rs.filter(r => r.typeOk).map(r => {
     const name = L.items[r.it.id][idx] || L.items[r.it.id][1];
-    const qty = r.blocked ? L.needsRoad : r.price === null ? L.onlyPerm : r.active ? `${num(r.qty)} ${L.unit[r.it.unit]}` : L.notIncluded;
+    const qty = r.blocked ? L.needsRoad : r.price === null ? L.onlyPerm : r.active ? `${num(r.qty)} ${L.unit[r.it.unit]}${r.fromImg ? `<span class="fromimg">${L.fromImg}</span>` : ""}` : L.notIncluded;
     const custom = r.price !== null && (p.overrides[r.it.id] || [])[idx] != null;
     const input = r.price === null ? "–" : `<input class="price" id="price-${r.it.id}" data-price="${r.it.id}" type="number" min="0" step="10" inputmode="numeric" value="${r.price}" aria-label="${L.thUnit}: ${name}"${custom ? ' style="border:2px solid var(--ink)"' : ""}>`;
     return `<tr class="${r.active ? "" : "off"}"><td><input type="checkbox" id="item-${r.it.id}" data-item="${r.it.id}" aria-label="${name}" ${p.on[r.it.id] && r.available ? "checked" : ""} ${r.available ? "" : "disabled"}></td><th scope="row">${name}</th><td class="num">${qty}</td><td class="num">${input}</td><td class="num">${r.active ? eur(r.sub) : "–"}</td></tr>`;
@@ -4098,7 +4104,13 @@ async function generate(p, m = p.scen, why = "render") {
     addFile(p, small.src, v, label);
     LIVE[p.id] = { busy: null, err: null };
     persist(p); refresh(p);
+    countImg(p, x);
   } catch (e) { setErr(p, e); }
+}
+
+// counts what the new image shows, for the cost table; if it fails, costs stay on the measurements
+async function countImg(p, x) {
+  try { const r = await call({ action: "count", image: x.src }); if (r && r.counts) { x.counts = r.counts; persist(p); refresh(p); } } catch (e) { /* keep the measurements */ }
 }
 
 async function aiEdit(p, request, shown) {
@@ -4117,6 +4129,7 @@ async function aiEdit(p, request, shown) {
     addFile(p, small.src, v, label);
     LIVE[p.id] = { busy: null, err: null };
     persist(p); refresh(p);
+    countImg(p, x);
   } catch (e) { setErr(p, e); }
 }
 
@@ -4151,7 +4164,7 @@ function addPascal() {
   const p = mk({ id: "pascal", sample: true, name: "Via Carlo Pascal", area: "Città Studi", status: "draft", updated: "2026-12-05", version: 1, people: 0, comments: 0, like: 0, dislike: 0, idea: 0, shared: false,
     type: "school", transit: false, park: "2", len: 110, wid: 9, scen: "temp", pins: [], summary: null, themes: [],
     photo: PASCAL_BEFORE, ratio: 1600 / 555, paint: "fields", facts: null,
-    img: { temp: [{ src: PASCAL_AFTER, label: { k: "vRender", m: "temp" }, v: 1, mode: "temp" }], perm: [] }, sel: 1 });
+    img: { temp: [{ src: PASCAL_AFTER, label: { k: "vRender", m: "temp" }, v: 1, mode: "temp", counts: { access: 6, seating: 7, trees: 6, play: 2, bikes: 6, shelter: 1, garden: 1, swing: 1, trampo: 0, terraces: 0, loading: 0 } }], perm: [] }, sel: 1 });
   PROJECTS.unshift(p);
   FILES.unshift({ id: "pascal-photo", project: "pascal", kind: "photo", name: "via-carlo-pascal-streetview.jpg", by: "Google Street View", date: "2026-12-05", size: "—", src: PASCAL_BEFORE });
   FILES.unshift({ id: "pascal-r1", project: "pascal", kind: "render", v: 1, name: "via-carlo-pascal-v1.jpg", by: "IA · Solta", date: "2026-12-05", size: "—", src: PASCAL_AFTER });
@@ -4162,7 +4175,12 @@ async function loadSaved() {
     const recs = (await DB.all()).sort((a, b) => (a.created || 0) - (b.created || 0));
     recs.forEach(r => {
       const had = PROJECTS.find(q => q.id === r.id);
-      if (had) { Object.assign(had, r); return; } // the Via Carlo Pascal example, with images made later
+      if (had) { // the Via Carlo Pascal example, with images made later
+        const v1 = had.img && had.img.temp && had.img.temp[0], c1 = v1 && v1.counts;
+        Object.assign(had, r);
+        const n1 = had.img && had.img.temp && had.img.temp[0]; if (c1 && n1 && n1.v === 1 && !n1.counts) n1.counts = c1;
+        return;
+      }
       const p = mk(r); PROJECTS.unshift(p);
       if (p.photo) FILES.unshift({ id: p.id + "-photo", project: p.id, kind: "photo", name: p.photoName || "foto.jpg", by: state.user, date: p.updated, size: "—", src: p.photo });
       ["temp", "perm"].forEach(m => imgsOf(p, m).forEach(im => addFile(p, im.src, im.v, im.label)));
@@ -4185,7 +4203,12 @@ function renderLive(L, p) {
   const live = isLive(p), X = lt();
   ["plan-before", "plan-after"].forEach(id => { $(id).hidden = live; });
   $("img-before").hidden = $("img-after").hidden = !live;
-  $("live-tools").hidden = !live;
+  $("live-tools").hidden = false;
+  if (!live) { // sample streets drawn as plans: download the drawing
+    $("live-regen").hidden = true;
+    const dl0 = $("live-download"), svg = $("plan-after");
+    dl0.hidden = !svg; if (svg) { const x = new XMLSerializer().serializeToString(svg); dl0.href = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(x); dl0.download = `${p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-v${p.version}.svg`; }
+  } else $("live-regen").hidden = false;
   $("paint-group").hidden = !live || p.scen !== "temp";
   $("ai-quick-sample").hidden = live; $("ai-quick-live").hidden = !live;
   if (!live) { $("busy-ov").hidden = true; $("live-status").textContent = ""; $("live-err").innerHTML = ""; return; }

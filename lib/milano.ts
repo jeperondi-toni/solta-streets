@@ -310,3 +310,31 @@ export const READ_SCHEMA = {
   },
   required: ["isStreet", "parking", "parkSide", "treeSide", "roadWidth", "tram", "school", "shops", "sidewalk", "desc"],
 };
+
+// ── Costs from the final image (Jess, 21 Dec): count what the render actually shows, so the cost
+//    table follows the picture and not only the street's measurements. Areas and lengths (paint,
+//    depaving, mural, lights) still come from the measurements.
+export const COUNT_KEYS = ["access", "seating", "trees", "play", "bikes", "shelter", "garden", "swing", "trampo", "terraces", "loading"] as const;
+export const COUNT_PROMPT = `You look at one image of a street that has been redesigned as a car-free piazza. Count the new elements you can see in it, anywhere in the image, near and far. Count each physical object once. If you are unsure about a far-away object, count it only if it is reasonably clear. Use 0 when an element is not there.
+- access: large planters (round or square pots or planted beds) used to close the street to cars, including planters with small trees
+- seating: benches and picnic tables (each bench or table is one)
+- trees: young trees in planters or in the ground that are part of the redesign (not the old street trees)
+- play: play sets (a group of logs, balance beams, stepping stumps, a painted game area counts as one set each)
+- bikes: individual bike or scooter rack hoops
+- shelter: pergolas or roofed shelters
+- garden: raised garden beds for growing vegetables or flowers
+- swing: swings or swing benches
+- trampo: trampolines set into the ground
+- terraces: café terraces or wooden parklets with tables
+- loading: marked loading bays for delivery vans`;
+export const COUNT_SCHEMA = {
+  type: "OBJECT",
+  properties: Object.fromEntries(COUNT_KEYS.map((k) => [k, { type: "INTEGER" }])),
+  required: [...COUNT_KEYS],
+};
+/** Keeps only sane whole numbers (0–200) for the known keys. */
+export function parseCounts(x: any): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const k of COUNT_KEYS) { const n = Math.round(Number(x?.[k])); out[k] = Number.isFinite(n) ? Math.max(0, Math.min(200, n)) : 0; }
+  return out;
+}

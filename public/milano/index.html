@@ -638,8 +638,10 @@ footer .note-f { font-size: 12.8px; color: rgba(255,255,255,.65); text-align: ce
             <div class="row" id="live-tools" hidden>
               <a class="link" id="live-download" style="color:var(--ink)" hidden></a>
               <button class="link" type="button" id="live-regen" style="color:var(--ink)"></button>
+              <button class="link" type="button" id="v-del" style="color:var(--ink)" hidden></button>
               <label class="link furn-up" id="own-tools" style="color:var(--ink)" hidden><span id="own-alt-label"></span><input id="own-alt" type="file" accept="image/jpeg,image/png,image/webp" class="sr"></label>
             </div>
+            <div id="v-del-box"></div>
             <div class="inner" id="ai-edit" style="padding:0;gap:0">
               <button class="disclose" id="ai-toggle" type="button" aria-controls="ai-body" aria-expanded="false"><span id="ai-title" data-i18n="aiTitle"></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5 10 12.5 15 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
               <div id="ai-body" style="display:flex;flex-direction:column;gap:1rem;padding:0 1.25rem 1.25rem" hidden>
@@ -4115,7 +4117,7 @@ const DB = {
   async put(rec) { const db = await this.open(); return new Promise((ok, bad) => { const t = db.transaction("streets", "readwrite"); t.objectStore("streets").put(rec); t.oncomplete = ok; t.onerror = () => bad(t.error); }); },
   async all() { const db = await this.open(); return new Promise((ok, bad) => { const r = db.transaction("streets").objectStore("streets").getAll(); r.onsuccess = () => ok(r.result || []); r.onerror = () => bad(r.error); }); },
 };
-const KEEP = ["notes", "own", "ownCost", "approval", "sel", "chorus", "id", "name", "area", "status", "updated", "version", "people", "comments", "like", "dislike", "idea", "shared", "type", "transit", "park", "len", "wid", "scen", "on", "overrides", "edits", "photo", "photoName", "facts", "img", "paint", "ratio", "chorusUrl", "summary", "themes", "pins", "created"];
+const KEEP = ["vMax", "notes", "own", "ownCost", "approval", "sel", "chorus", "id", "name", "area", "status", "updated", "version", "people", "comments", "like", "dislike", "idea", "shared", "type", "transit", "park", "len", "wid", "scen", "on", "overrides", "edits", "photo", "photoName", "facts", "img", "paint", "ratio", "chorusUrl", "summary", "themes", "pins", "created"];
 function persist(p) {
   if (!isLive(p)) return;
   const rec = {}; KEEP.forEach(k => { if (p[k] !== undefined) rec[k] = p[k]; });
@@ -4157,6 +4159,8 @@ const curImg = (p, m) => {
   return imgsOf(p, m || p.scen).slice(-1)[0];
 };
 const selectV = (p, x) => { p.sel = x.v; p.scen = modeOfV(p, x); };
+// numbers are never reused: after deleting V2, the next one is V4, not V3 again
+const nextV = (p) => Math.max(0, p.vMax || 0, ...allVersions(p).map(x => x.v)) + 1;
 const choicesOf = (p, m = p.scen) => ({ kind: KIND[p.type] || "school", mode: m, paint: p.paint || "dots", transit: !!p.transit, notes: p.notes || "" });
 const refresh = (p) => { if (state.view === "project" && cur().id === p.id) render(); else if (["streets", "home", "files"].includes(state.view)) render(); };
 const setBusy = (p, b) => { LIVE[p.id] = { busy: b, err: null }; refresh(p); };
@@ -4193,7 +4197,7 @@ async function generate(p, m = p.scen, why = "render") {
     }
     const small = { src: img };
     p.img = p.img || { temp: [], perm: [] };
-    const v = imgsOf(p, "temp").length + imgsOf(p, "perm").length + 1;
+    const v = nextV(p);
     const label = why === "paint" ? { k: "vPaint", m, p: p.paint } : { k: "vRender", m };
     const x = { src: small.src, label, v, mode: m };
     p.img[m].push(x); selectV(p, x);
@@ -4217,7 +4221,7 @@ async function aiEdit(p, request, shown) {
     setBusy(p, "edit");
     const r = await call({ action: "edit", facts: p.facts || {}, choices: choicesOf(p, modeOfV(p, base)), request, image: base.src, reference: p.photo });
     const small = await toJpeg(r.image, 1600, 0.86);
-    const v = imgsOf(p, "temp").length + imgsOf(p, "perm").length + 1;
+    const v = nextV(p);
     const label = { k: "vEdit", t: shown || request };
     const m = modeOfV(p, base), x = { src: small.src, label, v, mode: m };
     p.img[m].push(x); selectV(p, x);
@@ -4718,7 +4722,7 @@ function renderOwn(L, p) {
   $("scen-own-label").hidden = !own;
   document.querySelector("#view-project .balbl").hidden = own && !p.photo;
   if (!own) return;
-  const im = curImg(p), v = im ? im.v : 1, next = allVersions(p).length + 1;
+  const im = curImg(p), v = im ? im.v : 1, next = nextV(p);
   $("scen-own-label").textContent = X.isMode;
   $("own-alt-label").textContent = fill(X.alt, { v: next });
   $("after-tag").textContent = im ? `V${im.v} · ${X.uploaded}` : X.uploaded;
@@ -4753,7 +4757,7 @@ document.addEventListener("change", async (e) => {
   const p = cur(), f = e.target.files[0];
   if (!/^image\//.test(f.type)) return;
   const j = await toJpeg(await readImg(f), 1600, 0.86);
-  const v = allVersions(p).length + 1, x = { src: j.src, label: { k: "vOwn", n: "" }, v, mode: p.scen };
+  const v = nextV(p), x = { src: j.src, label: { k: "vOwn", n: "" }, v, mode: p.scen };
   p.img[p.scen].push(x); p.sel = v; p.version = v; p.updated = today();
   addFile(p, x.src, v, x.label); persist(p); e.target.value = ""; render();
   $("live-status").textContent = fill(ot().altDone, { v });
@@ -4872,8 +4876,6 @@ function renderChorus(L, p) {
     </div>
     <p class="caption muted">${X.simNote}</p>
     ${realBtn}
-    ${state.fbConfirm ? `<div class="fb-confirm" role="alertdialog" aria-labelledby="fb-q"><p id="fb-q">${X.stopQ}</p><div class="row"><button class="btn sm" type="button" id="chorus-stop-yes">${X.stopYes}</button><button class="link" type="button" id="chorus-stop-no" style="color:var(--ink);min-height:44px">${X.stopNo}</button></div></div>`
-      : `<button class="link" type="button" id="chorus-stop" style="color:var(--ink);font-size:14px;min-height:44px">${X.stop}</button>`}
   </div>`;
 }
 
@@ -4991,7 +4993,7 @@ function renderFbNext(p, im) {
   const box = $("fb-next"), X = fx(), s = simOf(p, im);
   const ready = isLive(p) && !p.own && s && simCount(s) >= 8 && im.v === Math.max(...allVersions(p).map(x => x.v));
   box.hidden = !ready; if (!ready) return;
-  const next = Math.max(...allVersions(p).map(x => x.v)) + 1;
+  const next = nextV(p);
   const pick = state.fbPick[p.id] = state.fbPick[p.id] || Object.fromEntries(FB_POINTS.map(x => [x.id, true]));
   const busy = isBusy(p);
   box.innerHTML = `<h3>${X.nextTitle}</h3><p class="small" style="color:var(--ink)">${fill(X.nextLead, { v: im.v })}</p>
@@ -5038,7 +5040,7 @@ async function genFromFeedback(p) {
     const r = await call({ action: "edit", facts: p.facts || {}, choices: choicesOf(p, modeOfV(p, base)), request, image: base.src, reference: p.photo });
     src = (await toJpeg(r.image, 1600, 0.86)).src;
   } catch (e) { demo = true; }
-  const v = allVersions(p).length + 1, m = modeOfV(p, base);
+  const v = nextV(p), m = modeOfV(p, base);
   const label = { k: "vFb", from: base.v, n: residents };
   const origin = { from: base.v, residents, comments, by: state.user, date: today(), demo,
     points: pts.map(x => ({ id: x.id, k: x.k, th: x.th, it: x.it, en: x.en, n: Math.max(1, fbThemeN(p, x.th)) })) };
@@ -5258,6 +5260,45 @@ document.addEventListener("click", async (e) => {
   let blob = href.startsWith("data:") ? dataUrlToBlob(href) : null;
   if (!blob && href) { try { blob = await (await fetch(href)).blob(); } catch (err) { blob = null; } }
   if (blob) saveFile(name, blob);
+}, true);
+
+/* ── Delete a version the city doesn't want (Jess, 21 Dec). Confirmed first; numbers are never reused. ── */
+const DX = {
+  it: { del: "Elimina V{v}", q: "Eliminare V{v}? Si cancellano la sua immagine, il parere dei residenti su V{v} e la stima dei costi. Le altre versioni tengono il loro numero.", yes: "Sì, elimina V{v}", no: "Annulla", done: "V{v} eliminata.", origin: "V{n} è nata dal parere su V{v}: la sua nota d'origine resta, ma i commenti di V{v} non si potranno più aprire." },
+  en: { del: "Delete V{v}", q: "Delete V{v}? Its image, the residents' feedback on V{v} and its cost estimate are removed. The other versions keep their numbers.", yes: "Yes, delete V{v}", no: "Cancel", done: "V{v} deleted.", origin: "V{n} was made from the feedback on V{v}: its origin note stays, but V{v}'s comments can no longer be opened." },
+};
+const dx = () => DX[state.lang] || DX.en;
+const _renderProject10 = renderProject;
+renderProject = function (L) {
+  _renderProject10(L);
+  const p = cur(), X = dx(), live = isLive(p) && !p.own, im = live ? curImg(p) : null, all = live ? allVersions(p) : [];
+  const btn = $("v-del"), box = $("v-del-box");
+  const can = !!(im && all.length >= 2 && !isBusy(p));
+  btn.hidden = !can; if (can) btn.textContent = fill(X.del, { v: im.v });
+  if (state.vDel && (!im || state.vDel !== im.v)) state.vDel = null;
+  const kids = im ? all.filter(x => x.origin && x.origin.from === im.v) : [];
+  box.innerHTML = state.vDel ? `<div class="fb-confirm" role="alertdialog" aria-labelledby="vdel-q"><p id="vdel-q">${fill(X.q, { v: im.v })}</p>${kids.map(k => `<p class="small" style="margin:0">${fill(X.origin, { n: k.v, v: im.v })}</p>`).join("")}<div class="row"><button class="btn sm" type="button" id="v-del-yes">${fill(X.yes, { v: im.v })}</button><button class="link" type="button" id="v-del-no" style="color:var(--ink);min-height:44px">${X.no}</button></div></div>`
+    : state.vDelDone ? `<p class="small" role="status" style="color:var(--ink);margin:0">${state.vDelDone}</p>` : "";
+};
+document.addEventListener("click", (e) => {
+  if (state.view !== "project") return;
+  const b = e.target.closest("#v-del,#v-del-yes,#v-del-no"); if (!b) return;
+  const p = cur(), im = curImg(p); if (!im) return;
+  e.stopImmediatePropagation();
+  if (b.id === "v-del") { state.vDel = im.v; state.vDelDone = ""; render(); const y = $("v-del-no"); if (y) y.focus(); return; }
+  if (b.id === "v-del-no") { state.vDel = null; render(); const d = $("v-del"); if (d) d.focus(); return; }
+  // yes
+  const v = im.v, m = modeOfV(p, im);
+  p.vMax = Math.max(p.vMax || 0, ...allVersions(p).map(x => x.v));
+  p.img[m] = p.img[m].filter(x => x.v !== v);
+  if (p.chorus) delete p.chorus[v];
+  for (let i = FILES.length - 1; i >= 0; i--) if (FILES[i].project === p.id && FILES[i].v === v) FILES.splice(i, 1);
+  const rest = allVersions(p).sort((a, c) => c.v - a.v)[0];
+  if (rest) selectV(p, rest);
+  p.version = rest ? rest.v : 1; p.updated = today();
+  state.vDel = null; state.vDelDone = fill(dx().done, { v });
+  persist(p); render();
+  const d = $("p-ver-n"); if (d) { const h = $("p-title"); if (h) { h.setAttribute("tabindex", "-1"); h.focus(); } }
 }, true);
 
 route();

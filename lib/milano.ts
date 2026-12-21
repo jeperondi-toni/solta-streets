@@ -101,9 +101,9 @@ function sides(o: MiFacts) {
 
 const intro = (o: MiFacts) => (o.desc || "This is a street in Milan.") + (o.tram ? " A tram or bus line runs along it." : "") + "\n\n";
 
-/** Jess, 21 Dec: the whole street is always closed, so there is no partial closure any more.
- *  (The partial branches below are kept but no longer reached.) */
-export const isPartial = (_o: MiFacts, _c: MiChoices) => false;
+/** Jess, 21 Dec: the whole street is always closed, wide or narrow. The one exception is a street
+ *  with a tram or bus line: the tracks and their lane stay open, and only the rest becomes the piazza. */
+export const isPartial = (o: MiFacts, c: MiChoices) => o.tram || c.transit;
 
 function stepOne(o: MiFacts, c: MiChoices): string {
   const { L, W } = sides(o);

@@ -5224,9 +5224,7 @@ function commentsCsv(p, im) {
   const q = (t) => `"${String(t).replace(/"/g, '""')}"`;
   const rows = [["street", "version", "type", "comment", "used_for"].join(",")].concat(src.list.map(c => [q(p.name), "V" + src.v, c.t, q(c[state.lang] || c.en), used && used.has(c.th) ? "V" + im.v : ""].join(",")));
   const blob = new Blob(["\ufeff" + rows.join("\n")], { type: "text/csv;charset=utf-8" });
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
-  a.download = `${p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-v${src.v}-comments.csv`; document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  saveFile(`${p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-v${src.v}-comments.csv`, blob);
 }
 document.addEventListener("click", (e) => {
   if (state.view !== "project") return;
@@ -5235,6 +5233,32 @@ document.addEventListener("click", (e) => {
   if (b.id === "c-toggle") { state.cOpen = !state.cOpen; render(); const t = $("c-toggle"); if (t) t.focus(); }
   if (b.id === "c-csv") commentsCsv(p, curImg(p));
 });
+
+/* ── Downloads: inside Claude a page may not download by itself; files go through the "downloads" capability.
+   Outside Claude (the Vercel site) a plain link does the job. ── */
+let DL = undefined; // undefined = not asked yet, null = not available here
+(async () => { try { DL = window.claude && typeof window.claude.use === "function" ? await window.claude.use("downloads") : null; } catch (e) { DL = null; } })();
+function dataUrlToBlob(u) {
+  const m = /^data:([^;,]*)(;base64)?,(.*)$/s.exec(u); if (!m) return null;
+  if (m[2]) { const bin = atob(m[3]), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return new Blob([a], { type: m[1] }); }
+  return new Blob([decodeURIComponent(m[3])], { type: m[1] });
+}
+async function saveFile(name, blob) {
+  if (DL) {
+    try { await DL.save({ filename: name, data: blob }); } catch (e) { if (e && e.code === "declined") return; console.log("save failed", e && e.code); }
+    return;
+  }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+document.addEventListener("click", async (e) => {
+  const a = e.target.closest("a[download]"); if (!a || !DL) return;
+  e.preventDefault();
+  const href = a.getAttribute("href") || "", name = a.getAttribute("download") || "file";
+  let blob = href.startsWith("data:") ? dataUrlToBlob(href) : null;
+  if (!blob && href) { try { blob = await (await fetch(href)).blob(); } catch (err) { blob = null; } }
+  if (blob) saveFile(name, blob);
+}, true);
 
 route();
 

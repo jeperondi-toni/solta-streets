@@ -354,6 +354,24 @@ footer .note-f { font-size: 12.8px; color: rgba(255,255,255,.65); text-align: ce
 .fb.off{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6);font-weight:500}
 .fb-confirm{background:#fff;border:2px solid var(--ink,#111);border-radius:4px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;color:var(--ink,#111)}
 .fromimg{display:block;font-size:12px;color:#6B4E8E;font-weight:600}
+.origin{border:2px solid #2A1744;border-radius:6px;padding:1rem 1.25rem;display:flex;flex-direction:column;gap:.5rem;color:#2A1744;background:#fff}
+.origin[hidden],.fbnext[hidden],.fbcomments[hidden]{display:none}
+.origin .label{color:#6B4E8E}
+.origin h3{margin:0;font-size:1.25rem}
+.fbitems{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.fbitems li{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.4;color:var(--ink,#111)}
+.fbk{flex:none;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:3px;padding:2px 6px;background:#DCE6FB;color:#2A1744}
+.fbk.add{background:#FCEB5B}.fbk.improve{background:#f3d0cb}
+.fbn{color:#55554F;font-size:13px;white-space:nowrap}
+.fbitems label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;min-height:32px}
+.fbitems input{width:20px;height:20px;margin-top:1px;flex:none}
+.clist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.clist li{background:#fff;border:1px solid rgba(17,17,17,.14);border-radius:6px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:1.4;color:var(--ink,#111)}
+.clist .meta{display:flex;gap:8px;align-items:center;font-size:13px;color:#55554F}
+.pin{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;font-weight:700;font-size:13px;border:1.5px solid #fff;box-shadow:0 0 0 1px #2A1744}
+.pin.like{background:#FCEB5B;color:#2A1744}.pin.dislike{background:#FD5A46;color:#2A1744}.pin.idea{background:#6B4E8E;color:#fff}
+.used{font-size:12px;font-weight:700;color:#2A1744;background:#DCE6FB;border-radius:3px;padding:1px 6px}
+.cfilter{display:flex;flex-wrap:wrap;gap:8px}
 .fb .dot{width:9px;height:9px;border-radius:50%;background:#2A1744;flex:none}
 .fb.on .dot{animation:fbpulse 1.6s ease-in-out infinite}
 .fb.off .dot{background:transparent;border:1.5px solid #fff}
@@ -582,6 +600,7 @@ footer .note-f { font-size: 12.8px; color: rgba(255,255,255,.65); text-align: ce
               <ul class="rules-list" id="rules-list"></ul>
               <p class="rules-from" data-i18n="rulesFrom"></p>
             </div>
+            <div class="origin" id="origin-card" hidden></div>
             <span class="label" id="scen-own-label" hidden></span>
             <div class="opts two" role="group" aria-labelledby="scen-title">
               <span id="scen-title" class="sr" data-i18n="scenTitle"></span>
@@ -617,6 +636,7 @@ footer .note-f { font-size: 12.8px; color: rgba(255,255,255,.65); text-align: ce
               <ul class="themes" id="fb-themes"></ul>
               <p id="fb-summary" style="color:var(--ink)"></p>
             </div>
+            <div class="inner fbnext" id="fb-next" hidden></div>
             <div class="inner" id="versions-block">
               <h3 data-i18n="versionsTitle"></h3>
               <ol class="plain" id="versions" style="color:var(--ink)"></ol>
@@ -624,6 +644,7 @@ footer .note-f { font-size: 12.8px; color: rgba(255,255,255,.65); text-align: ce
             </div>
           </div>
         </div>
+        <div class="inner fbcomments" id="fb-comments" hidden></div>
       </section>
 
       <section class="box" aria-labelledby="s3-title" id="costs">
@@ -3961,7 +3982,7 @@ const LT = {
     regen: "Genera di nuovo", download: "Scarica l'immagine", capLive: "Proposta generata dall'IA dalla foto caricata, con le regole di Piazze Aperte. Da verificare con i tecnici.",
     descLiveTemp: "Proposta temporanea: pittura a terra, grandi vasi con alberi, ping-pong, panchine e rastrelliere, tutto appoggiato sulla strada di oggi.",
     descLivePerm: "Proposta permanente: pavimentazione in pietra chiara, aiuole e alberi in terra, dissuasori neri, ping-pong e panchine fissi.",
-    vOwn: "progetto caricato dal Comune{n}", vRender: "{m}, dalla foto caricata", vPaint: "{m}, pittura: {p}", vEdit: "modifica: “{t}”",
+    vOwn: "progetto caricato dal Comune{n}", vRender: "{m}, dalla foto caricata", vPaint: "{m}, pittura: {p}", vEdit: "modifica: “{t}”", vFb: "dal parere dei residenti su V{f}",
     errNet: "Il server non risponde.", errNetTodo: "Controlla la connessione e riprova.",
     errSrv: "La generazione dell'immagine non è riuscita.", errSrvTodo: "Riprova tra un momento. Se succede ancora, scrivi a hello@solta.city con il dettaglio qui sotto.",
     errBig: "La foto è troppo grande.", errBigTodo: "Usa una foto più piccola di circa 2 MB.",
@@ -3982,7 +4003,7 @@ const LT = {
     regen: "Generate again", download: "Download the image", capLive: "AI proposal generated from the uploaded photo, with Piazze Aperte rules. To be checked by the technical team.",
     descLiveTemp: "Temporary proposal: ground paint, large planters with trees, ping-pong, benches and bike racks, all resting on today's street.",
     descLivePerm: "Permanent proposal: pale stone paving, beds and trees in the ground, black bollards, fixed ping-pong and benches.",
-    vOwn: "project uploaded by the city{n}", vRender: "{m}, from the uploaded photo", vPaint: "{m}, paint: {p}", vEdit: "edit: “{t}”",
+    vOwn: "project uploaded by the city{n}", vRender: "{m}, from the uploaded photo", vPaint: "{m}, paint: {p}", vEdit: "edit: “{t}”", vFb: "from residents' feedback on V{f}",
     errNet: "The server is not answering.", errNetTodo: "Check the connection and try again.",
     errSrv: "The image could not be generated.", errSrvTodo: "Try again in a moment. If it happens again, write to hello@solta.city with the detail below.",
     errBig: "The photo is too large.", errBigTodo: "Use a photo smaller than about 2 MB.",
@@ -4195,6 +4216,7 @@ const versionLabel = (lb) => {
   if (!lb) return "";
   if (lb.k === "vOwn") return fill(X.vOwn, { n: esc(lb.n || "") });
   if (lb.k === "vEdit") return fill(X.vEdit, { t: esc(lb.t) });
+  if (lb.k === "vFb") return fill(X.vFb, { f: lb.from });
   if (lb.k === "vPaint") return fill(X.vPaint, { m: modeName(lb.m), p: X["paint" + lb.p[0].toUpperCase() + lb.p.slice(1)] });
   return fill(X.vRender, { m: modeName(lb.m) });
 };
@@ -4226,7 +4248,7 @@ function renderLive(L, p) {
   let msg = "";
   if (st.busy === "read") msg = X.busyRead;
   else if (st.busy && /^r\d/.test(st.busy)) { const [, s, n, m] = st.busy.match(/^r(\d)\/(\d)-(\w+)$/) || []; msg = fill(X.busyR, { m: modeName(m), s, n }); }
-  else if (st.busy === "edit") msg = X.busyEdit;
+  else if (st.busy === "edit" || st.busy === "fbgen") msg = X.busyEdit;
   else if (st.busy === "chorus") msg = "…";
   $("busy-ov").hidden = !st.busy || st.busy === "chorus";
   $("busy-ov").innerHTML = st.busy ? `<span class="spin" aria-hidden="true"></span><b>${msg}</b><span>${X.busyNote}</span>` : "";
@@ -4850,6 +4872,138 @@ document.addEventListener("click", (e) => {
   const open = b.getAttribute("aria-expanded") !== "true";
   b.setAttribute("aria-expanded", String(open)); $("ai-body").hidden = !open;
   if (open) { const t = $("edit-text"); if (t) t.focus(); }
+});
+
+/* ── From residents' feedback to a new version, with its origin kept (simulation, Jess 21 Dec) ──
+   The sample session's summary becomes a Keep / Improve / Add list. The city ticks what goes in and
+   generates the next version from it. The new version keeps where it came from: which version, how many
+   residents and comments, which items, who chose them and when. Its comments stay linked. */
+const FBX = {
+  it: {
+    nextTitle: "Nuova versione dal parere dei residenti", nextLead: "Scegli cosa entra nella prossima immagine. Ogni punto viene dal riassunto dei commenti su V{v}.",
+    k: { keep: "Mantieni", improve: "Migliora", add: "Aggiungi" }, n: "{n} commenti", gen: "Genera V{n} da questo parere", genBusy: "Genero V{n}…",
+    none: "Scegli almeno un punto.", demo: "Demo: senza server l'immagine non viene ridisegnata; nel prodotto la nuova versione applica questi punti con le regole di Milano.",
+    oLabel: "Da dove viene questa versione", oTitle: "V{v} nasce dal parere dei residenti su V{f}",
+    oLine: "{r} residenti · {c} commenti · punti scelti da {u} il {d}", oSee: "Vedi i commenti su V{f}",
+    cTitle: "Commenti dei residenti su V{v}", cFor: "Questi commenti hanno dato forma a V{n}.", all: "Tutti", like: "Mi piace", dislike: "Non mi piace", idea: "Idee", used: "usato per V{n}", more: "Mostra tutti ({n})", anon: "Residente anonimo",
+  },
+  en: {
+    nextTitle: "New version from residents' feedback", nextLead: "Choose what goes into the next image. Each point comes from the summary of the comments on V{v}.",
+    k: { keep: "Keep", improve: "Improve", add: "Add" }, n: "{n} comments", gen: "Generate V{n} from this feedback", genBusy: "Generating V{n}…",
+    none: "Choose at least one point.", demo: "Demo: without the server the image is not redrawn; in the product the new version applies these points with Milan's rules.",
+    oLabel: "Where this version comes from", oTitle: "V{v} comes from residents' feedback on V{f}",
+    oLine: "{r} residents · {c} comments · points chosen by {u} on {d}", oSee: "See the comments on V{f}",
+    cTitle: "Residents' comments on V{v}", cFor: "These comments shaped V{n}.", all: "All", like: "Likes", dislike: "Dislikes", idea: "Ideas", used: "used for V{n}", more: "Show all ({n})", anon: "Anonymous resident",
+  },
+};
+const fx = () => FBX[state.lang] || FBX.en;
+// points from the summary; th = the theme they come from (for the counts and the linked comments)
+const FB_POINTS = [
+  { id: "shade", k: "add", th: 0, it: "Più alberi e una tenda d'ombra sopra i giochi", en: "More trees and a shade sail over the play area", req: "Add four more young trees in large round planters and a light fabric shade sail over the play area, keeping the free walking paths." },
+  { id: "entrance", k: "keep", th: 1, it: "Lo spazio libero davanti all'ingresso della scuola", en: "The free space in front of the school entrance", req: "Keep the free space in front of the school entrance exactly as it is." },
+  { id: "play", k: "improve", th: 1, it: "Un secondo angolo per giocare, per i più piccoli", en: "A second play corner for younger children", req: "Add a second small play corner for young children with low wooden stepping stumps, away from the walking paths." },
+  { id: "loading", k: "improve", th: 3, it: "Orari chiari per il carico e scarico, segnati a terra", en: "Clear loading hours, marked on the ground", req: "Mark one small loading area near the end of the street with a yellow painted border on the ground, no text." },
+];
+const FB_COMMENTS = [
+  { t: "like", th: 1, it: "Finalmente i bambini possono aspettare davanti alla scuola senza auto.", en: "At last children can wait in front of the school without cars." },
+  { t: "idea", th: 0, it: "Servono più alberi, d'estate qui il sole picchia forte.", en: "We need more trees, in summer the sun is very strong here." },
+  { t: "dislike", th: 2, it: "Dove parcheggio adesso? Abito qui da vent'anni.", en: "Where do I park now? I've lived here for twenty years." },
+  { t: "like", th: 0, it: "Le panchine all'ombra della pergola sono perfette per i nonni.", en: "The benches in the shade of the pergola are perfect for grandparents." },
+  { t: "idea", th: 1, it: "Un angolo per i più piccoli, separato dai ragazzi grandi.", en: "A corner for the little ones, apart from the older kids." },
+  { t: "idea", th: 3, it: "Il fornaio deve ricevere le consegne alle 7: serve un orario.", en: "The bakery gets deliveries at 7: we need set hours." },
+  { t: "like", th: 1, it: "L'altalena è stata la prima cosa che mia figlia ha notato.", en: "The swing was the first thing my daughter noticed." },
+  { t: "idea", th: 0, it: "Una tenda sopra i giochi, come al parco Formentano.", en: "A shade sail over the play area, like in Parco Formentano." },
+  { t: "dislike", th: 3, it: "I furgoni come passano la mattina?", en: "How do the vans get through in the morning?" },
+  { t: "like", th: 1, it: "Mantenete libero l'ingresso, all'uscita c'è tanta gente.", en: "Keep the entrance free, it's crowded when school ends." },
+  { t: "idea", th: 0, it: "Più verde lungo la recinzione della scuola.", en: "More green along the school fence." },
+  { t: "dislike", th: 2, it: "Togliere tutti i posti auto mi sembra troppo.", en: "Removing every parking space seems too much." },
+];
+const fbCommentsOf = (p, v) => { const s = p.chorus && p.chorus[v]; if (!s || typeof s !== "object") return []; const n = simCount(s); return FB_COMMENTS.slice(0, Math.min(FB_COMMENTS.length, Math.ceil(n / 3))); };
+const fbThemeN = (p, th) => { const t = (p.themes || [])[th]; return t ? t.n : 0; };
+state.fbPick = state.fbPick || {}; state.cFilter = "all"; state.cAll = false;
+
+function renderFbNext(p, im) {
+  const box = $("fb-next"), X = fx(), s = simOf(p, im);
+  const ready = isLive(p) && !p.own && s && simCount(s) >= 8 && im.v === Math.max(...allVersions(p).map(x => x.v));
+  box.hidden = !ready; if (!ready) return;
+  const next = Math.max(...allVersions(p).map(x => x.v)) + 1;
+  const pick = state.fbPick[p.id] = state.fbPick[p.id] || Object.fromEntries(FB_POINTS.map(x => [x.id, true]));
+  const busy = isBusy(p);
+  box.innerHTML = `<h3>${X.nextTitle}</h3><p class="small" style="color:var(--ink)">${fill(X.nextLead, { v: im.v })}</p>
+    <ul class="fbitems">${FB_POINTS.map(x => `<li><label><input type="checkbox" data-fbpick="${x.id}" ${pick[x.id] ? "checked" : ""}${busy ? " disabled" : ""}><span><span class="fbk ${x.k}">${X.k[x.k]}</span> ${esc(x[state.lang] || x.en)} <span class="fbn">· ${fill(X.n, { n: Math.max(1, fbThemeN(p, x.th)) })}</span></span></label></li>`).join("")}</ul>
+    <button class="btn sm" type="button" id="fb-gen"${busy ? " disabled" : ""}><span class="zz" aria-hidden="true"></span><span>${busy === "fbgen" ? fill(X.genBusy, { n: next }) : fill(X.gen, { n: next })}</span></button>
+    <div id="fb-gen-note" role="status" class="small" style="color:var(--ink)">${state.fbNote || ""}</div>`;
+}
+
+function renderOrigin(p, im) {
+  const box = $("origin-card"), X = fx(), o = im && im.origin;
+  box.hidden = !o; if (!o) return;
+  box.innerHTML = `<span class="label">${X.oLabel}</span><h3>${fill(X.oTitle, { v: im.v, f: o.from })}</h3>
+    <p class="small" style="margin:0">${fill(X.oLine, { r: o.residents, c: o.comments, u: esc(o.by), d: dfmt(o.date) })}</p>
+    <ul class="fbitems">${o.points.map(x => `<li><span class="fbk ${x.k}">${X.k[x.k]}</span><span>${esc(x[state.lang] || x.en)} <span class="fbn">· ${fill(X.n, { n: x.n })}</span></span></li>`).join("")}</ul>
+    <a class="link" href="#fb-comments" id="origin-see" style="color:var(--ink);align-self:flex-start">${fill(X.oSee, { f: o.from })}</a>
+    ${o.demo ? `<p class="caption muted" style="margin:0">${X.demo}</p>` : ""}`;
+}
+
+function renderComments(p, im) {
+  const box = $("fb-comments"), X = fx();
+  const o = im && im.origin, v = o ? o.from : im && im.v;
+  const list = v ? fbCommentsOf(p, v) : [];
+  box.hidden = !isLive(p) || !list.length; if (box.hidden) return;
+  const usedTh = o ? new Set(o.points.map(x => x.th)) : null;
+  const f = state.cFilter, shown = list.filter(c => f === "all" || c.t === f), cut = state.cAll ? shown : shown.slice(0, 6);
+  const sym = { like: "+", dislike: "−", idea: "!" };
+  box.innerHTML = `<h3>${fill(X.cTitle, { v })}</h3>${o ? `<p class="small" style="margin:0;color:var(--ink)">${fill(X.cFor, { n: im.v })}</p>` : ""}
+    <div class="cfilter" role="group">${["all", "like", "dislike", "idea"].map(k => `<button class="opt" type="button" data-cf="${k}" aria-pressed="${f === k}">${X[k]}</button>`).join("")}</div>
+    <ul class="clist">${cut.map(c => `<li><span class="meta"><span class="pin ${c.t}" aria-label="${X[c.t]}">${sym[c.t]}</span>${X.anon} · V${v}${usedTh && usedTh.has(c.th) ? ` <span class="used">${fill(X.used, { n: im.v })}</span>` : ""}</span>${esc(c[state.lang] || c.en)}</li>`).join("")}</ul>
+    ${!state.cAll && shown.length > 6 ? `<button class="link" type="button" id="c-all" style="color:var(--ink);align-self:flex-start">${fill(X.more, { n: shown.length })}</button>` : ""}`;
+}
+
+async function genFromFeedback(p) {
+  const X = fx(), base = curImg(p); if (!base || isBusy(p)) return;
+  const pick = state.fbPick[p.id] || {};
+  const pts = FB_POINTS.filter(x => pick[x.id]);
+  if (!pts.length) { state.fbNote = X.none; render(); return; }
+  state.fbNote = "";
+  const s = simOf(p, base), residents = s ? simCount(s) : p.people, comments = p.comments;
+  const request = "Residents' feedback, chosen by the city: " + pts.map(x => x.req).join(" ");
+  let src = base.src, demo = false;
+  setBusy(p, "fbgen");
+  try {
+    const r = await call({ action: "edit", facts: p.facts || {}, choices: choicesOf(p, modeOfV(p, base)), request, image: base.src, reference: p.photo });
+    src = (await toJpeg(r.image, 1600, 0.86)).src;
+  } catch (e) { demo = true; }
+  const v = allVersions(p).length + 1, m = modeOfV(p, base);
+  const label = { k: "vFb", from: base.v, n: residents };
+  const origin = { from: base.v, residents, comments, by: state.user, date: today(), demo,
+    points: pts.map(x => ({ id: x.id, k: x.k, th: x.th, it: x.it, en: x.en, n: Math.max(1, fbThemeN(p, x.th)) })) };
+  const x = { src, label, v, mode: m, origin, counts: demo ? base.counts : undefined };
+  p.img[m].push(x); selectV(p, x);
+  p.version = v; p.updated = today();
+  addFile(p, src, v, label);
+  LIVE[p.id] = { busy: null, err: null };
+  persist(p); refresh(p);
+  if (!demo) countImg(p, x);
+  const t = $("vtabs") && $("vtabs").querySelector(`[data-v="${v}"]`); if (t) { t.scrollIntoView({ block: "center" }); t.focus({ preventScroll: true }); }
+}
+
+const _renderProject7 = renderProject;
+renderProject = function (L) {
+  _renderProject7(L);
+  const p = cur(); if (!isLive(p)) { ["fb-next", "origin-card", "fb-comments"].forEach(id => { $(id).hidden = true; }); return; }
+  const im = curImg(p);
+  renderFbNext(p, im); renderOrigin(p, im); renderComments(p, im);
+};
+
+document.addEventListener("click", (e) => {
+  if (state.view !== "project") return;
+  const p = cur(); if (!isLive(p)) return;
+  const b = e.target.closest("button,a,input"); if (!b) return;
+  if (b.dataset.fbpick) { const pk = state.fbPick[p.id] = state.fbPick[p.id] || {}; pk[b.dataset.fbpick] = b.checked; return; }
+  if (b.id === "fb-gen") { e.preventDefault(); genFromFeedback(p); return; }
+  if (b.dataset.cf) { state.cFilter = b.dataset.cf; state.cAll = false; render(); const again = document.querySelector(`[data-cf="${b.dataset.cf}"]`); if (again) again.focus(); return; }
+  if (b.id === "c-all") { state.cAll = true; render(); return; }
+  if (b.id === "origin-see") { e.preventDefault(); const c = $("fb-comments"); if (c && !c.hidden) { c.scrollIntoView({ block: "start" }); c.setAttribute("tabindex", "-1"); c.focus({ preventScroll: true }); } }
 });
 
 route();

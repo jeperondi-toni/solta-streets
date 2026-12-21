@@ -415,6 +415,10 @@ footer .note-f { font-size: 12.8px; color: rgba(255,255,255,.65); text-align: ce
 @media (max-width:720px){.steps{grid-template-columns:1fr 1fr}.steps li:nth-child(2){border-right:0}.steps li:nth-child(-n+2){border-bottom:1px solid rgba(255,255,255,.25)}}
 .genempty{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
 .apgate{background:#FBF6D3;border-left:6px solid #C9AE00;padding:12px 16px;border-radius:4px;color:#111;margin:0 0 1rem}
+#versions-block{display:none!important}
+.extag{display:inline-block;vertical-align:middle;font:600 11px/1 var(--font-sans,Inter,sans-serif);letter-spacing:.08em;text-transform:uppercase;color:#55554F;border:1px solid #767670;border-radius:3px;padding:3px 6px;margin-left:6px}
+.rules-notes{margin:0;font-size:15px;line-height:1.45}
+#notes-row[hidden]{display:none}
 .fb .dot{width:9px;height:9px;border-radius:50%;background:#2A1744;flex:none}
 .fb.on .dot{animation:fbpulse 1.6s ease-in-out infinite}
 .fb.off .dot{background:transparent;border:1.5px solid #fff}
@@ -529,6 +533,7 @@ footer .note-f { font-size: 12.8px; color: rgba(255,255,255,.65); text-align: ce
               <button class="opt" id="new-comm" type="button" data-newtype="comm"><span data-i18n="typeComm"></span><span class="sub" data-i18n="hintComm"></span></button>
             </div>
           </fieldset>
+          <div class="fieldrow" id="notes-row"><label for="new-notes" data-i18n="notesLab"></label><span class="small muted" id="notes-hint" data-i18n="notesHint"></span><textarea class="field" id="new-notes" rows="4" maxlength="600" aria-describedby="notes-hint"></textarea></div>
           <button type="submit" class="btn"><span class="zz" aria-hidden="true"></span><span id="create-label"></span></button>
         </form>
       </div>
@@ -643,6 +648,7 @@ footer .note-f { font-size: 12.8px; color: rgba(255,255,255,.65); text-align: ce
               <span class="label" id="rules-label" data-i18n="rulesLabel"></span>
               <p class="rules-type" id="rules-type"></p>
               <ul class="rules-list" id="rules-list"></ul>
+              <p class="rules-notes" id="rules-notes" hidden></p>
               <p class="rules-from" data-i18n="rulesFrom"></p>
             </div>
             <div class="origin" id="origin-card" hidden></div>
@@ -650,7 +656,7 @@ footer .note-f { font-size: 12.8px; color: rgba(255,255,255,.65); text-align: ce
             <div class="opts two" role="group" aria-labelledby="scen-title">
               <span id="scen-title" class="sr" data-i18n="scenTitle"></span>
               <button class="opt" type="button" data-set="scen" data-val="temp"><span data-i18n="scenTemp"></span><span class="sub" data-i18n="scenTempT"></span></button>
-              <button class="opt" type="button" data-set="scen" data-val="perm"><span data-i18n="scenPerm"></span><span class="sub" data-i18n="scenPermT"></span></button>
+              <button class="opt" type="button" data-set="scen" data-val="perm"><span data-i18n="scenPermCta"></span><span class="sub" data-i18n="scenPermT"></span></button>
             </div>
             <div role="group" aria-labelledby="paint-title" id="paint-group" class="gone" style="display:flex;flex-direction:column;gap:8px" hidden>
               <span id="paint-title" class="label" data-lt="paintTitle"></span>
@@ -3218,7 +3224,7 @@ const T = {
     resLine: "{p} partecipanti · {pos}% positivi", resNone: "Non ancora condivisa",
     status: { ok: "Sostenuta", wait: "In valutazione", no: "Respinta", draft: "Bozza" },
     newTitle: "Carica la foto della strada", newLead: "Il risultato dipende dalla foto: una buona foto dà una buona proposta.",
-    newName: "Nome della strada", newPhoto: "Foto della strada",
+    newName: "Nome della strada", notesLab: "Cosa deve sapere l'immagine? (facoltativo)", notesHint: "Informazioni utili prima di generare: ad esempio il mercato del giovedì, un passo carraio o l'ingresso dei pompieri da lasciare libero, un albero grande da tenere, da che lato è l'ingresso della scuola.", newPhoto: "Foto della strada",
     upTitle: "Trascina qui la foto, o clicca per sceglierla", upIdle: "JPG, PNG o WEBP.", upDone: "Foto caricata: {n}",
     tipsTitle: "Come fare una buona foto",
     tips: ["Guarda lungo la strada, non di traverso.", "Entra nella strada: niente incroci o angoli.", "La scuola deve vedersi: cancello, recinzione o edificio.", "Di giorno, con la strada libera e senza mosso."],
@@ -3226,7 +3232,7 @@ const T = {
     photoErr: "Manca la foto della strada.", photoFix: "Carica una foto della strada, presa da dentro la strada.",
     nameErr: "Manca il nome della strada.", nameFix: "Scrivi il nome, per esempio «Via dei Ciliegi», per ritrovarla nell'elenco.",
     createBtn: "Crea la proposta",
-    typeTitle: "Tipo di strada", permIs: "Permanente:", rulesLabel: "Regole usate per l'immagine", rulesFrom: "Scelto nella prima pagina, quando la strada è stata creata.",
+    typeTitle: "Tipo di strada", scenPermCta: "Vedi la versione permanente →", exampleTag: "Esempio", permIs: "Permanente:", rulesLabel: "Regole usate per l'immagine", notesShown: "Note della città:", rulesFrom: "Scelto nella prima pagina, quando la strada è stata creata.",
     rules: { school: ["Strada chiusa davanti al cancello della scuola, 4 m liberi all'ingresso", "Giochi vari, altalena, tronchi, ping-pong", "Murale su una parete e orto di comunità"], reg: ["Strada chiusa al traffico, accessi ai garage liberi", "Più verde e piccoli salotti all'aperto", "Pittura a terra più calma, ping-pong"], comm: ["Un solo stallo di carico e scarico", "Dehors ben disegnati (parklet nella versione temporanea)", "Luci sospese, panchine non davanti alle vetrine"] },
     typeReg: "Strada residenziale", typeSchool: "Strada scolastica",
     hintReg: "Chiusa al traffico e più tranquilla: più verde, panchine per i vicini, un po' di gioco. Garage e portoni restano accessibili.", hintSchool: "Chiusa davanti al cancello: giochi, altalena, murale, orto di comunità e ombra per chi aspetta.", typeComm: "Strada commerciale", hintComm: "I negozi restano serviti: una piazzola di carico e scarico, dehors o parklet, luci sospese. Vetrine sempre libere.",
@@ -3351,7 +3357,7 @@ const T = {
     resLine: "{p} participants · {pos}% positive", resNone: "Not shared yet",
     status: { ok: "Supported", wait: "Under review", no: "Rejected", draft: "Draft" },
     newTitle: "Upload a street photo", newLead: "The result depends on the photo: a good photo gives a good proposal.",
-    newName: "Street name", newPhoto: "Street photo",
+    newName: "Street name", notesLab: "What should the image know? (optional)", notesHint: "Useful information before generating: for example a Thursday market, a driveway or fire-station entrance to keep free, a big tree to keep, which side the school entrance is on.", newPhoto: "Street photo",
     upTitle: "Drop the photo here, or click to browse", upIdle: "JPG, PNG or WEBP.", upDone: "Photo loaded: {n}",
     tipsTitle: "How to take a good photo",
     tips: ["Look along the street, not across it.", "Step into the street: no corners or crossings.", "Show the school: gate, fence or building.", "In daylight, with a clear view and no blur."],
@@ -3359,7 +3365,7 @@ const T = {
     photoErr: "The street photo is missing.", photoFix: "Upload a photo of the street, taken from inside the street.",
     nameErr: "The street name is missing.", nameFix: "Type the name, for example \"Via dei Ciliegi\", so you can find it in the list.",
     createBtn: "Create the proposal",
-    typeTitle: "Type of street", permIs: "Permanent:", rulesLabel: "Rules used for the image", rulesFrom: "Chosen on the first page, when the street was created.",
+    typeTitle: "Type of street", scenPermCta: "See the permanent version →", exampleTag: "Example", permIs: "Permanent:", rulesLabel: "Rules used for the image", notesShown: "City notes:", rulesFrom: "Chosen on the first page, when the street was created.",
     rules: { school: ["Street closed at the school gate, 4 m kept free at the entrance", "Varied play, swing, logs, ping-pong", "A mural on one wall and a community garden"], reg: ["Closed to traffic, garage doors kept free", "More green and small outdoor living rooms", "Calmer ground paint, ping-pong"], comm: ["One loading bay only", "Well-designed terraces (parklets in the temporary version)", "String lights, benches not in front of shop windows"] },
     typeReg: "Residential street", typeSchool: "School street",
     hintReg: "Closed to traffic and calmer: more green, benches for neighbours, a little play. Garages and front doors stay reachable.", hintSchool: "Closed at the school gate: play, a swing, a mural, a community garden and shade for those waiting.", typeComm: "Commercial street", hintComm: "Shops stay served: one loading bay, terraces or parklets, string lights. Shop windows always kept clear.",
@@ -3707,7 +3713,7 @@ function renderStreets(L) {
   $("street-rows").innerHTML = shown.map(p => {
     const [lo, hi] = estimate(p);
     return `<tr><td><a class="thumb" href="#street-${p.id}" tabindex="-1" aria-hidden="true">${thumbSvg(p, true)}</a></td>
-      <th scope="row"><a class="name" href="#street-${p.id}">${esc(p.name)}</a><div class="small muted">${typeName(p, L)} · ${esc(p.area)} · V${p.version}</div></th>
+      <th scope="row"><a class="name" href="#street-${p.id}">${esc(p.name)}</a>${p.photo ? "" : ` <span class="extag">${L.exampleTag}</span>`}<div class="small muted">${typeName(p, L)} · ${esc(p.area)} · V${p.version}</div></th>
       <td>${statusChip(L, p.status)}</td>
       <td class="small">${p.people ? fill(L.resLine, { p: p.people, pos: positive(p) }) : L.resNone}</td>
       <td class="num">${eur(lo)} – ${eur(hi)}</td><td class="num small">${dfmt(p.updated)}</td></tr>`;
@@ -3736,7 +3742,8 @@ function renderProject(L) {
     $("rules-card").dataset.kind = k;
     $("rules-type").textContent = typeName(p, L);
     $("rules-list").innerHTML = (L.rules && L.rules[k] || []).map(t => `<li>${esc(t)}</li>`).join("");
-    $("rules-card").hidden = !!p.own; }
+    $("rules-card").hidden = !!p.own;
+    $("rules-notes").hidden = !p.notes; if (p.notes) $("rules-notes").innerHTML = `<b>${L.notesShown}</b> ${esc(p.notes)}`; }
   const [lo, hi] = estimate(p);
   $("p-summary").innerHTML = [[L.sumVersion, "V" + p.version], [L.sumResidents, p.people || "–"], [L.sumPositive, p.people ? positive(p) + "%" : "–"], [L.sumEstimate, `${eur(lo)} – ${eur(hi)}`]]
     .map(([n, v]) => `<div><dt>${n}</dt><dd>${v}</dd></div>`).join("");
@@ -3835,10 +3842,10 @@ function renderTeam(L) {
 
 function renderHome(L) {
   renderNew(L);
-  const recent = [...PROJECTS].sort((a, b) => b.updated.localeCompare(a.updated)).slice(0, 3);
+  const recent = [...PROJECTS].sort((a, b) => (!!b.photo - !!a.photo) || b.updated.localeCompare(a.updated)).slice(0, 3); // real photos first, then examples
   $("results").innerHTML = recent.map(p => `<a class="rcard" href="#street-${p.id}">
-      <span class="img">${p.photo && p.status === "draft" ? `<img src="${p.photo}" alt="">` : thumbSvg(p, true)}</span>
-      <span class="t">${esc(p.name)}</span>
+      <span class="img">${thumbSvg(p, true)}</span>
+      <span class="t">${esc(p.name)}${p.photo ? "" : ` <span class="extag">${L.exampleTag}</span>`}</span>
       <span class="row">${statusChip(L, p.status)}<span class="small muted">V${p.version} · ${dfmt(p.updated)}</span></span>
       <span class="small">${p.people ? fill(L.resLine, { p: p.people, pos: positive(p) }) : L.resNone}</span></a>`).join("");
 }
@@ -3926,7 +3933,8 @@ document.addEventListener("submit", (e) => {
     const n = state.nw; n.name = $("new-name").value; n.tried = true;
     if (!n.name.trim() || !n.photo) { render(); (!n.name.trim() ? $("new-name") : $("photo")).focus(); return; }
     const id = "n" + Date.now().toString(36);
-    const p = mk({ id, name: n.name.trim(), area: "—", status: "draft", updated: today(), version: 1, people: 0, comments: 0, like: 0, dislike: 0, idea: 0, shared: false,
+    const notes = ($("new-notes").value || "").trim().slice(0, 600); $("new-notes").value = "";
+    const p = mk({ id, notes, name: n.name.trim(), area: "—", status: "draft", updated: today(), version: 1, people: 0, comments: 0, like: 0, dislike: 0, idea: 0, shared: false,
       type: n.type, transit: false, park: "2", len: 120, wid: 8, scen: "temp", pins: [], summary: null, themes: [], photo: n.photo });
     if (n.type !== "school") p.on.play = false;
     PROJECTS.unshift(p);
@@ -4087,7 +4095,7 @@ const DB = {
   async put(rec) { const db = await this.open(); return new Promise((ok, bad) => { const t = db.transaction("streets", "readwrite"); t.objectStore("streets").put(rec); t.oncomplete = ok; t.onerror = () => bad(t.error); }); },
   async all() { const db = await this.open(); return new Promise((ok, bad) => { const r = db.transaction("streets").objectStore("streets").getAll(); r.onsuccess = () => ok(r.result || []); r.onerror = () => bad(r.error); }); },
 };
-const KEEP = ["own", "ownCost", "approval", "sel", "chorus", "id", "name", "area", "status", "updated", "version", "people", "comments", "like", "dislike", "idea", "shared", "type", "transit", "park", "len", "wid", "scen", "on", "overrides", "edits", "photo", "photoName", "facts", "img", "paint", "ratio", "chorusUrl", "summary", "themes", "pins", "created"];
+const KEEP = ["notes", "own", "ownCost", "approval", "sel", "chorus", "id", "name", "area", "status", "updated", "version", "people", "comments", "like", "dislike", "idea", "shared", "type", "transit", "park", "len", "wid", "scen", "on", "overrides", "edits", "photo", "photoName", "facts", "img", "paint", "ratio", "chorusUrl", "summary", "themes", "pins", "created"];
 function persist(p) {
   if (!isLive(p)) return;
   const rec = {}; KEEP.forEach(k => { if (p[k] !== undefined) rec[k] = p[k]; });
@@ -4129,7 +4137,7 @@ const curImg = (p, m) => {
   return imgsOf(p, m || p.scen).slice(-1)[0];
 };
 const selectV = (p, x) => { p.sel = x.v; p.scen = modeOfV(p, x); };
-const choicesOf = (p, m = p.scen) => ({ kind: KIND[p.type] || "school", mode: m, paint: p.paint || "dots", transit: !!p.transit });
+const choicesOf = (p, m = p.scen) => ({ kind: KIND[p.type] || "school", mode: m, paint: p.paint || "dots", transit: !!p.transit, notes: p.notes || "" });
 const refresh = (p) => { if (state.view === "project" && cur().id === p.id) render(); else if (["streets", "home", "files"].includes(state.view)) render(); };
 const setBusy = (p, b) => { LIVE[p.id] = { busy: b, err: null }; refresh(p); };
 const setErr = (p, e) => { LIVE[p.id] = { busy: null, err: e && e.what ? e : { what: lt().errSrv, todo: lt().errSrvTodo, tech: String((e && e.message) || e) } }; refresh(p); };
@@ -4623,7 +4631,7 @@ renderNew = function (L) {
   [["ai", X.entryAi, X.entryAiT], ["own", X.entryOwn, X.entryOwnT]].forEach(([k, a, t]) => {
     const b = $("entry-" + k); b.setAttribute("aria-pressed", String(state.entry === k)); b.querySelector("b").textContent = a; b.querySelector(".sub").textContent = t;
   });
-  $("own-block").hidden = !own;
+  $("own-block").hidden = !own; $("notes-row").hidden = own;
   $("upload-title").textContent = own ? X.title : L.newTitle;
   $("upload-lead").textContent = own ? X.lead : L.newLead;
   $("own-lab").textContent = X.projImg;

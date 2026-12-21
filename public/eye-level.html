@@ -151,7 +151,7 @@ footer a{color:var(--w)}
 <article><h3>The ground floor decides the experience.</h3><p>The ground floor is a small part of a building, but most of what we experience of it. Open fronts, doors and a soft edge make people slow down.</p><p class="look"><span>In your scan</span>Ground floors · Doors and rhythm · The edge · Detail at eye level</p></article>
 <article><h3>Build at human scale.</h3><p>Room to walk, places to stop, trees and shade. Small things decide whether people pass through a street or stay in it.</p><p class="look"><span>In your scan</span>Room to walk · Space for people and cars · Places to stop · Green and shade</p></article>
 </div>
-<p class="credit">Lessons from The City at Eye Level, by STIPO. Wording to be confirmed with STIPO.</p>
+<p class="credit">Lessons from The City at Eye Level, by STIPO.</p>
 </div>
 </section>
 
@@ -164,14 +164,14 @@ footer a{color:var(--w)}
 <ul>
 <li><i>1</i><span><b>The eye of an urban designer.</b> Learn to see what makes people walk, stop and stay.</span></li>
 <li><i>2</i><span><b>Shown on your own street.</b> Every lesson points to a spot in your photo, not to a manual.</span></li>
-<li><i>3</i><span><b>From reading to action.</b> See ideas for your street, built to last or as a trial, and share them with your neighbours.</span></li>
+<li><i>3</i><span><b>From reading to action.</b> See ideas for your street, permanent or temporary, and share them with your neighbours.</span></li>
 </ul>
 </div>
 <div class="mini" aria-label="Example finding card">
 <span class="lbl">Example from a diagnosis</span>
 <span class="chip bad"><i></i>Not ideal</span>
 <h3 class="ft">Mostly closed ground floors</h3>
-<p class="ex"><span class="n">1</span><span>In your photo: a blank wall and a garage door. Nothing to look at as you pass.</span></p>
+<p class="ex"><span class="n k-bad">1</span><span>In your photo: a blank wall and a garage door. Nothing to look at as you pass.</span></p>
 <p style="color:var(--mut);font-size:15px;border-top:1px solid var(--hair);padding-top:12px">The ground floor is a small part of a building, but most of what we experience.</p>
 </div>
 </div>
@@ -271,11 +271,13 @@ footer a{color:var(--w)}
 <div class="prog" role="progressbar" aria-label="Reading the photo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="prog"><i id="progBar"></i></div>
 <ul class="reading" id="reading">
 <li><i></i>The ground floors</li>
-<li><i></i>The edge between façade and sidewalk</li>
 <li><i></i>Doors and rhythm</li>
+<li><i></i>The edge between façade and sidewalk</li>
+<li><i></i>Detail at eye level</li>
 <li><i></i>Room to walk</li>
 <li><i></i>Space for cars and for people</li>
 <li><i></i>Places to stop</li>
+<li><i></i>Green and shade</li>
 </ul>
 <div class="lesson" aria-live="polite"><b>While you wait</b><span id="lessonText">What matters is what the eye sees. People live a street at walking speed, at eye level.</span></div>
 <div class="err" id="scanErr" role="alert" style="margin-top:18px"></div><div class="row"><button class="btn" type="button" id="scanAgain" hidden>Try another photo</button></div>
@@ -295,11 +297,18 @@ footer a{color:var(--w)}
 .dx .stage .pin.dim{opacity:.25}
 .dx .stage .pin.act{transform:translate(-50%,-50%) scale(1.35);box-shadow:0 0 0 5px rgba(42,23,68,.35);z-index:3}
 .sample{font-size:13px;color:var(--mut)}
-.sumx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.sumx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:16px}
 .sumx>div{border-radius:6px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
 .sumx h2{font:600 18px Syne,sans-serif;color:var(--pd);margin:0}
 .sumx ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
-.sumx li{display:flex;gap:8px;align-items:baseline}
+.sumx li{display:block}
+.sumx .fr{margin:0;min-height:48px;padding:8px 10px;border-color:transparent;background:transparent;gap:10px;grid-template-columns:28px minmax(0,1fr)}
+.sumx .fr:hover{background:rgba(255,255,255,.7)}
+.sumx .fr[aria-current="true"]{background:var(--w);border-color:var(--pd)}
+.sumx .fr[data-off]{opacity:.35}
+.sumx .fr .t{font-weight:600}
+.sumx .fr .g{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.sumx>div{min-width:0}
 .sumx li i{width:10px;height:10px;border-radius:999px;flex:none;transform:translateY(1px)}
 @media(max-width:600px){.sumx{grid-template-columns:minmax(0,1fr)}}
 .stype{display:flex;align-items:center;gap:14px 18px;flex-wrap:wrap;background:var(--bl);border-radius:6px;padding:14px 18px;margin:18px 0 6px}
@@ -341,9 +350,12 @@ footer a{color:var(--w)}
 .fr .t{font-weight:600}
 .ft{font:600 clamp(26px,2.6vw,32px)/1.15 Inter,system-ui,sans-serif;letter-spacing:-.015em;color:var(--ink);text-wrap:balance}
 .ex{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;align-items:start;font-size:16px}
-.ex .n,.fr .n{width:28px;height:28px;border-radius:999px;background:var(--y);border:2px solid var(--pd);font:600 13px/24px Inter,sans-serif;text-align:center;color:var(--pd)}
+.ex .n,.fr .n{width:28px;height:28px;border-radius:999px;background:var(--y);border:2px solid var(--pd);font:600 13px/24px Inter,sans-serif;text-align:center;color:var(--pd);flex:none}
+.n.k-good{background:var(--ok);border-color:var(--w);box-shadow:0 0 0 1.5px var(--pd)}
+.n.k-meh{background:var(--mid);border-color:var(--w);box-shadow:0 0 0 1.5px var(--pd)}
+.n.k-bad{background:var(--no);border-color:var(--w);box-shadow:0 0 0 1.5px var(--pd)}
 .ainote{font-size:13px;color:var(--ink);background:var(--soft);border-radius:4px;padding:10px 12px;margin:0}
-.ctxlink{display:flex;flex-direction:column;gap:4px;width:100%;text-align:left;background:var(--soft);border:1px dashed var(--mut);border-radius:6px;padding:16px 18px;margin-top:4px;color:var(--ink);font-size:15px}
+.ctxlink{display:flex;flex-direction:column;gap:4px;width:100%;text-align:left;background:var(--soft);border:1px solid var(--hair);border-radius:6px;padding:16px 18px;margin-top:4px;color:var(--ink);font-size:15px}
 .ctxlink b{font:600 18px Syne,sans-serif;color:var(--pd)}
 .ctxlink span{color:var(--mut)}
 .ctxq{margin:6px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
@@ -376,9 +388,8 @@ footer a{color:var(--w)}
 <p class="ainote"><b>An AI reading.</b> It may contain mistakes. It is only an exercise to sharpen how you see your street, not an expert assessment.</p>
 </div>
 <div>
+<section class="insp" aria-live="polite" id="insp" style="margin-top:0"></section>
 <div class="sumx" id="sumx"></div>
-<section class="insp" aria-live="polite" id="insp"></section>
-<div class="list" id="list"></div>
 <button type="button" class="ctxlink" data-layer-go="Context"><b>What a photo can’t see</b><span>The building and the street are in your photo; the context around them is not. A reading is only complete with it →</span></button>
 </div>
 </div>
@@ -403,7 +414,7 @@ footer a{color:var(--w)}
 .why.s-bad{border-color:var(--no);background:var(--nobg)}
 .why.s-meh{border-color:var(--mid);background:var(--midbg)}
 .why.s-good{border-color:var(--ok);background:var(--okbg)}
-.why.ctxwhy{border-style:dashed;background:var(--soft);grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.why.ctxwhy{border:1px solid var(--hair);background:var(--soft);grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
 .pin.sm{position:static;transform:none;width:26px;height:26px;font-size:12px;border-width:2px;flex:none;display:inline-flex}
 .more{margin-top:56px;padding-top:36px;border-top:1px solid var(--hair)}
 .more>h2{font-size:30px;color:var(--pd)}
@@ -415,8 +426,8 @@ footer a{color:var(--w)}
 .ba{position:relative;border-radius:6px;overflow:hidden;aspect-ratio:8/5;background:#dce6ee;touch-action:pan-y}
 .ba .layer{position:absolute;inset:0}
 .ba .layer>svg,.ba .layer>img{width:100%;height:100%;object-fit:cover;display:block}
-.ba .after{clip-path:inset(0 calc(100% - var(--cut,60%)) 0 0)}
-.ba .handle{position:absolute;top:0;bottom:0;left:var(--cut,60%);width:3px;background:var(--y);transform:translateX(-50%);pointer-events:none}
+.ba .after{clip-path:inset(0 0 0 var(--cut,40%))}
+.ba .handle{position:absolute;top:0;bottom:0;left:var(--cut,40%);width:3px;background:var(--y);transform:translateX(-50%);pointer-events:none}
 .ba .handle::after{content:"";position:absolute;top:50%;left:50%;width:36px;height:36px;border-radius:999px;background:var(--y);border:2px solid var(--pd);transform:translate(-50%,-50%)}
 .wait{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:24px;background:rgba(244,244,240,.92);color:var(--ink)}
 .wait.small{font-size:13px;padding:8px}
@@ -481,7 +492,7 @@ footer a{color:var(--w)}
 <div class="hero2">
 <div class="imgcol">
 <div class="vrow" id="verRow" role="group" aria-label="Versions"></div>
-<div class="ba" id="ba"><div class="layer" id="baBefore"></div><div class="layer after" id="baAfter"></div><div class="handle" aria-hidden="true"></div><span class="tag" style="left:12px" id="afterTag">Permanent</span><span class="tag" style="right:12px">Today</span><input type="range" min="0" max="100" value="60" id="baRange" aria-label="Compare today and the proposal"></div>
+<div class="ba" id="ba"><div class="layer" id="baBefore"></div><div class="layer after" id="baAfter"></div><div class="handle" aria-hidden="true"></div><span class="tag" style="left:12px">Today</span><span class="tag" style="right:12px" id="afterTag">Permanent</span><input type="range" min="0" max="100" value="40" id="baRange" aria-label="Compare today and the proposal"></div>
 <div class="seg" role="group" aria-label="How do you want to start?"><button type="button" data-mode="perm" aria-pressed="true">Permanent</button><button type="button" data-mode="temp" aria-pressed="false">Temporary</button></div>
 <p class="sample">This image is a starting point, not a design. A photo can’t show everything, such as pipes and cables, deliveries or emergency access.</p>
 <p class="ainote"><b>Made with AI.</b> The reading and the image may contain mistakes. They are only an exercise to sharpen how you see your street, not a design proposal.</p>
@@ -490,7 +501,7 @@ footer a{color:var(--w)}
 <h2 id="whyT">Why these ideas</h2>
 <div id="fixes" class="whys"></div>
 <div class="why ctxwhy"><div class="from"><span class="pin k-meh sm" aria-hidden="true">?</span><span>The context</span></div><div class="to"><b>Not in the photo</b><span>These ideas only read the building and the street. A full reading also needs the context of the street as a whole.</span></div></div>
-<div class="happy"><span>Happy with these ideas?</span><button class="btn" type="button" data-go="share">Share it as it is →</button></div>
+
 </aside>
 </div>
 <section class="more" aria-labelledby="moreT">
@@ -703,6 +714,7 @@ function show(v, push = true) {
     if (b.hasAttribute('aria-current')) b.setAttribute('aria-current', 'step');
     b.disabled = !!b.dataset.need && !ST.scanned;
   });
+  keepSoon();
   if (v === 'scan') runScan();
   if (v === 'diagnosis') renderDx();
   if (v === 'ideas') renderIdeas();
@@ -772,7 +784,7 @@ async function runScan() {
     t++;
     const pct = done ? 100 : Math.min(90, Math.round(t * 1.1));
     $('#progBar').style.width = pct + '%'; $('#prog').setAttribute('aria-valuenow', pct);
-    lis.forEach((l, i) => l.classList.toggle('done', pct > (i + 1) * 14));
+    lis.forEach((l, i) => l.classList.toggle('done', pct > (i + 1) * 11));
     if (t % 25 === 0) $('#lessonText').textContent = LESSONS[(t / 25) % LESSONS.length];
   }, 100);
   try {
@@ -818,9 +830,7 @@ function renderDx() {
   renderType();
   $('#dxStreet').textContent = (ST.street || 'Your street') + ' · Diagnosis';
   $('#dxStage').innerHTML = photoHTML() + pinsHTML();
-  const li = (f) => `<li><i style="background:${f.k === 'good' ? 'var(--ok)' : f.k === 'bad' ? 'var(--no)' : 'var(--mid)'}"></i>${esc(f.t)}</li>`;
-  const good = F.filter((f) => f.k === 'good'), grow = F.filter((f) => f.k === 'bad').concat(F.filter((f) => f.k === 'meh'));
-  $('#sumx').innerHTML = `<div style="background:var(--bl)"><h2>Already working</h2>${good.length ? `<ul>${good.map(li).join('')}</ul>` : '<p>Nothing stands out yet, and that leaves room for good ideas.</p>'}</div><div style="background:var(--soft)"><h2>Room to grow</h2>${grow.length ? `<ul>${grow.map(li).join('')}</ul>` : '<p>This street already works well at eye level.</p>'}</div>`;
+      // the summary is also the list: click a line to open that finding
   drawDx();
 }
 function visibleIdx() { const v = F.map((f, i) => i).filter((i) => ST.layer === 'all' || F[i].g === ST.layer); return v.length ? v : F.map((f, i) => i); }
@@ -831,17 +841,19 @@ const CONTEXT_CARD = `<div class="nav"><span class="lbl">The context · not in t
 <p style="margin-top:10px">A reading of a street is only complete with an understanding of its context as a whole: who uses it and looks after it, what is around it, and how it changes over the day and the year.</p>`;
 function drawDx() {
   $('.dx').classList.toggle('context', ST.layer === 'Context');
-  if (ST.layer === 'Context') { $('#insp').innerHTML = CONTEXT_CARD; $('#list').innerHTML = ''; $$('#dxStage .pin').forEach((p) => p.classList.remove('act')); return; }
+  if (ST.layer === 'Context') { $('#insp').innerHTML = CONTEXT_CARD; $$('#dxStage .pin').forEach((p) => p.classList.remove('act')); return; }
   const vis = visibleIdx(); if (!vis.includes(ST.cur)) ST.cur = vis[0];
   const pos = vis.indexOf(ST.cur), f = F[ST.cur];
   $$('#dxStage .pin').forEach((p) => { const i = +p.dataset.i; p.classList.toggle('dim', !vis.includes(i)); p.classList.toggle('act', i === ST.cur); });
   $('#insp').innerHTML = `<div class="nav"><span class="lbl">${f.g === 'Building' ? 'The building' : 'The street'} · finding ${ST.cur + 1}</span><div class="arrows"><span>${pos + 1} of ${vis.length}</span><button type="button" class="arr" id="prev" aria-label="Previous finding" ${pos === 0 ? 'disabled' : ''}><svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true"><path d="M17 7H1M7 1L1 7l6 6" fill="none" stroke="#111" stroke-width="2"/></svg></button><button type="button" class="arr" id="next" aria-label="Next finding" ${pos === vis.length - 1 ? 'disabled' : ''}><svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true"><path d="M1 7h16M11 1l6 6-6 6" fill="none" stroke="#111" stroke-width="2"/></svg></button></div></div>
 <span class="chip ${f.k}"><i></i>${KIND[f.k]}</span>
 <h3 class="ft">${esc(f.t)}</h3>
-<dl><div><dt>Example in your photo</dt><dd class="ex" style="margin-top:6px"><span class="n">${ST.cur + 1}</span><span>${esc(f.see)}</span></dd></div><div><dt>Why it matters</dt><dd>${esc(f.why)}</dd></div><div><dt>${f.k === 'good' ? 'What to do' : 'Ideas that could help'}</dt>${f.k === 'good' ? '<dd>Keep it, and build on it.</dd>' : `<dd class="helps">${f.help.map((h) => `<span>${esc(h)}</span>`).join('')}</dd>`}</div></dl>`;
+<dl><div><dt>Example in your photo</dt><dd class="ex" style="margin-top:6px"><span class="n k-${f.k}">${ST.cur + 1}</span><span>${esc(f.see)}</span></dd></div><div><dt>Why it matters</dt><dd>${esc(f.why)}</dd></div><div><dt>${f.k === 'good' ? 'What to do' : 'Ideas that could help'}</dt>${f.k === 'good' ? '<dd>Keep it, and build on it.</dd>' : `<dd class="helps">${f.help.map((h) => `<span>${esc(h)}</span>`).join('')}</dd>`}</div></dl>`;
   $('#prev').onclick = () => { ST.cur = vis[pos - 1]; drawDx(); };
   $('#next').onclick = () => { ST.cur = vis[pos + 1]; drawDx(); };
-  $('#list').innerHTML = ['Building', 'Street'].filter((g) => ST.layer === 'all' || g === ST.layer).map((g) => `<div><h3>${g === 'Building' ? 'The building' : 'The street'}</h3>${F.map((f, i) => f.g !== g ? '' : `<button type="button" class="fr" data-i="${i}" aria-current="${i === ST.cur}"><span class="n">${i + 1}</span><span><span class="t">${esc(f.t)}</span><br><span class="chip ${f.k}" style="margin-top:4px;padding:2px 10px;font-size:12px"><i></i>${KIND[f.k]}</span></span></button>`).join('')}</div>`).join('');
+  const row = (i) => `<li><button type="button" class="fr" data-i="${i}" aria-current="${i === ST.cur}"${vis.includes(i) ? '' : ' data-off'}><span class="n k-${F[i].k}">${i + 1}</span><span><span class="t">${esc(F[i].t)}</span> <span class="g">${F[i].g === 'Building' ? 'The building' : 'The street'}</span></span></button></li>`;
+  const idx = F.map((f, i) => i), good = idx.filter((i) => F[i].k === 'good'), grow = idx.filter((i) => F[i].k === 'bad').concat(idx.filter((i) => F[i].k === 'meh'));
+  $('#sumx').innerHTML = `<div style="background:var(--okbg)"><h2>Already working</h2>${good.length ? `<ul>${good.map(row).join('')}</ul>` : '<p>Nothing stands out yet, and that leaves room for good ideas.</p>'}</div><div style="background:var(--soft)"><h2>Room to grow</h2>${grow.length ? `<ul>${grow.map(row).join('')}</ul>` : '<p>This street already works well at eye level.</p>'}</div>`;
 }
 $('#v-diagnosis').addEventListener('click', (e) => {
   const p = e.target.closest('#dxStage .pin, .fr'); if (p) { if (ST.layer === 'Context') { ST.layer = 'all'; $$('[data-layer]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.layer === 'all')); } ST.cur = +p.dataset.i; drawDx(); if (p.classList.contains('fr') && innerWidth < 860) $('#insp').scrollIntoView({ block: 'start' }); }
@@ -895,7 +907,7 @@ async function renderVersion(ver, mode) {
     }
     ver.img[mode] = img;
   } catch (e) { ver.error[mode] = e.message; }
-  ver.busy[mode] = false; paintAfter(); if ($('#v-share').classList.contains('on')) renderShare();
+  ver.busy[mode] = false; keepSoon(); paintAfter(); if ($('#v-share').classList.contains('on')) renderShare();
 }
 const curVer = () => ST.versions[ST.v];
 const curImg = () => curVer()?.img[ST.mode];
@@ -939,7 +951,7 @@ function buildMenu() {
 }
 function syncOpts() {
   $$('[data-opt]').forEach((b) => { const on = !!ST.picked[b.dataset.opt]; b.setAttribute('aria-pressed', on); b.querySelector('.box').innerHTML = on ? '<svg width="14" height="11" viewBox="0 0 14 11" aria-hidden="true"><path d="M1 5.5l4 4L13 1" fill="none" stroke="#2a1744" stroke-width="2"/></svg>' : ''; });
-  GROUPS.forEach((g, gi) => { const el = $(`[data-ct="${gi}"]`); if (!el) return; const ids = g.o.filter((o) => o[3].includes(ST.type)).map((o) => o[0]); const inI = ids.filter((id) => inFirst(id) && ST.picked[id]).length, add = ids.filter((id) => !inFirst(id) && ST.picked[id]).length; el.textContent = [inI && `${inI} in your image`, add && `${add} added`].filter(Boolean).join(' · ') || `${ids.length} ideas`; });
+  GROUPS.forEach((g, gi) => { const el = $(`[data-ct="${gi}"]`); if (!el) return; const ids = g.o.filter((o) => o[3].includes(ST.type)).map((o) => o[0]); const inI = ids.filter((id) => inFirst(id) && ST.picked[id]).length, add = ids.filter((id) => !inFirst(id) && ST.picked[id]).length; el.textContent = [inI && `${inI} in your image`, add && `${add} added`].filter(Boolean).join(' · ') || `${ids.length} idea${ids.length === 1 ? '' : 's'}`; });
 }
 function nextChoices() {
   const cars = SPACE[ST.space][0];
@@ -1048,8 +1060,38 @@ $('#askBtn').addEventListener('click', async () => {
 });
 $('#scanAgain').addEventListener('click', () => show('upload'));
 
-const h = location.hash.slice(1);
-show(VIEWS.includes(h) && !['scan', 'diagnosis', 'ideas', 'share'].includes(h) ? h : 'home');
+// ---------- keep the work ----------
+// The photo, the reading and the versions stay in this browser (IndexedDB), so a reload or a
+// phone that drops the tab doesn't lose them. Nothing is sent anywhere.
+const DB = () => new Promise((ok, no) => { const r = indexedDB.open('eye-level', 1); r.onupgradeneeded = () => r.result.createObjectStore('s'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+async function keep() {
+  try {
+    if (!ST.scanned) return;
+    const d = await DB(), st = JSON.parse(JSON.stringify(ST));
+    st.versions.forEach((v) => { v.busy = {}; });
+    d.transaction('s', 'readwrite').objectStore('s').put({ ST: st, F, at: Date.now() }, 'work');
+  } catch { /* private mode or full storage: the page still works, it just won't survive a reload */ }
+}
+async function restore() {
+  try {
+    const d = await DB();
+    const w = await new Promise((ok) => { const r = d.transaction('s').objectStore('s').get('work'); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); });
+    if (!w || Date.now() - w.at > 7 * 864e5) return false;
+    Object.assign(ST, w.ST); F = w.F; return true;
+  } catch { return false; }
+}
+let keepT = null;
+const keepSoon = () => { clearTimeout(keepT); keepT = setTimeout(keep, 400); };
+document.addEventListener('click', keepSoon); document.addEventListener('change', keepSoon);
+window.addEventListener('beforeunload', (e) => { if (ST.versions.some((v) => Object.values(v.busy || {}).some(Boolean))) { e.preventDefault(); e.returnValue = ''; } });
+
+restore().then((back) => {
+  const h = location.hash.slice(1);
+  if (back && ['diagnosis', 'ideas', 'share'].includes(h)) {
+    if (ST.photo) drop.insertAdjacentHTML('beforeend', `<img src="${ST.photo}" alt="Your photo, ready to read">`);
+    show(h, false);
+  } else show(VIEWS.includes(h) && !['scan', 'diagnosis', 'ideas', 'share'].includes(h) ? h : 'home', false);
+});
 }
 </script>
 </body>

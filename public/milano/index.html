@@ -373,6 +373,34 @@ footer .note-f { font-size: 12.8px; color: rgba(255,255,255,.65); text-align: ce
 .used{font-size:12px;font-weight:700;color:#2A1744;background:#DCE6FB;border-radius:3px;padding:1px 6px}
 .cfilter{display:flex;flex-wrap:wrap;gap:8px}
 #new-school,#new-reg,#new-comm{align-self:stretch;height:auto;display:flex;flex-direction:column;justify-content:flex-start}
+.ptitle-row{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 32px}
+.verbig{display:flex;flex-direction:column;align-items:flex-end;gap:4px;text-align:right}
+.verbig[hidden]{display:none}
+.verbig-n{font:400 clamp(4rem,9vw,7.5rem)/.85 var(--font-display,"Syne",sans-serif);letter-spacing:-.04em;color:var(--ver-on-dark,#DCE6FB);font-variant-numeric:lining-nums}
+.verbig-l{font-size:15px;color:rgba(255,255,255,.85);max-width:22rem}
+.verbar{background:#fff;border-bottom:1px solid rgba(17,17,17,.14);position:relative;z-index:2}
+.verbar[hidden]{display:none}
+.verbar-in{display:flex;flex-wrap:wrap;gap:0;align-items:stretch}
+.verbar-lab{align-self:center;font:600 13px/1 var(--font-display,"Syne",sans-serif);letter-spacing:.12em;text-transform:uppercase;color:#55554F;padding-right:20px}
+.vb{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:64px;padding:10px 22px;border:0;border-bottom:6px solid transparent;background:transparent;text-align:left;cursor:pointer;color:#111;font:inherit}
+.vb b{font:600 22px/1 var(--font-display,"Syne",sans-serif)}
+.vb span{font-size:13px;color:#55554F;max-width:15rem}
+.vb[aria-pressed="true"]{background:var(--ver-tint,#DCE6FB);border-bottom-color:var(--ver-accent,#6B4E8E)}
+.vb:focus-visible{outline:3px solid #111;outline-offset:-3px}
+#view-project{--ver-tint:#DCE6FB;--ver-accent:#6B4E8E;--ver-on-dark:#DCE6FB}
+#view-project[data-ver="2"]{--ver-tint:#FDE4DF;--ver-accent:#FD5A46;--ver-on-dark:#FD5A46}
+#view-project[data-ver="3"]{--ver-tint:#FBF6D3;--ver-accent:#C9AE00;--ver-on-dark:#FCEB5B}
+#view-project[data-ver="4"]{--ver-tint:#E6F1EA;--ver-accent:#3E8A5A;--ver-on-dark:#9FD8B2}
+#view-project .phead{border-bottom:10px solid var(--ver-accent)}
+#p-body{background:var(--ver-tint);transition:background-color .35s ease}
+#p-body .box{border-top:6px solid var(--ver-accent)}
+#p-body.vswap{animation:vswap .45s ease both}
+@keyframes vswap{from{opacity:.2;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){#p-body.vswap{animation:none}#p-body{transition:none}}
+.costgate{display:flex;flex-direction:column;align-items:flex-start;gap:14px;background:#fff;border:2px dashed #767670;border-radius:6px;padding:1.5rem 1.75rem;color:#111;max-width:46rem}
+.costgate[hidden]{display:none}
+.costgate h3{margin:0;font-size:1.35rem}
+.costgate p{margin:0}
 .fb .dot{width:9px;height:9px;border-radius:50%;background:#2A1744;flex:none}
 .fb.on .dot{animation:fbpulse 1.6s ease-in-out infinite}
 .fb.off .dot{background:transparent;border:1.5px solid #fff}
@@ -542,12 +570,13 @@ footer .note-f { font-size: 12.8px; color: rgba(255,255,255,.65); text-align: ce
     <section class="s-dark on-dark phead" id="p-head">
       <div class="wrap" style="display:flex;flex-direction:column;gap:14px">
         <p class="crumb"><a href="#streets" data-i18n="navStreets"></a> /</p>
-        <h1 id="p-title"></h1>
+        <div class="ptitle-row"><h1 id="p-title"></h1><div class="verbig" id="p-ver" hidden><span class="verbig-n" id="p-ver-n"></span><span class="verbig-l" id="p-ver-l"></span></div></div>
         <div class="row"><span id="p-status"></span><span id="p-fb"></span><span style="color:rgba(255,255,255,.82);font-size:15px" id="p-meta"></span></div>
         <dl class="summarybar" id="p-summary" style="margin-top:1rem"></dl>
       </div>
     </section>
-    <div class="pbody"><div class="wrap stack">
+    <nav class="verbar" id="p-verbar" hidden><div class="wrap verbar-in" id="p-verbar-in"></div></nav>
+    <div class="pbody" id="p-body"><div class="wrap stack">
 
       <section class="box" aria-labelledby="s1-title">
         <div class="boxhead"><span class="secnum" aria-hidden="true">1</span><h2 id="s1-title" data-i18n="s1"></h2></div>
@@ -650,6 +679,8 @@ footer .note-f { font-size: 12.8px; color: rgba(255,255,255,.65); text-align: ce
 
       <section class="box" aria-labelledby="s3-title" id="costs">
         <div class="boxhead"><span class="secnum" aria-hidden="true">3</span><h2 id="s3-title" data-i18n="s3"></h2></div>
+        <div class="costgate" id="cost-gate" hidden></div>
+        <div id="cost-body">
         <p class="muted" style="max-width:70ch;margin-bottom:1.5rem" data-i18n="costLead"></p>
         <div class="two">
           <div class="tablewrap" tabindex="0" role="region" aria-labelledby="s3-title">
@@ -695,6 +726,7 @@ footer .note-f { font-size: 12.8px; color: rgba(255,255,255,.65); text-align: ce
                 </div>
               </div>
             </div>
+        </div>
       </section>
       <section class="box" aria-labelledby="ap-title" id="approval">
         <div class="boxhead"><span class="secnum" aria-hidden="true">4</span><h2 id="ap-title" tabindex="-1"></h2><span class="label" id="ap-sim"></span></div>
@@ -4126,7 +4158,6 @@ async function generate(p, m = p.scen, why = "render") {
     addFile(p, small.src, v, label);
     LIVE[p.id] = { busy: null, err: null };
     persist(p); refresh(p);
-    countImg(p, x);
   } catch (e) { setErr(p, e); }
 }
 
@@ -4151,7 +4182,6 @@ async function aiEdit(p, request, shown) {
     addFile(p, small.src, v, label);
     LIVE[p.id] = { busy: null, err: null };
     persist(p); refresh(p);
-    countImg(p, x);
   } catch (e) { setErr(p, e); }
 }
 
@@ -4186,7 +4216,7 @@ function addPascal() {
   const p = mk({ id: "pascal", sample: true, name: "Via Carlo Pascal", area: "Città Studi", status: "draft", updated: "2026-12-05", version: 1, people: 0, comments: 0, like: 0, dislike: 0, idea: 0, shared: false,
     type: "school", transit: false, park: "2", len: 110, wid: 9, scen: "temp", pins: [], summary: null, themes: [],
     photo: PASCAL_BEFORE, ratio: 1600 / 555, paint: "fields", facts: null,
-    img: { temp: [{ src: PASCAL_AFTER, label: { k: "vRender", m: "temp" }, v: 1, mode: "temp", counts: { access: 6, seating: 7, trees: 6, play: 2, bikes: 6, shelter: 1, garden: 1, swing: 1, trampo: 0, terraces: 0, loading: 0 } }], perm: [] }, sel: 1 });
+    img: { temp: [{ src: PASCAL_AFTER, label: { k: "vRender", m: "temp" }, v: 1, mode: "temp", est: true, counts: { access: 6, seating: 7, trees: 6, play: 2, bikes: 6, shelter: 1, garden: 1, swing: 1, trampo: 0, terraces: 0, loading: 0 } }], perm: [] }, sel: 1 });
   PROJECTS.unshift(p);
   FILES.unshift({ id: "pascal-photo", project: "pascal", kind: "photo", name: "via-carlo-pascal-streetview.jpg", by: "Google Street View", date: "2026-12-05", size: "—", src: PASCAL_BEFORE });
   FILES.unshift({ id: "pascal-r1", project: "pascal", kind: "render", v: 1, name: "via-carlo-pascal-v1.jpg", by: "IA · Solta", date: "2026-12-05", size: "—", src: PASCAL_AFTER });
@@ -4200,7 +4230,7 @@ async function loadSaved() {
       if (had) { // the Via Carlo Pascal example, with images made later
         const v1 = had.img && had.img.temp && had.img.temp[0], c1 = v1 && v1.counts;
         Object.assign(had, r);
-        const n1 = had.img && had.img.temp && had.img.temp[0]; if (c1 && n1 && n1.v === 1 && !n1.counts) n1.counts = c1;
+        const n1 = had.img && had.img.temp && had.img.temp[0]; if (c1 && n1 && n1.v === 1) { if (!n1.counts) n1.counts = c1; n1.est = true; }
         return;
       }
       const p = mk(r); PROJECTS.unshift(p);
@@ -4978,13 +5008,12 @@ async function genFromFeedback(p) {
   const label = { k: "vFb", from: base.v, n: residents };
   const origin = { from: base.v, residents, comments, by: state.user, date: today(), demo,
     points: pts.map(x => ({ id: x.id, k: x.k, th: x.th, it: x.it, en: x.en, n: Math.max(1, fbThemeN(p, x.th)) })) };
-  const x = { src, label, v, mode: m, origin, counts: demo ? base.counts : undefined };
+  const x = { src, label, v, mode: m, origin };
   p.img[m].push(x); selectV(p, x);
   p.version = v; p.updated = today();
   addFile(p, src, v, label);
   LIVE[p.id] = { busy: null, err: null };
   persist(p); refresh(p);
-  if (!demo) countImg(p, x);
   const t = $("vtabs") && $("vtabs").querySelector(`[data-v="${v}"]`); if (t) { t.scrollIntoView({ block: "center" }); t.focus({ preventScroll: true }); }
 }
 
@@ -5007,8 +5036,60 @@ document.addEventListener("click", (e) => {
   if (b.id === "origin-see") { e.preventDefault(); const c = $("fb-comments"); if (c && !c.hidden) { c.scrollIntoView({ block: "start" }); c.setAttribute("tabindex", "-1"); c.focus({ preventScroll: true }); } }
 });
 
+/* ── Versions as almost separate pages; feedback starts empty on a new version; costs only on request (Jess, 21 Dec) ── */
+const VX = {
+  it: { bar: "Versioni", gateT: "Costi di V{v}", gateP: "La stima si fa sull'immagine finale: conta i pezzi che si vedono in V{v} e usa il listino della città. Falla quando questa è la versione da approvare.", gateB: "Stima i costi dall'immagine di V{v}", gateBusy: "Conto i pezzi nell'immagine…", gateDemo: "Demo: senza server l'IA non conta i pezzi; la stima usa le misure della strada.", none: "–" },
+  en: { bar: "Versions", gateT: "Costs of V{v}", gateP: "The estimate is made on the final image: it counts the pieces seen in V{v} and uses the city's price list. Run it when this is the version to approve.", gateB: "Estimate costs from V{v}'s image", gateBusy: "Counting the pieces in the image…", gateDemo: "Demo: without the server the AI doesn't count the pieces; the estimate uses the street's measurements.", none: "–" },
+};
+const vx = () => VX[state.lang] || VX.en;
+state.lastVer = null;
+
+async function estimateCosts(p, x) {
+  if (!x || state.estBusy) return;
+  state.estBusy = true; render();
+  try { const r = await call({ action: "count", image: x.src }); if (r && r.counts) x.counts = r.counts; else x.estDemo = true; }
+  catch (e) { x.estDemo = true; }
+  x.est = true; state.estBusy = false; persist(p); render();
+  const c = $("costs"); if (c) c.scrollIntoView({ block: "start" });
+}
+
+const _renderProject8 = renderProject;
+renderProject = function (L) {
+  const p = cur(), live = isLive(p) && !p.own, im = live ? curImg(p) : null;
+  // feedback belongs to its version: a version without its own session starts empty
+  if (live && im && !simOf(p, im)) { p.people = p.comments = p.like = p.dislike = p.idea = 0; p.summary = null; p.themes = []; }
+  _renderProject8(L);
+  const X = vx(), view = $("view-project"), all = live ? allVersions(p) : [];
+  // the version is the page: colour, big number, bar
+  view.dataset.ver = String(im ? ((im.v - 1) % 4) + 1 : 1);
+  $("p-ver").hidden = !im;
+  if (im) { $("p-ver-n").textContent = "V" + im.v; $("p-ver-l").textContent = versionLabel(im.label); }
+  $("p-verbar").hidden = all.length < 2;
+  if (all.length >= 2) $("vtabs").hidden = true; // the bar above the page replaces the small tabs
+  $("p-verbar-in").innerHTML = `<span class="verbar-lab">${X.bar}</span>` + all.map(x => `<button type="button" class="vb" data-v="${x.v}" aria-pressed="${!!(im && x.v === im.v)}"${isBusy(p) ? " disabled" : ""}><b>V${x.v}</b><span>${versionLabel(x.label)}</span></button>`).join("");
+  const key = im ? p.id + ":" + im.v : null;
+  if (key && state.lastVer && state.lastVer !== key && state.lastVer.split(":")[0] === p.id) { const b = $("p-body"); b.classList.remove("vswap"); void b.offsetWidth; b.classList.add("vswap"); }
+  state.lastVer = key;
+  // costs only once asked for, on the image of this version
+  const gate = $("cost-gate"), body = $("cost-body");
+  const need = !!(live && im && !im.est);
+  gate.hidden = !need; body.hidden = need;
+  if (need) {
+    gate.innerHTML = `<h3>${fill(X.gateT, { v: im.v })}</h3><p>${fill(X.gateP, { v: im.v })}</p><button class="btn sm" type="button" id="est-go"${state.estBusy || isBusy(p) ? " disabled" : ""}><span class="zz" aria-hidden="true"></span><span>${state.estBusy ? X.gateBusy : fill(X.gateB, { v: im.v })}</span></button>`;
+    const dd = $("p-summary").querySelectorAll("dd"); if (dd[3]) dd[3].textContent = X.none;
+    const db = $("p-bar-meta"); // keep the sticky bar honest too
+  }
+  const d0 = $("est-demo"); if (d0) d0.remove();
+  if (live && im && im.est && im.estDemo) body.insertAdjacentHTML("afterbegin", `<p class="caption muted" id="est-demo" style="margin:0 0 1rem">${X.gateDemo}</p>`);
+};
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("#est-go"); if (!b || state.view !== "project") return;
+  const p = cur(); estimateCosts(p, curImg(p));
+});
+
 route();
 
 </script>
+
 </body>
 </html>

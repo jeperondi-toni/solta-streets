@@ -8,7 +8,9 @@
 //   (Jess, 15 Dec: "a pintura das ruas é muito forte lá"). The general tool's no-paint rule does not apply here.
 // - The kit is Milan's: big round coloured planters with small trees, concrete ping-pong tables,
 //   wooden benches and picnic tables, steel bike racks.
-// - Permanent follows Piazza Dergano: level pale stone paving, planting in the ground, black bollards.
+// - Permanent follows Piazza Dergano: level pale stone paving, planting in the ground.
+// - Jess, 21 Dec: always close the WHOLE street; no bollards or posts in the street; always a free path
+//   for people, prams and wheelchairs; never change the street width.
 
 import { SYSTEM as BASE_SYSTEM } from "./prompts.js";
 
@@ -79,15 +81,17 @@ const POT = "large round planters about 1.2 m wide and 80 cm high, painted in a 
 const PINGPONG = "an outdoor table-tennis table made of grey concrete with a green top and a fixed concrete net, standing on its own concrete foot, oriented along the street, with at least 2 m free all around it";
 const SEATS = "wooden benches (natural slatted wood on a dark metal frame) and wooden picnic tables, in loose groups around the round planters, each bench facing into the space, never towards traffic";
 const RACKS = "a short row of 5 steel bike racks (simple inverted-U hoops, galvanised grey) fixed in a line, empty";
-const POSTS = "flexible plastic traffic posts (white with red reflective bands) about 1 m apart";
 
-export const TEMP_RULE = "TEMPORARY, NOT BUILT (Milan tactical urbanism): everything new rests on the existing street: paint on the asphalt, planters, furniture and posts. No kerb is moved, removed or rebuilt; the sidewalks and their paving stay exactly as in the original photo; nothing is dug; trees stand in planters, never in the ground. The camera position and perspective stay exactly the same.";
+export const TEMP_RULE = "TEMPORARY, NOT BUILT (Milan tactical urbanism): everything new rests on the existing street: paint on the asphalt, planters and furniture. No kerb is moved, removed or rebuilt; the sidewalks and their paving stay exactly as in the original photo; nothing is dug; trees stand in planters, never in the ground. The camera position and perspective stay exactly the same.";
 
 export const PERM_RULE = "PERMANENT, BUILT (like Milan's Piazza Dergano, made permanent): the street is rebuilt as one level surface of pale grey stone paving. No paint on the ground. Trees and planting are in the ground. The camera position and perspective stay exactly the same.";
 
 const STONE = "large rectangular slabs of pale grey granite (Milan's typical light stone), laid in straight rows, matte and even, with a slightly darker grey stone band at the edges";
-const BEDS = "planted beds in the ground, irregular rounded shapes about 3 to 6 m long, with a few young trees, grasses and low shrubs, edged with low dark timber posts about 30 cm high";
-const BOLLARDS = "short round black cast-iron bollards about 70 cm high, about 1.5 m apart";
+const BEDS = "planted beds in the ground, irregular rounded shapes about 3 to 6 m long, with a few young trees, grasses and low shrubs, edged with a low dark steel edge flush with the paving";
+// Rules that apply to every Milan render (Jess, 21 Dec).
+export const PASSAGE = "FREE PASSAGE: a continuous free walking path at least 2 m wide runs the whole length of the street along BOTH facades, plus a clear route through the middle, wide enough for people, prams and wheelchairs side by side. Nothing stands in it: no planter, bench, table, play element or bike rack. Every door, gate, garage, shop entrance and crossing keeps a free approach.";
+export const NO_POSTS = "NO BOLLARDS OR POSTS: no bollards, traffic posts, poles, pillars or barriers anywhere on the street surface, especially not in the middle of the street. Only the existing street lamps and trees stand on it.";
+export const WIDTH_RULE = "STREET WIDTH IS FIXED: the street keeps EXACTLY the same width as in the original photo. The facades on both sides stay in the same place in the image, at the same distance from each other; the kerb lines stay where they are; the road is never narrowed or widened; the vanishing point and the depth of the street are identical.";
 
 function sides(o: MiFacts) {
   // Where traffic stays, if any: the parking side if there is one; else the side with trees; else LEFT.
@@ -97,8 +101,9 @@ function sides(o: MiFacts) {
 
 const intro = (o: MiFacts) => (o.desc || "This is a street in Milan.") + (o.tram ? " A tram or bus line runs along it." : "") + "\n\n";
 
-/** Partial (traffic or tram stays) vs whole street. */
-export const isPartial = (o: MiFacts, c: MiChoices) => o.tram || c.transit || o.roadWidth === "wide";
+/** Jess, 21 Dec: the whole street is always closed, so there is no partial closure any more.
+ *  (The partial branches below are kept but no longer reached.) */
+export const isPartial = (_o: MiFacts, _c: MiChoices) => false;
 
 function stepOne(o: MiFacts, c: MiChoices): string {
   const { L, W } = sides(o);
@@ -113,19 +118,19 @@ function stepOne(o: MiFacts, c: MiChoices): string {
 
   if (c.mode === "temp") {
     if (!partial) return intro(o) + `CHANGES TO MAKE:
-1. Piazza aperta, tried out first: remove every car, parked and moving, along the whole visible stretch, including far down the street. The kerbs and sidewalks stay exactly as they are.
+1. Piazza aperta, tried out first: the WHOLE street is closed to cars. Remove every car, parked and moving, along the whole visible stretch, including far down the street. The kerbs and sidewalks stay exactly as they are.
 2. Ground paint: the whole former road, from kerb to kerb, is painted with ${paint}.${games} ${PAINT_LOOK}
-3. In the foreground, across the whole road, the closure: a row of ${POT}, about 1.5 m apart, with one gap of about 3.5 m in the middle closed only by ${POSTS.replace("about 1 m apart", "")}, so emergency vehicles can pass.${schoolGate}${bay}
+3. In the foreground, across the whole road, the closure: a row of ${POT}, about 1.5 m apart, with one gap of about 3.5 m in the middle left open, with no posts or bollards in it, so emergency vehicles can pass.${schoolGate}${bay}
 
 ZONES:
 - FOREGROUND: the closure across the road.
-- CENTRE: the painted former road, open and empty for now (furniture comes in the next step).
+- CENTRE: the painted former road, open and empty for now (furniture comes in the next step), with nothing standing in the middle of the street.
 - LEFT and RIGHT: the sidewalks unchanged.
 - FAR END: no cars; the paint continues into the distance.${keepTram}`;
     return intro(o) + `CHANGES TO MAKE:
 1. Piazza aperta on one side, tried out first: ${o.tram || c.transit ? "the tram or bus keeps its tracks and lane in the middle" : "the cars keep one lane in each direction"}, next to the ${L} side, in plain grey asphalt with their markings.
 2. The ${W} side is closed to cars: remove EVERY parked car on the ${W} side, along the whole visible stretch. All the asphalt between the kept lane and the ${W} kerb is painted with ${paint}.${games} ${PAINT_LOOK} The kept lane is NOT painted.
-3. Along the whole edge between the painted area and the kept lane, a protective line of ${POT}, about 3 m apart, with ${POSTS} between them.${schoolGate}${bay}
+3. Along the whole edge between the painted area and the kept lane, a protective line of ${POT}, about 3 m apart, with nothing between them.${schoolGate}${bay}
 
 ZONES:
 - ${L}: the kept lane${o.tram || c.transit ? " and the tram tracks" : ""}, plain grey asphalt.
@@ -134,22 +139,22 @@ ZONES:
 
   // Permanent
   if (!partial) return intro(o) + `CHANGES TO MAKE:
-1. Built piazza: remove every car, parked and moving, along the whole visible stretch. The road and the sidewalks become ONE level surface of ${STONE}, from building to building: no kerbs, no step, no road markings.
+1. Built piazza: the WHOLE street is closed to cars. Remove every car, parked and moving, along the whole visible stretch. The road and the sidewalks become ONE level surface of ${STONE}, from building to building: no kerbs, no step, no road markings.
 2. Planting in the ground: 3 or 4 ${BEDS}, in loose groups on the stone, never in a line down the middle. Every existing tree stays in its exact place, now in a planted bed of its own.
-3. Where a cross street meets the piazza, a line of ${BOLLARDS} closes it to cars, with one removable bollard for emergency vehicles.${schoolGate}${bay}
+3. Where a cross street meets the piazza, a row of planted beds closes it to cars, leaving one 3.5 m gap open for emergency vehicles. No bollards.${schoolGate}${bay}
 
 ZONES:
-- FOREGROUND: the open stone piazza and the bollards.
+- FOREGROUND: the open stone piazza, with nothing standing in the middle of the street.
 - CENTRE: stone paving with the planted beds in loose groups; nothing that looks like a road.
 - FAR END: no cars; the stone continues into the distance.${keepTram}`;
   return intro(o) + `CHANGES TO MAKE:
 1. Built piazza on one side: ${o.tram || c.transit ? "the tram or bus keeps its tracks and lane in the middle" : "the cars keep one lane in each direction"}, next to the ${L} side, in grey asphalt.
 2. On the ${W} side, remove every parked car along the whole visible stretch. All the space between the kept lane and the ${W} buildings becomes one level surface of ${STONE}, raised to sidewalk height, with a new granite kerb along the lane.
-3. On this new stone area: ${BEDS}, along the edge of the lane, with gaps to walk through, and a line of ${BOLLARDS} in the gaps. Behind them, open stone paving up to the buildings.${schoolGate}${bay}
+3. On this new stone area: ${BEDS}, along the edge of the lane, with gaps to walk through Behind them, open stone paving up to the buildings.${schoolGate}${bay}
 
 ZONES:
 - ${L}: the kept lane, grey asphalt.
-- ${W}: the new stone piazza with planted beds and bollards along the lane; open space up to the buildings.${keepTram}`;
+- ${W}: the new stone piazza with planted beds along the lane; open space up to the buildings.${keepTram}`;
 }
 
 // ── School street: Transform Your School Street's elements (Jess, 17 Dec): pergola, community garden,
@@ -204,13 +209,14 @@ function stepKit(o: MiFacts, c: MiChoices, step: number): string {
   const lines = kit(o, c, step);
   return `You receive two images. IMAGE 1 is the street after the earlier changes. IMAGE 2 is the original photo, for reference only: use it to check that the buildings, the street width and the existing trees are unchanged. Edit IMAGE 1 only.
 
-KEEP: everything already changed in IMAGE 1 stays exactly as it is — ${c.mode === "temp" ? "the painted ground with its exact pattern and colours, the round planters, the traffic posts" : "the stone paving, the planted beds, the bollards"}, everything added before, and the street without cars. Return IMAGE 1 with the new things added; never go back to how the street looks in IMAGE 2.
+KEEP: everything already changed in IMAGE 1 stays exactly as it is — ${c.mode === "temp" ? "the painted ground with its exact pattern and colours, the round planters" : "the stone paving, the planted beds"}, everything added before, and the street without cars. Return IMAGE 1 with the new things added; never go back to how the street looks in IMAGE 2.
 
 CHANGES TO MAKE:
 ${lines.map((l, i) => `${i + 1}. ${l}`).join("\n")}
 
 ZONES:
 - The new things stand in loose groups with free space between them, never in a line down the middle and never blocking a door, a gate, a shop entrance or a crossing.
+- ${PASSAGE}
 - Everything else exactly as in IMAGE 1.`;
 }
 
@@ -225,12 +231,14 @@ function ending(o: MiFacts, c: MiChoices, last: boolean, mural = false) {
   const sidewalk = o.sidewalk ? ` (${o.sidewalk})` : "";
   return `
 
-${last ? PEOPLE(c.kind) + "\n\nDO NOT ADD" : "DO NOT ADD"}: cars, vans, scooters, ${last ? "crowds" : "people"}, text, logos, signs with words, fences, walls, new buildings${mural ? ", murals on any wall other than the one mural asked for" : ", murals on facades"}.
+${last ? PEOPLE(c.kind) + "\n\nDO NOT ADD" : "DO NOT ADD"}: cars, vans, scooters, bollards, traffic posts, poles, ${last ? "crowds" : "people"}, text, logos, signs with words, fences, walls, new buildings${mural ? ", murals on any wall other than the one mural asked for" : ", murals on facades"}.
 
 CRITICAL GEOMETRY RULES — NON-NEGOTIABLE:
 ${c.mode === "temp" ? TEMP_RULE : PERM_RULE}
 ${c.mode === "temp" ? `The existing sidewalks keep their exact paving${sidewalk}: same material, colour, pattern and joints. Only the asphalt of the road is painted.` : "The whole street is the new pale grey stone paving from building to building; never go back to asphalt or old kerbs where the piazza is."}
-${!isPartial(o, c) ? "CAR-FREE: there is NO car, van, truck or motorbike anywhere in the image, not even far down the street. The cars in the original photo must never come back.\n" : ""}Street width must stay EXACTLY the same as the original photo.
+${!isPartial(o, c) ? "CAR-FREE: there is NO car, van, truck or motorbike anywhere in the image, not even far down the street. The cars in the original photo must never come back.\n" : ""}${WIDTH_RULE}
+${PASSAGE}
+${NO_POSTS}
 Building positions, heights and facades must not change; shop fronts, doors and windows stay identical.
 The existing trees stay exactly where they are, with the same size and shape.
 Perspective and camera angle must stay identical.
@@ -260,11 +268,13 @@ KEEP: everything in IMAGE 1 stays exactly as it is, except what the request belo
 CHANGE REQUESTED BY THE CITY: "${ask}"
 Make this change in a realistic way that fits a ${c.mode === "temp" ? "temporary Piazze Aperte intervention (paint, planters, movable furniture)" : "permanent built piazza (stone paving, planting in the ground)"}. If the request asks for something unsafe or impossible here, make the closest safe version.
 
-DO NOT ADD: cars, text, logos, signs with words, new buildings.
+DO NOT ADD: cars, bollards, traffic posts, text, logos, signs with words, new buildings.
 
 CRITICAL GEOMETRY RULES — NON-NEGOTIABLE:
 ${c.mode === "temp" ? TEMP_RULE : PERM_RULE}
-Street width, buildings, facades, existing trees, perspective and camera angle stay identical to IMAGE 2.
+${WIDTH_RULE}
+${PASSAGE}
+Buildings, facades, existing trees, perspective and camera angle stay identical to IMAGE 2.
 ${NO_UI} No Google logo or watermark anywhere in the result.
 Photorealistic, same light, shadows and weather as the original photo.`,
   };

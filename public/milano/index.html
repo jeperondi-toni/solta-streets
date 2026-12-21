@@ -438,6 +438,14 @@ footer .note-f { font-size: 12.8px; color: rgba(255,255,255,.65); text-align: ce
 .ctoggle[aria-expanded="true"] svg{transform:rotate(180deg)}
 .cactions{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
 .qr .link{display:inline-block;margin-top:4px}
+.ptitle-name{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 18px}
+.rename{color:#fff!important;font-size:15px}
+.rename-form{display:flex;flex-wrap:wrap;gap:10px;align-items:center;width:100%}
+.rename-form[hidden]{display:none}
+.rename-form .field{font:600 clamp(1.6rem,4vw,2.6rem)/1.1 var(--font-display,"Syne",sans-serif);max-width:40rem;flex:1 1 18rem}
+.qcell{display:inline-flex;align-items:center;gap:6px;justify-content:flex-end}
+.price.qty{width:5.2rem}
+.qunit{font-size:13px;color:#55554F;min-width:2.2rem;text-align:left}
 .fb .dot{width:9px;height:9px;border-radius:50%;background:#2A1744;flex:none}
 .fb.on .dot{animation:fbpulse 1.6s ease-in-out infinite}
 .fb.off .dot{background:transparent;border:1.5px solid #fff}
@@ -608,7 +616,7 @@ footer .note-f { font-size: 12.8px; color: rgba(255,255,255,.65); text-align: ce
     <section class="s-dark on-dark phead" id="p-head">
       <div class="wrap" style="display:flex;flex-direction:column;gap:14px">
         <p class="crumb"><a href="#streets" data-i18n="navStreets"></a> /</p>
-        <div class="ptitle-row"><h1 id="p-title"></h1><div class="verbig" id="p-ver" hidden><span class="verbig-n" id="p-ver-n"></span><span class="verbig-l" id="p-ver-l"></span></div></div>
+        <div class="ptitle-row"><div class="ptitle-name"><h1 id="p-title"></h1><button class="link rename" type="button" id="p-rename"></button><form id="rename-form" class="rename-form" hidden><label class="sr" for="rename-input" id="rename-lab"></label><input class="field" id="rename-input" type="text" maxlength="80" autocomplete="off"><button class="btn sm" type="submit" id="rename-save"></button><button class="link" type="button" id="rename-cancel" style="color:#fff"></button></form></div><div class="verbig" id="p-ver" hidden><span class="verbig-n" id="p-ver-n"></span><span class="verbig-l" id="p-ver-l"></span></div></div>
         <ol class="steps" id="p-steps" hidden></ol>
         <div class="row"><span id="p-status"></span><span id="p-fb"></span><span style="color:rgba(255,255,255,.82);font-size:15px" id="p-meta"></span></div>
         <dl class="summarybar" id="p-summary" style="margin-top:1rem"></dl>
@@ -3623,6 +3631,9 @@ function applyTheme() {
 // when that count exists; areas and lengths still come from the street's measurements.
 const COUNTED = ["access", "seating", "trees", "play", "bikes", "shelter", "garden", "swing", "trampo", "terraces", "loading"];
 function imgCounts(p) { try { if (!isLive(p)) return null; const im = curImg(p); return im && im.counts ? im.counts : null; } catch (e) { return null; } }
+// quantities typed by the city win over the counted or measured ones, per version (or per street for examples)
+function qKey(p, idx) { try { const im = isLive(p) ? curImg(p) : null; return (im ? "v" + im.v : "s") + "-" + idx; } catch (e) { return "s-" + idx; } }
+function qOvOf(p, idx) { p.qOv = p.qOv || {}; return p.qOv[qKey(p, idx)] || {}; }
 function rows(idx) {
   return ITEMS.map(it => {
     const price = S.prices[it.id][idx];
@@ -3630,9 +3641,10 @@ function rows(idx) {
     const typeOk = !it.types || it.types.includes(S.type);
     const available = price !== null && !blocked && typeOk;
     const cnt = imgCounts(S), fromImg = !!(cnt && available && COUNTED.includes(it.id));
-    const qty = available ? (fromImg ? cnt[it.id] : it.qty(S.len, S.wid)[idx]) : 0;
+    const auto = available ? (fromImg ? cnt[it.id] : it.qty(S.len, S.wid)[idx]) : 0;
+    const ov = qOvOf(S, idx)[it.id], qty = available && ov != null ? ov : auto;
     const active = available && S.on[it.id];
-    return { it, price, blocked, available, qty, active, typeOk, fromImg, sub: active ? qty * price : 0 };
+    return { it, price, blocked, available, qty, active, typeOk, fromImg: fromImg && ov == null, qEdited: ov != null && ov !== auto, sub: active ? qty * price : 0 };
   });
 }
 const total = (idx) => rows(idx).reduce((s, r) => s + r.sub, 0);
@@ -3814,7 +3826,7 @@ function renderProject(L) {
   const rs = rows(idx), sum = rs.reduce((s, r) => s + r.sub, 0);
   $("price-rows").innerHTML = rs.filter(r => r.typeOk).map(r => {
     const name = L.items[r.it.id][idx] || L.items[r.it.id][1];
-    const qty = r.blocked ? L.needsRoad : r.price === null ? L.onlyPerm : r.active ? `${num(r.qty)} ${L.unit[r.it.unit]}${r.fromImg ? `<span class="fromimg">${L.fromImg}</span>` : ""}` : L.notIncluded;
+    const qty = r.blocked ? L.needsRoad : r.price === null ? L.onlyPerm : r.active ? `<span class="qcell"><input class="price qty" id="qty-${r.it.id}" data-qty="${r.it.id}" type="number" min="0" step="1" inputmode="numeric" value="${r.qty}" aria-label="${L.thQty || "Quantity"}: ${name}"${r.qEdited ? ' style="border:2px solid var(--ink)"' : ""}><span class="qunit">${L.unit[r.it.unit]}</span></span>${r.fromImg ? `<span class="fromimg">${L.fromImg}</span>` : ""}` : L.notIncluded;
     const custom = r.price !== null && (p.overrides[r.it.id] || [])[idx] != null;
     const input = r.price === null ? "–" : `<input class="price" id="price-${r.it.id}" data-price="${r.it.id}" type="number" min="0" step="10" inputmode="numeric" value="${r.price}" aria-label="${L.thUnit}: ${name}"${custom ? ' style="border:2px solid var(--ink)"' : ""}>`;
     return `<tr class="${r.active ? "" : "off"}"><td><input type="checkbox" id="item-${r.it.id}" data-item="${r.it.id}" aria-label="${name}" ${p.on[r.it.id] && r.available ? "checked" : ""} ${r.available ? "" : "disabled"}></td><th scope="row">${name}</th><td class="num">${qty}</td><td class="num">${input}</td><td class="num">${r.active ? eur(r.sub) : "–"}</td></tr>`;
@@ -4019,7 +4031,12 @@ document.addEventListener("input", (e) => {
 });
 document.addEventListener("change", (e) => {
   const el = e.target, p = cur();
-  if (el.dataset.price) {
+  if (el.dataset.qty) {
+    const k = el.dataset.qty, i = p.scen === "perm" ? 1 : 0, v = Math.max(0, Math.round(+el.value || 0));
+    p.qOv = p.qOv || {}; const key = qKey(p, i); p.qOv[key] = p.qOv[key] || {}; p.qOv[key][k] = v;
+    rerender(el.id);
+  }
+  else if (el.dataset.price) {
     const k = el.dataset.price, i = p.scen === "perm" ? 1 : 0, v = Math.max(0, +el.value || 0);
     p.overrides[k] = p.overrides[k] || [null, null];
     p.overrides[k][i] = v === CITY_PRICES[k][i] ? null : v;
@@ -4117,7 +4134,7 @@ const DB = {
   async put(rec) { const db = await this.open(); return new Promise((ok, bad) => { const t = db.transaction("streets", "readwrite"); t.objectStore("streets").put(rec); t.oncomplete = ok; t.onerror = () => bad(t.error); }); },
   async all() { const db = await this.open(); return new Promise((ok, bad) => { const r = db.transaction("streets").objectStore("streets").getAll(); r.onsuccess = () => ok(r.result || []); r.onerror = () => bad(r.error); }); },
 };
-const KEEP = ["vMax", "notes", "own", "ownCost", "approval", "sel", "chorus", "id", "name", "area", "status", "updated", "version", "people", "comments", "like", "dislike", "idea", "shared", "type", "transit", "park", "len", "wid", "scen", "on", "overrides", "edits", "photo", "photoName", "facts", "img", "paint", "ratio", "chorusUrl", "summary", "themes", "pins", "created"];
+const KEEP = ["qOv", "vMax", "notes", "own", "ownCost", "approval", "sel", "chorus", "id", "name", "area", "status", "updated", "version", "people", "comments", "like", "dislike", "idea", "shared", "type", "transit", "park", "len", "wid", "scen", "on", "overrides", "edits", "photo", "photoName", "facts", "img", "paint", "ratio", "chorusUrl", "summary", "themes", "pins", "created"];
 function persist(p) {
   if (!isLive(p)) return;
   const rec = {}; KEEP.forEach(k => { if (p[k] !== undefined) rec[k] = p[k]; });
@@ -4404,7 +4421,7 @@ document.addEventListener("submit", (e) => {
   if (p && p.photo && !p.img && !p.sample && !p.own) startLive(p);
 });
 document.addEventListener("input", (e) => { if (["len", "wid", "transit"].includes(e.target.id)) { const p = cur(); if (isLive(p)) persist(p); } });
-document.addEventListener("change", (e) => { const p = cur(); if (isLive(p) && (e.target.dataset.price || e.target.dataset.item)) persist(p); });
+document.addEventListener("change", (e) => { const p = cur(); if (isLive(p) && (e.target.dataset.price || e.target.dataset.item || e.target.dataset.qty)) persist(p); });
 
 addPascal();
 loadSaved();
@@ -5300,6 +5317,35 @@ document.addEventListener("click", (e) => {
   persist(p); render();
   const d = $("p-ver-n"); if (d) { const h = $("p-title"); if (h) { h.setAttribute("tabindex", "-1"); h.focus(); } }
 }, true);
+
+/* ── Rename a street after it was started (Jess, 21 Dec) ── */
+const RX = { it: { ren: "Rinomina", lab: "Nome della strada", save: "Salva", cancel: "Annulla", empty: "Scrivi un nome." }, en: { ren: "Rename", lab: "Street name", save: "Save", cancel: "Cancel", empty: "Write a name." } };
+const rx = () => RX[state.lang] || RX.en;
+const _renderProject11 = renderProject;
+renderProject = function (L) {
+  _renderProject11(L);
+  const p = cur(), X = rx(), on = state.renaming === p.id;
+  $("p-rename").textContent = X.ren; $("p-rename").setAttribute("aria-label", X.ren + ": " + p.name);
+  $("rename-lab").textContent = X.lab; $("rename-save").textContent = X.save; $("rename-cancel").textContent = X.cancel;
+  $("p-title").hidden = on; $("p-rename").hidden = on; $("rename-form").hidden = !on;
+};
+document.addEventListener("click", (e) => {
+  if (state.view !== "project") return;
+  const b = e.target.closest("#p-rename,#rename-cancel"); if (!b) return;
+  const p = cur();
+  if (b.id === "p-rename") { state.renaming = p.id; render(); const i = $("rename-input"); i.value = p.name; i.focus(); i.select(); }
+  else { state.renaming = null; render(); $("p-rename").focus(); }
+});
+document.addEventListener("submit", (e) => {
+  if (e.target.id !== "rename-form") return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  const p = cur(), v = $("rename-input").value.trim().replace(/\s+/g, " ").slice(0, 80);
+  if (!v) { $("rename-input").setAttribute("aria-invalid", "true"); $("rename-input").placeholder = rx().empty; $("rename-input").focus(); return; }
+  p.name = v; p.updated = today(); state.renaming = null;
+  if (isLive(p)) persist(p);
+  render(); $("p-title").setAttribute("tabindex", "-1"); $("p-title").focus();
+}, true);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && state.renaming) { state.renaming = null; render(); const r = $("p-rename"); if (r) r.focus(); } });
 
 route();
 

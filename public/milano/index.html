@@ -372,6 +372,7 @@ footer .note-f { font-size: 12.8px; color: rgba(255,255,255,.65); text-align: ce
 .pin.like{background:#FCEB5B;color:#2A1744}.pin.dislike{background:#FD5A46;color:#2A1744}.pin.idea{background:#6B4E8E;color:#fff}
 .used{font-size:12px;font-weight:700;color:#2A1744;background:#DCE6FB;border-radius:3px;padding:1px 6px}
 .cfilter{display:flex;flex-wrap:wrap;gap:8px}
+#new-school,#new-reg,#new-comm{align-self:stretch;height:auto;display:flex;flex-direction:column;justify-content:flex-start}
 .fb .dot{width:9px;height:9px;border-radius:50%;background:#2A1744;flex:none}
 .fb.on .dot{animation:fbpulse 1.6s ease-in-out infinite}
 .fb.off .dot{background:transparent;border:1.5px solid #fff}
@@ -3181,7 +3182,7 @@ const T = {
     typeTitle: "Tipo di strada", rulesLabel: "Regole usate per l'immagine", rulesFrom: "Scelto nella prima pagina, quando la strada è stata creata.",
     rules: { school: ["Strada chiusa davanti al cancello della scuola, 4 m liberi all'ingresso", "Giochi vari, altalena, tronchi, ping-pong", "Murale su una parete e orto di comunità"], reg: ["Strada chiusa al traffico, accessi ai garage liberi", "Più verde e piccoli salotti all'aperto", "Pittura a terra più calma, ping-pong"], comm: ["Un solo stallo di carico e scarico", "Dehors ben disegnati (parklet nella versione temporanea)", "Luci sospese, panchine non davanti alle vetrine"] },
     typeReg: "Strada residenziale", typeSchool: "Strada scolastica",
-    hintReg: "Da chiudere al traffico.", hintSchool: "Davanti a una scuola: il gioco è incluso.", typeComm: "Strada commerciale", hintComm: "Con negozi: carico e scarico, dehors.",
+    hintReg: "Chiusa al traffico e più tranquilla: più verde, panchine per i vicini, un po' di gioco. Garage e portoni restano accessibili.", hintSchool: "Chiusa davanti al cancello: giochi, altalena, murale, orto di comunità e ombra per chi aspetta.", typeComm: "Strada commerciale", hintComm: "I negozi restano serviti: una piazzola di carico e scarico, dehors o parklet, luci sospese. Vetrine sempre libere.",
     s1: "Visualizza", s2: "Parere dei residenti", s3: "Costi di questa strada", withChorus: "sull'immagine, anche a voce",
     chorusOff: "I residenti non hanno ancora visto questa strada.",
     chorusOffText: "I residenti commentano direttamente sull'immagine, anche a voce. Ricevono un link e un QR con l'immagine attuale, con il colore e il nome della città.",
@@ -3314,7 +3315,7 @@ const T = {
     typeTitle: "Type of street", rulesLabel: "Rules used for the image", rulesFrom: "Chosen on the first page, when the street was created.",
     rules: { school: ["Street closed at the school gate, 4 m kept free at the entrance", "Varied play, swing, logs, ping-pong", "A mural on one wall and a community garden"], reg: ["Closed to traffic, garage doors kept free", "More green and small outdoor living rooms", "Calmer ground paint, ping-pong"], comm: ["One loading bay only", "Well-designed terraces (parklets in the temporary version)", "String lights, benches not in front of shop windows"] },
     typeReg: "Residential street", typeSchool: "School street",
-    hintReg: "To be closed to traffic.", hintSchool: "In front of a school: play is included.", typeComm: "Commercial street", hintComm: "With shops: loading, outdoor seating.",
+    hintReg: "Closed to traffic and calmer: more green, benches for neighbours, a little play. Garages and front doors stay reachable.", hintSchool: "Closed at the school gate: play, a swing, a mural, a community garden and shade for those waiting.", typeComm: "Commercial street", hintComm: "Shops stay served: one loading bay, terraces or parklets, string lights. Shop windows always kept clear.",
     s1: "Visualize", s2: "Residents' feedback", s3: "Costs for this street", withChorus: "on the image, by voice too",
     chorusOff: "Residents haven't seen this street yet.",
     chorusOffText: "Residents comment right on the image, by voice too. They get a link and a QR code with the current image, in the city's colour and name.",

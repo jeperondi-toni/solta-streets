@@ -352,6 +352,7 @@ footer .note-f { font-size: 12.8px; color: rgba(255,255,255,.65); text-align: ce
 .fb{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:5px 12px 5px 10px;font-size:14px;font-weight:600;line-height:1.2}
 .fb.on{background:#FCEB5B;color:#2A1744}
 .fb.off{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6);font-weight:500}
+.fb-confirm{background:#fff;border:2px solid var(--ink,#111);border-radius:4px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;color:var(--ink,#111)}
 .fb .dot{width:9px;height:9px;border-radius:50%;background:#2A1744;flex:none}
 .fb.on .dot{animation:fbpulse 1.6s ease-in-out infinite}
 .fb.off .dot{background:transparent;border:1.5px solid #fff}
@@ -551,8 +552,9 @@ footer .note-f { font-size: 12.8px; color: rgba(255,255,255,.65); text-align: ce
               <button class="link" type="button" id="live-regen" style="color:var(--ink)"></button>
               <label class="link furn-up" id="own-tools" style="color:var(--ink)" hidden><span id="own-alt-label"></span><input id="own-alt" type="file" accept="image/jpeg,image/png,image/webp" class="sr"></label>
             </div>
-            <div class="inner" id="ai-edit" aria-labelledby="ai-title">
-              <h3 id="ai-title" data-i18n="aiTitle"></h3>
+            <div class="inner" id="ai-edit" style="padding:0;gap:0">
+              <button class="disclose" id="ai-toggle" type="button" aria-controls="ai-body" aria-expanded="false"><span id="ai-title" data-i18n="aiTitle"></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5 10 12.5 15 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <div id="ai-body" style="display:flex;flex-direction:column;gap:1rem;padding:0 1.25rem 1.25rem" hidden>
               <div class="opts gone" id="ai-quick-sample">
                 <button class="opt" type="button" data-quick="green" data-i18n="q1"></button>
                 <button class="opt" type="button" data-quick="noplay" data-i18n="q2"></button>
@@ -566,6 +568,7 @@ footer .note-f { font-size: 12.8px; color: rgba(255,255,255,.65); text-align: ce
               <div class="fieldrow"><label for="edit-text" data-i18n="editLabel"></label><textarea class="field" id="edit-text" data-i18n-ph="editPh"></textarea></div>
               <button class="btn sm" id="edit-apply" type="button"><span class="zz" aria-hidden="true"></span><span data-i18n="editApply"></span></button>
               <ul class="plain" id="edit-list" aria-live="polite" style="color:var(--ink)"></ul>
+              </div>
             </div>
             <p class="desc gone" id="desc-before"></p>
             <p class="desc gone" id="desc-after"></p>
@@ -3817,7 +3820,7 @@ const rerender = (id) => { render(); if (id && $(id)) $(id).focus(); };
 
 /* ── routing (plain #names) ── */
 function go(view, focusMain) {
-  state.view = view; state.editOpen = false; state.newNote = null; state.resetNote = false; state.shareOpen = false; state.copied = null; state.chorusStarted = false; state.listNote = "";
+  state.view = view; state.editOpen = false; state.newNote = null; state.resetNote = false; state.shareOpen = false; state.copied = null; state.chorusStarted = false; state.fbConfirm = false; state.listNote = "";
   render(); window.scrollTo(0, 0);
   if (focusMain) $("main").focus({ preventScroll: true });
 }
@@ -4666,20 +4669,20 @@ const CH_T = {
   it: {
     simConn: "Parere dei residenti · V{v}", simNote: "Dati di esempio: in questa demo la sessione è simulata.",
     link: "Link per i residenti", qr: "Codice QR per i residenti", copy: "Copia il link", openPanel: "Apri tutti i commenti",
-    live: "{n} residenti hanno partecipato · {c} commenti", waiting: "In attesa dei primi residenti…",
+    live: "{n} residenti hanno partecipato · {c} commenti", live1: "1 residente ha partecipato · {c} commenti", waiting: "In attesa dei primi residenti…",
     real: "Apri la raccolta vera con questa immagine", realNote: "Si apre Chorus, lo strumento di Solta per il parere: entri con il tuo account e apri la raccolta con V{v}.",
     realBusy: "Preparo l'immagine…", realOk: "La raccolta si è aperta in una nuova scheda con V{v}.", popup: "Il browser ha bloccato la nuova scheda.", popupTodo: "Consenti le finestre pop-up per questo sito e riprova.",
-    stop: "Chiudi la sessione simulata",
+    stop: "Scarta la sessione di feedback", stopQ: "Scartare la sessione? Il link smette di funzionare e i commenti di questa versione vengono cancellati.", stopYes: "Sì, scarta", stopNo: "Annulla", stopDone: "Sessione scartata. Puoi aprirne una nuova quando vuoi.",
     summary: "I residenti apprezzano lo spazio libero davanti all'ingresso e le sedute all'ombra. Molti chiedono più alberi e un orario chiaro per il carico e scarico. La preoccupazione principale è la perdita dei posti auto.",
     themes: [["Più alberi e ombra", "More trees and shade"], ["Spazio per giocare", "Room to play"], ["Posti auto", "Parking"], ["Carico e scarico", "Loading"]],
   },
   en: {
     simConn: "Residents' feedback · V{v}", simNote: "Sample data: in this demo the session is simulated.",
     link: "Link for residents", qr: "QR code for residents", copy: "Copy the link", openPanel: "Open all comments",
-    live: "{n} residents took part · {c} comments", waiting: "Waiting for the first residents…",
+    live: "{n} residents took part · {c} comments", live1: "1 resident took part · {c} comments", waiting: "Waiting for the first residents…",
     real: "Open the real feedback page with this image", realNote: "It opens Chorus, Solta's feedback tool: you log in with your account and open feedback on V{v}.",
     realBusy: "Preparing the image…", realOk: "The feedback page opened in a new tab with V{v}.", popup: "The browser blocked the new tab.", popupTodo: "Allow pop-up windows for this site and try again.",
-    stop: "Close the simulated session",
+    stop: "Discard the feedback session", stopQ: "Discard the session? The link stops working and this version's comments are deleted.", stopYes: "Yes, discard", stopNo: "Cancel", stopDone: "Session discarded. You can open a new one at any time.",
     summary: "Residents like the free space in front of the entrance and the shaded seating. Many ask for more trees and clear hours for loading. The main worry is losing parking spaces.",
   },
 };
@@ -4750,7 +4753,7 @@ function renderChorus(L, p) {
   const n = simCount(s);
   $("chorus-box").innerHTML = `<div class="inner" style="padding:1.5rem;color:var(--ink)">
     <span class="conn">${fill(X.simConn, { v: im.v })}</span>
-    <p style="font-weight:600" aria-live="polite">${n ? fill(X.live, { n, c: p.comments }) : X.waiting}</p>
+    <p style="font-weight:600" aria-live="polite">${n ? fill(n === 1 ? X.live1 : X.live, { n, c: p.comments }) : X.waiting}</p>
     <div class="chorus-share">
       <div class="fieldrow" style="flex:1 1 220px;min-width:0"><span class="label">${X.link}</span><div class="chorus-link" id="chorus-url">${esc(s.url)}</div>
         <div class="row"><button class="btn sm" type="button" id="chorus-copy"><span>${X.copy}</span></button><a class="link" style="color:var(--ink)" href="${CHORUS_BASE}/" target="_blank" rel="noopener noreferrer">${X.openPanel}<span class="sr"> ${L.chorusOpenNote}</span></a></div>
@@ -4759,7 +4762,8 @@ function renderChorus(L, p) {
     </div>
     <p class="caption muted">${X.simNote}</p>
     ${realBtn}
-    <button class="link" type="button" id="chorus-stop" style="color:var(--ink);font-size:14px;min-height:32px">${X.stop}</button>
+    ${state.fbConfirm ? `<div class="fb-confirm" role="alertdialog" aria-labelledby="fb-q"><p id="fb-q">${X.stopQ}</p><div class="row"><button class="btn sm" type="button" id="chorus-stop-yes">${X.stopYes}</button><button class="link" type="button" id="chorus-stop-no" style="color:var(--ink);min-height:44px">${X.stopNo}</button></div></div>`
+      : `<button class="link" type="button" id="chorus-stop" style="color:var(--ink);font-size:14px;min-height:44px">${X.stop}</button>`}
   </div>`;
 }
 
@@ -4773,7 +4777,9 @@ document.addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b || state.view !== "project") return;
   const p = cur(); if (!isLive(p)) return;
   if (b.id === "chorus-real") { e.stopImmediatePropagation(); openOnChorus(p); }
-  if (b.id === "chorus-stop") { e.stopImmediatePropagation(); const im = curImg(p); if (im && p.chorus) delete p.chorus[im.v]; p.people = p.comments = p.like = p.dislike = p.idea = 0; p.summary = null; p.themes = []; p.shared = false; persist(p); render(); }
+  if (b.id === "chorus-stop") { e.stopImmediatePropagation(); state.fbConfirm = true; render(); const y = $("chorus-stop-yes"); if (y) y.focus(); }
+  if (b.id === "chorus-stop-no") { e.stopImmediatePropagation(); state.fbConfirm = false; render(); const s2 = $("chorus-stop"); if (s2) s2.focus(); }
+  if (b.id === "chorus-stop-yes") { e.stopImmediatePropagation(); state.fbConfirm = false; const im = curImg(p); if (im && p.chorus) delete p.chorus[im.v]; p.people = p.comments = p.like = p.dislike = p.idea = 0; p.summary = null; p.themes = []; p.shared = false; if (p.status === "wait") p.status = "draft"; state.fbDone = ct().stopDone; persist(p); render(); }
 }, true);
 
 // residents keep arriving while the street page is open
@@ -4803,6 +4809,7 @@ renderProject = function (L) {
   _renderProject6(L);
   const p = cur(), chip = fbChip(p);
   $("p-fb").innerHTML = chip; $("p-bar-fb").innerHTML = chip;
+  if (state.fbDone) { const box = $("chorus-box"); if (box) box.insertAdjacentHTML("afterbegin", `<p class="small" role="status" style="color:var(--ink)">${state.fbDone}</p>`); state.fbDone = ""; }
   $("p-bar-name").textContent = p.name;
   const im = isLive(p) ? curImg(p) : null;
   $("p-bar-meta").textContent = [typeName(p, L), "V" + (im ? im.v : p.version)].join(" · ");
@@ -4813,6 +4820,14 @@ if ("IntersectionObserver" in window) {
     $("p-bar").classList.toggle("show", show); $("p-bar").setAttribute("aria-hidden", String(!show));
   })).observe($("p-head"));
 }
+
+/* ── "Edit the image with AI" folds away, like "Edit street details" (Jess, 21 Dec) ── */
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("#ai-toggle"); if (!b) return;
+  const open = b.getAttribute("aria-expanded") !== "true";
+  b.setAttribute("aria-expanded", String(open)); $("ai-body").hidden = !open;
+  if (open) { const t = $("edit-text"); if (t) t.focus(); }
+});
 
 route();
 

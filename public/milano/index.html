@@ -419,6 +419,8 @@ footer .note-f { font-size: 12.8px; color: rgba(255,255,255,.65); text-align: ce
 .extag{display:inline-block;vertical-align:middle;font:600 11px/1 var(--font-sans,Inter,sans-serif);letter-spacing:.08em;text-transform:uppercase;color:#55554F;border:1px solid #767670;border-radius:3px;padding:3px 6px;margin-left:6px}
 .rules-notes{margin:0;font-size:15px;line-height:1.45}
 #notes-row[hidden]{display:none}
+#vtabs .vtab{min-height:36px;min-width:52px;padding:6px 14px;justify-content:center;align-items:center}
+#vtabs .vtab b{font-size:15px}
 .fb .dot{width:9px;height:9px;border-radius:50%;background:#2A1744;flex:none}
 .fb.on .dot{animation:fbpulse 1.6s ease-in-out infinite}
 .fb.off .dot{background:transparent;border:1.5px solid #fff}
@@ -4325,7 +4327,7 @@ function renderLive(L, p) {
   // version tabs above the image
   $("vtabs").hidden = !all.length;
   $("vtabs").setAttribute("aria-label", X.versions);
-  $("vtabs").innerHTML = all.map(x => `<button type="button" class="vtab" data-v="${x.v}" aria-pressed="${!!(im && x.v === im.v)}"${isBusy(p) ? " disabled" : ""}><b>V${x.v}</b><span>${versionLabel(x.label)}</span></button>`).join("");
+  $("vtabs").innerHTML = all.map(x => `<button type="button" class="vtab" data-v="${x.v}" title="V${x.v} · ${esc(versionLabel(x.label))}" aria-pressed="${!!(im && x.v === im.v)}"${isBusy(p) ? " disabled" : ""}><b>V${x.v}</b><span class="sr"> · ${versionLabel(x.label)}</span></button>`).join("");
   // costs and the estimate follow the selected version
   if (im) {
     $("s3-title").textContent = fill(X.costsOf, { v: im.v, m: modeName(modeOfV(p, im)) });
@@ -5079,7 +5081,6 @@ renderProject = function (L) {
   $("p-ver").hidden = !im;
   if (im) { $("p-ver-n").textContent = "V" + im.v; $("p-ver-l").textContent = versionLabel(im.label); }
   $("p-verbar").hidden = all.length < 2;
-  if (all.length >= 2) $("vtabs").hidden = true; // the bar above the page replaces the small tabs
   $("p-verbar-in").innerHTML = `<span class="verbar-lab">${X.bar}</span>` + all.map(x => `<button type="button" class="vb" data-v="${x.v}" aria-pressed="${!!(im && x.v === im.v)}"${isBusy(p) ? " disabled" : ""}><b>V${x.v}</b><span>${versionLabel(x.label)}</span></button>`).join("");
   const key = im ? p.id + ":" + im.v : null;
   if (key && state.lastVer && state.lastVer !== key && state.lastVer.split(":")[0] === p.id) { const b = $("p-body"); b.classList.remove("vswap"); void b.offsetWidth; b.classList.add("vswap"); }

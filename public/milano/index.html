@@ -401,6 +401,20 @@ footer .note-f { font-size: 12.8px; color: rgba(255,255,255,.65); text-align: ce
 .costgate[hidden]{display:none}
 .costgate h3{margin:0;font-size:1.35rem}
 .costgate p{margin:0}
+.steps{list-style:none;margin:0 0 4px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:1px solid rgba(255,255,255,.35);border-radius:6px;overflow:hidden;max-width:58rem}
+.steps[hidden]{display:none}
+.steps li{display:flex;flex-direction:row;justify-content:flex-start;text-align:left;align-items:center;gap:10px;padding:10px 14px;border-right:1px solid rgba(255,255,255,.25);color:#fff;font-size:14px;line-height:1.25;min-width:0}
+.steps li:last-child{border-right:0}
+.steps .ic{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;border:1.5px solid rgba(255,255,255,.7)}
+.steps .done .ic{background:#DCE6FB;color:#2A1744;border-color:#DCE6FB}
+.steps .now{background:rgba(252,235,91,.16)}
+.steps .now .ic{background:#FCEB5B;color:#2A1744;border-color:#FCEB5B}
+.steps b{display:block;font-weight:600}
+.steps a{color:#fff}
+.steps .st{color:rgba(255,255,255,.8);font-size:13px}
+@media (max-width:720px){.steps{grid-template-columns:1fr 1fr}.steps li:nth-child(2){border-right:0}.steps li:nth-child(-n+2){border-bottom:1px solid rgba(255,255,255,.25)}}
+.genempty{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.apgate{background:#FBF6D3;border-left:6px solid #C9AE00;padding:12px 16px;border-radius:4px;color:#111;margin:0 0 1rem}
 .fb .dot{width:9px;height:9px;border-radius:50%;background:#2A1744;flex:none}
 .fb.on .dot{animation:fbpulse 1.6s ease-in-out infinite}
 .fb.off .dot{background:transparent;border:1.5px solid #fff}
@@ -571,6 +585,7 @@ footer .note-f { font-size: 12.8px; color: rgba(255,255,255,.65); text-align: ce
       <div class="wrap" style="display:flex;flex-direction:column;gap:14px">
         <p class="crumb"><a href="#streets" data-i18n="navStreets"></a> /</p>
         <div class="ptitle-row"><h1 id="p-title"></h1><div class="verbig" id="p-ver" hidden><span class="verbig-n" id="p-ver-n"></span><span class="verbig-l" id="p-ver-l"></span></div></div>
+        <ol class="steps" id="p-steps" hidden></ol>
         <div class="row"><span id="p-status"></span><span id="p-fb"></span><span style="color:rgba(255,255,255,.82);font-size:15px" id="p-meta"></span></div>
         <dl class="summarybar" id="p-summary" style="margin-top:1rem"></dl>
       </div>
@@ -578,7 +593,7 @@ footer .note-f { font-size: 12.8px; color: rgba(255,255,255,.65); text-align: ce
     <nav class="verbar" id="p-verbar" hidden><div class="wrap verbar-in" id="p-verbar-in"></div></nav>
     <div class="pbody" id="p-body"><div class="wrap stack">
 
-      <section class="box" aria-labelledby="s1-title">
+      <section class="box" aria-labelledby="s1-title" id="visualize">
         <div class="boxhead"><span class="secnum" aria-hidden="true">1</span><h2 id="s1-title" data-i18n="s1"></h2></div>
         <div class="two">
           <figure style="margin:0;display:flex;flex-direction:column;gap:10px">
@@ -3211,7 +3226,7 @@ const T = {
     photoErr: "Manca la foto della strada.", photoFix: "Carica una foto della strada, presa da dentro la strada.",
     nameErr: "Manca il nome della strada.", nameFix: "Scrivi il nome, per esempio «Via dei Ciliegi», per ritrovarla nell'elenco.",
     createBtn: "Crea la proposta",
-    typeTitle: "Tipo di strada", rulesLabel: "Regole usate per l'immagine", rulesFrom: "Scelto nella prima pagina, quando la strada è stata creata.",
+    typeTitle: "Tipo di strada", permIs: "Permanente:", rulesLabel: "Regole usate per l'immagine", rulesFrom: "Scelto nella prima pagina, quando la strada è stata creata.",
     rules: { school: ["Strada chiusa davanti al cancello della scuola, 4 m liberi all'ingresso", "Giochi vari, altalena, tronchi, ping-pong", "Murale su una parete e orto di comunità"], reg: ["Strada chiusa al traffico, accessi ai garage liberi", "Più verde e piccoli salotti all'aperto", "Pittura a terra più calma, ping-pong"], comm: ["Un solo stallo di carico e scarico", "Dehors ben disegnati (parklet nella versione temporanea)", "Luci sospese, panchine non davanti alle vetrine"] },
     typeReg: "Strada residenziale", typeSchool: "Strada scolastica",
     hintReg: "Chiusa al traffico e più tranquilla: più verde, panchine per i vicini, un po' di gioco. Garage e portoni restano accessibili.", hintSchool: "Chiusa davanti al cancello: giochi, altalena, murale, orto di comunità e ombra per chi aspetta.", typeComm: "Strada commerciale", hintComm: "I negozi restano serviti: una piazzola di carico e scarico, dehors o parklet, luci sospese. Vetrine sempre libere.",
@@ -3260,7 +3275,7 @@ const T = {
     onlyPerm: "solo nella versione permanente", needsRoad: "richiede la chiusura della carreggiata", notIncluded: "non incluso",
     unit: { pz: "pz", m2: "m²", set: "set", m: "m" },
     items: {
-      access: ["Fioriere mobili agli accessi", "Dissuasori fissi agli accessi"], seating: ["Panchine mobili", "Panchine fisse"],
+      access: ["Fioriere mobili agli accessi", "Aiuole agli accessi"], seating: ["Panchine mobili", "Panchine fisse"],
       trees: ["Alberi in vaso", "Alberi in piena terra"], surface: ["Pittura a terra (circa 40% della superficie)", "Pavimentazione pedonale"],
       depave: [null, "Depavimentazione e giardino della pioggia"], play: ["Giochi dipinti ed elementi mobili", "Elementi gioco fissi"],
       bikes: ["Rastrelliere per biciclette", "Rastrelliere per biciclette"],
@@ -3344,7 +3359,7 @@ const T = {
     photoErr: "The street photo is missing.", photoFix: "Upload a photo of the street, taken from inside the street.",
     nameErr: "The street name is missing.", nameFix: "Type the name, for example \"Via dei Ciliegi\", so you can find it in the list.",
     createBtn: "Create the proposal",
-    typeTitle: "Type of street", rulesLabel: "Rules used for the image", rulesFrom: "Chosen on the first page, when the street was created.",
+    typeTitle: "Type of street", permIs: "Permanent:", rulesLabel: "Rules used for the image", rulesFrom: "Chosen on the first page, when the street was created.",
     rules: { school: ["Street closed at the school gate, 4 m kept free at the entrance", "Varied play, swing, logs, ping-pong", "A mural on one wall and a community garden"], reg: ["Closed to traffic, garage doors kept free", "More green and small outdoor living rooms", "Calmer ground paint, ping-pong"], comm: ["One loading bay only", "Well-designed terraces (parklets in the temporary version)", "String lights, benches not in front of shop windows"] },
     typeReg: "Residential street", typeSchool: "School street",
     hintReg: "Closed to traffic and calmer: more green, benches for neighbours, a little play. Garages and front doors stay reachable.", hintSchool: "Closed at the school gate: play, a swing, a mural, a community garden and shade for those waiting.", typeComm: "Commercial street", hintComm: "Shops stay served: one loading bay, terraces or parklets, string lights. Shop windows always kept clear.",
@@ -3393,7 +3408,7 @@ const T = {
     onlyPerm: "permanent version only", needsRoad: "needs the carriageway closed", notIncluded: "not included",
     unit: { pz: "pcs", m2: "m²", set: "sets", m: "m" },
     items: {
-      access: ["Mobile planters at the entrances", "Fixed bollards at the entrances"], seating: ["Movable benches", "Fixed benches"],
+      access: ["Mobile planters at the entrances", "Planted beds at the entrances"], seating: ["Movable benches", "Fixed benches"],
       trees: ["Trees in planters", "Trees planted in the ground"], surface: ["Ground paint (about 40% of the surface)", "Pedestrian paving"],
       depave: [null, "Depaving and rain garden"], play: ["Painted games and mobile elements", "Fixed play elements"],
       bikes: ["Bike racks", "Bike racks"],
@@ -3791,7 +3806,7 @@ function renderFiles(L) {
   $("list-rows").innerHTML = ITEMS.map(it => {
     const own = PROJECTS.filter(q => (q.overrides[it.id] || []).some(v => v != null)).map(q => esc(q.name));
     const cell = (i) => CITY_PRICES[it.id][i] === null ? "–" : `<input class="list-price" type="number" min="0" step="10" inputmode="numeric" id="cp-${it.id}-${i}" data-cityprice="${it.id}" data-idx="${i}" value="${CITY_PRICES[it.id][i]}" aria-label="${(i ? L.thPerm : L.thTemp)}: ${L.items[it.id][i] || L.items[it.id][1]}">`;
-    return `<tr><th scope="row" style="font-weight:400">${L.items[it.id][0] || L.items[it.id][1]}<div class="small muted">${L.items[it.id][1]}</div></th><td>${L.unit[it.unit]}</td><td class="num">${cell(0)}</td><td class="num">${cell(1)}</td></tr>`;
+    return `<tr><th scope="row" style="font-weight:400">${L.items[it.id][0] || L.items[it.id][1]}${L.items[it.id][0] && L.items[it.id][1] !== L.items[it.id][0] ? `<div class="small muted">${L.permIs} ${L.items[it.id][1]}</div>` : ""}</th><td>${L.unit[it.unit]}</td><td class="num">${cell(0)}</td><td class="num">${cell(1)}</td></tr>`;
   }).join("");
   $("list-note").innerHTML = state.listNote ? `<p class="small">${state.listNote}</p>` : "";
   const sel = $("file-filter");
@@ -4012,9 +4027,9 @@ const LT = {
   it: {
     busyRead: "Lettura della foto…", busyR: "Creazione della proposta {m}: passo {s} di {n}…", busyEdit: "Modifica in corso…", busyNote: "Ci vuole circa un minuto, un po' di più per le strade scolastiche.",
     paintTitle: "Pittura a terra", paintDots: "Pois", paintFields: "Campiture", paintStripes: "Geometrie",
-    regen: "Genera di nuovo", download: "Scarica l'immagine", capLive: "Proposta generata dall'IA dalla foto caricata, con le regole di Piazze Aperte. Da verificare con i tecnici.",
+    regen: "Genera una nuova versione", download: "Scarica l'immagine", capLive: "Proposta generata dall'IA dalla foto caricata, con le regole di Piazze Aperte. Da verificare con i tecnici.",
     descLiveTemp: "Proposta temporanea: pittura a terra, grandi vasi con alberi, ping-pong, panchine e rastrelliere, tutto appoggiato sulla strada di oggi.",
-    descLivePerm: "Proposta permanente: pavimentazione in pietra chiara, aiuole e alberi in terra, dissuasori neri, ping-pong e panchine fissi.",
+    descLivePerm: "Proposta permanente: pavimentazione in pietra chiara, aiuole e alberi in terra, ping-pong e panchine fissi.",
     vOwn: "progetto caricato dal Comune{n}", vRender: "{m}, dalla foto caricata", vPaint: "{m}, pittura: {p}", vEdit: "modifica: “{t}”", vFb: "dal parere dei residenti su V{f}",
     errNet: "Il server non risponde.", errNetTodo: "Controlla la connessione e riprova.",
     errSrv: "La generazione dell'immagine non è riuscita.", errSrvTodo: "Riprova tra un momento. Se succede ancora, scrivi a hello@solta.city con il dettaglio qui sotto.",
@@ -4033,9 +4048,9 @@ const LT = {
   en: {
     busyRead: "Reading the photo…", busyR: "Making the {m} proposal: step {s} of {n}…", busyEdit: "Editing…", busyNote: "It takes about a minute, a bit more for school streets.",
     paintTitle: "Ground paint", paintDots: "Dots", paintFields: "Colour fields", paintStripes: "Geometric",
-    regen: "Generate again", download: "Download the image", capLive: "AI proposal generated from the uploaded photo, with Piazze Aperte rules. To be checked by the technical team.",
+    regen: "Generate a new version", download: "Download the image", capLive: "AI proposal generated from the uploaded photo, with Piazze Aperte rules. To be checked by the technical team.",
     descLiveTemp: "Temporary proposal: ground paint, large planters with trees, ping-pong, benches and bike racks, all resting on today's street.",
-    descLivePerm: "Permanent proposal: pale stone paving, beds and trees in the ground, black bollards, fixed ping-pong and benches.",
+    descLivePerm: "Permanent proposal: pale stone paving, beds and trees in the ground, fixed ping-pong and benches.",
     vOwn: "project uploaded by the city{n}", vRender: "{m}, from the uploaded photo", vPaint: "{m}, paint: {p}", vEdit: "edit: “{t}”", vFb: "from residents' feedback on V{f}",
     errNet: "The server is not answering.", errNetTodo: "Check the connection and try again.",
     errSrv: "The image could not be generated.", errSrvTodo: "Try again in a moment. If it happens again, write to hello@solta.city with the detail below.",
@@ -4336,7 +4351,6 @@ document.addEventListener("click", (e) => {
     stop(); const m = b.dataset.val, last = imgsOf(p, m).slice(-1)[0];
     if (last) selectV(p, last); else { p.scen = m; p.sel = null; }
     persist(p); render(); b.focus();
-    if (!last && !isBusy(p)) generate(p, m);
     return;
   }
   if (b.dataset.v) { stop(); const x = allVersions(p).find(y => y.v === +b.dataset.v); if (x) { selectV(p, x); persist(p); render(); const again = document.querySelector(`#vtabs [data-v="${x.v}"]`); if (again) again.focus(); } return; }
@@ -4404,14 +4418,6 @@ const FURN = [
     it: ["Rastrelliera ad archetto", "Acciaio zincato grigio, a U rovesciata, in fila da 5–6."],
     en: ["Hoop bike rack", "Galvanised grey steel, inverted U, in a row of 5–6."],
     svg: D(`${[30, 58, 86, 114].map(x => `<path d="M${x} 78V46a8 8 0 0 1 16 0v32" fill="none" stroke="#8b8f8c" stroke-width="4"/>`).join("")}`) },
-  { id: "posts", use: "temp", seen: "Piazze Aperte",
-    it: ["Delineatore flessibile", "Bianco con bande rifrangenti rosse, su base nera, circa 1 m l'uno dall'altro."],
-    en: ["Flexible traffic post", "White with red reflective bands, on a black base, about 1 m apart."],
-    svg: D(`${[50, 80, 110].map(x => `<rect x="${x - 4}" y="34" width="8" height="42" rx="4" fill="#fff" stroke="#c9c9c2"/><rect x="${x - 4}" y="40" width="8" height="5" fill="#fd5a46"/><rect x="${x - 4}" y="50" width="8" height="5" fill="#fd5a46"/><rect x="${x - 8}" y="74" width="16" height="4" fill="#2b2b2b"/>`).join("")}`) },
-  { id: "bollard", use: "perm", seen: "Piazza Dergano",
-    it: ["Dissuasore in ghisa", "Tondo, nero, alto circa 70 cm, ogni 1,5 m; uno removibile per i mezzi di soccorso."],
-    en: ["Cast-iron bollard", "Round, black, about 70 cm high, every 1.5 m; one removable for emergency vehicles."],
-    svg: D(`${[48, 80, 112].map(x => `<rect x="${x - 5}" y="44" width="10" height="34" rx="3" fill="#2b2b2b"/><circle cx="${x}" cy="44" r="6" fill="#3c3c3a"/>`).join("")}`) },
   { id: "paint", use: "temp", seen: "Piazza Dergano, Via Spoleto, piazza a strisce",
     it: ["Pittura a terra", "Vernice stradale opaca sull'asfalto, da cordolo a cordolo, in tre stili: pois, campiture, geometrie. I marciapiedi non si dipingono."],
     en: ["Ground paint", "Matte road paint on the asphalt, kerb to kerb, in three styles: dots, colour fields, geometric. Sidewalks are never painted."],
@@ -5085,6 +5091,56 @@ renderProject = function (L) {
 document.addEventListener("click", (e) => {
   const b = e.target.closest("#est-go"); if (!b || state.view !== "project") return;
   const p = cur(); estimateCosts(p, curImg(p));
+});
+
+/* ── The process as steps per version, an explicit "generate" for an empty scenario, approval after costs (Jess, 21 Dec: UX audit P0/P1) ── */
+const SX = {
+  it: { vis: "Visualizza", fb: "Parere", cost: "Costi", ap: "Approvazione", done: "fatto", open: "in corso", opt: "facoltativo", todo: "da fare", next: "prossimo passo",
+        genT: "Questa versione non c'è ancora", genB: "Genera la versione {m}", genN: "Ci vogliono 1–2 minuti.",
+        apGate: "Prima stima i costi di V{v}: l'approvazione parte dalla versione con la sua stima." },
+  en: { vis: "Visualize", fb: "Feedback", cost: "Costs", ap: "Approval", done: "done", open: "in progress", opt: "optional", todo: "to do", next: "next step",
+        genT: "This version doesn't exist yet", genB: "Generate the {m} version", genN: "It takes 1–2 minutes.",
+        apGate: "Estimate the costs of V{v} first: approval starts from the version with its estimate." },
+};
+const sx = () => SX[state.lang] || SX.en;
+const _renderProject9 = renderProject;
+renderProject = function (L) {
+  _renderProject9(L);
+  const p = cur(), X = sx(), live = isLive(p) && !p.own, im = live ? curImg(p) : null;
+  const ol = $("p-steps");
+  ol.hidden = !live;
+  if (live) {
+    const s = im && simOf(p, im), n = s ? simCount(s) : 0;
+    const ap = apOf(p), apDone = ap.every(a => a.s === "ok");
+    const st = [
+      { k: "vis", go: "visualize", d: !!im, txt: im ? X.done : X.todo },
+      { k: "fb", go: "residents", d: n >= 8, txt: s ? X.open + (n ? " · " + n : "") : X.opt },
+      { k: "cost", go: "costs", d: !!(im && im.est), txt: im && im.est ? X.done : X.todo },
+      { k: "ap", go: "approval", d: apDone, txt: apDone ? X.done : X.todo },
+    ];
+    // next step: the first one not done (feedback is optional, so it is skipped once costs are asked for)
+    let nx = st.findIndex((x, i) => !x.d && !(i === 1 && im && im.est));
+    ol.innerHTML = st.map((x, i) => `<li class="${x.d ? "done" : ""}${i === nx ? " now" : ""}"${i === nx ? ' aria-current="step"' : ""}><span class="ic" aria-hidden="true">${x.d ? "✓" : i + 1}</span><span><b><a href="#${x.go}" data-goto="${x.go}">${X[x.k]}</a></b><span class="st">${x.d ? X.done : x.txt}${i === nx ? " · " + X.next : ""}</span></span></li>`).join("");
+  }
+  // a scenario with no image yet: say so and offer to generate, never start on its own
+  if (live && !im && !isBusy(p)) {
+    const ov = $("busy-ov"); ov.hidden = false;
+    ov.innerHTML = `<div class="genempty"><b>${X.genT}</b><button class="btn sm" type="button" id="gen-scen"><span class="zz" aria-hidden="true"></span><span>${fill(X.genB, { m: modeName(p.scen).toLowerCase() })}</span></button><span>${X.genN}</span></div>`;
+  }
+  // approval only once the version has its cost estimate
+  const apSec = $("approval"), old = $("ap-gate"); if (old) old.remove();
+  if (apSec) {
+    const gate = live && im && !im.est;
+    apSec.querySelectorAll("button").forEach(b => { if (b.id !== "ap-reset") b.disabled = !!gate || b.disabled; });
+    if (gate) { const h = apSec.querySelector("h2"); if (h) h.insertAdjacentHTML("afterend", `<p class="apgate" id="ap-gate">${fill(X.apGate, { v: im.v })}</p>`); }
+  }
+};
+document.addEventListener("click", (e) => {
+  if (state.view !== "project") return;
+  const g = e.target.closest("[data-goto]");
+  if (g) { e.preventDefault(); const t = $(g.dataset.goto); if (t) { t.scrollIntoView({ block: "start" }); t.setAttribute("tabindex", "-1"); t.focus({ preventScroll: true }); } return; }
+  const b = e.target.closest("#gen-scen"); if (!b) return;
+  const p = cur(); if (!isBusy(p)) generate(p, p.scen);
 });
 
 route();

@@ -422,6 +422,22 @@ footer .note-f { font-size: 12.8px; color: rgba(255,255,255,.65); text-align: ce
 #vtabs .vtab{min-height:36px;min-width:52px;padding:6px 14px;justify-content:center;align-items:center}
 #vtabs .vtab b{font-size:15px}
 #live-regen{display:none!important}
+.fbrow2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:1.5rem;margin-top:1.5rem;align-items:start}
+.fbrow2:has(> :not([hidden])){}
+@media (max-width:900px){.fbrow2{grid-template-columns:1fr}}
+.fbpins{gap:.75rem!important}
+.fbpins[hidden]{display:none}
+.pinimg{position:relative;border-radius:6px;overflow:hidden;line-height:0}
+.pinimg img{width:100%;height:auto;display:block}
+.pinimg .pin{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;font-size:15px;border:2px solid #fff;box-shadow:0 0 0 1px #2A1744,0 2px 6px rgba(0,0,0,.35);cursor:default}
+.pinlegend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--ink,#111);align-items:center}
+.pinlegend span{display:inline-flex;gap:6px;align-items:center}
+.ctoggle{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;background:transparent;border:0;padding:0;font:inherit;color:var(--ink,#111);cursor:pointer;min-height:44px;text-align:left}
+.ctoggle h3{margin:0}
+.ctoggle svg{width:20px;height:20px;flex:none;transition:transform .2s}
+.ctoggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+.cactions{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+.qr .link{display:inline-block;margin-top:4px}
 .fb .dot{width:9px;height:9px;border-radius:50%;background:#2A1744;flex:none}
 .fb.on .dot{animation:fbpulse 1.6s ease-in-out infinite}
 .fb.off .dot{background:transparent;border:1.5px solid #fff}
@@ -698,6 +714,7 @@ footer .note-f { font-size: 12.8px; color: rgba(255,255,255,.65); text-align: ce
             </div>
           </div>
         </div>
+        <div class="fbrow2" id="fb-row2"><div class="inner fbpins" id="fb-pins" hidden></div></div>
         <div class="inner fbcomments" id="fb-comments" hidden></div>
       </section>
 
@@ -4763,7 +4780,7 @@ const CH_T = {
     simConn: "Parere dei residenti · V{v}", simNote: "Dati di esempio: in questa demo la sessione è simulata.",
     link: "Link per i residenti", qr: "Codice QR per i residenti", copy: "Copia il link", openPanel: "Apri tutti i commenti",
     live: "{n} residenti hanno partecipato · {c} commenti", live1: "1 residente ha partecipato · {c} commenti", waiting: "In attesa dei primi residenti…",
-    real: "Apri la raccolta vera con questa immagine", realNote: "Si apre Chorus, lo strumento di Solta per il parere: entri con il tuo account e apri la raccolta con V{v}.",
+    real: "Apri la sessione di feedback completa", realNote: "Si apre Chorus, lo strumento di Solta per il parere: entri con il tuo account e apri la raccolta con V{v}.",
     realBusy: "Preparo l'immagine…", realOk: "La raccolta si è aperta in una nuova scheda con V{v}.", popup: "Il browser ha bloccato la nuova scheda.", popupTodo: "Consenti le finestre pop-up per questo sito e riprova.",
     stop: "Scarta la sessione di feedback", stopQ: "Scartare la sessione? Il link smette di funzionare e i commenti di questa versione vengono cancellati.", stopYes: "Sì, scarta", stopNo: "Annulla", stopDone: "Sessione scartata. Puoi aprirne una nuova quando vuoi.",
     summary: "I residenti apprezzano lo spazio libero davanti all'ingresso e le sedute all'ombra. Molti chiedono più alberi e un orario chiaro per il carico e scarico. La preoccupazione principale è la perdita dei posti auto.",
@@ -4773,7 +4790,7 @@ const CH_T = {
     simConn: "Residents' feedback · V{v}", simNote: "Sample data: in this demo the session is simulated.",
     link: "Link for residents", qr: "QR code for residents", copy: "Copy the link", openPanel: "Open all comments",
     live: "{n} residents took part · {c} comments", live1: "1 resident took part · {c} comments", waiting: "Waiting for the first residents…",
-    real: "Open the real feedback page with this image", realNote: "It opens Chorus, Solta's feedback tool: you log in with your account and open feedback on V{v}.",
+    real: "Open the complete feedback session", realNote: "It opens Chorus, Solta's feedback tool: you log in with your account and open feedback on V{v}.",
     realBusy: "Preparing the image…", realOk: "The feedback page opened in a new tab with V{v}.", popup: "The browser blocked the new tab.", popupTodo: "Allow pop-up windows for this site and try again.",
     stop: "Discard the feedback session", stopQ: "Discard the session? The link stops working and this version's comments are deleted.", stopYes: "Yes, discard", stopNo: "Cancel", stopDone: "Session discarded. You can open a new one at any time.",
     summary: "Residents like the free space in front of the entrance and the shaded seating. Many ask for more trees and clear hours for loading. The main worry is losing parking spaces.",
@@ -4849,9 +4866,9 @@ function renderChorus(L, p) {
     <p style="font-weight:600" aria-live="polite">${n ? fill(n === 1 ? X.live1 : X.live, { n, c: p.comments }) : X.waiting}</p>
     <div class="chorus-share">
       <div class="fieldrow" style="flex:1 1 220px;min-width:0"><span class="label">${X.link}</span><div class="chorus-link" id="chorus-url">${esc(s.url)}</div>
-        <div class="row"><button class="btn sm" type="button" id="chorus-copy"><span>${X.copy}</span></button><a class="link" style="color:var(--ink)" href="${CHORUS_BASE}/" target="_blank" rel="noopener noreferrer">${X.openPanel}<span class="sr"> ${L.chorusOpenNote}</span></a></div>
+        <div class="row"><button class="btn sm" type="button" id="chorus-copy"><span>${X.copy}</span></button></div>
         <p class="small muted" role="status">${state.copied === true ? L.chorusCopied : state.copied === false ? L.chorusCopyFail : ""}</p></div>
-      <figure class="qr" style="margin:0"><div role="img" aria-label="${X.qr}">${qrSvg(s.url)}</div><figcaption class="caption muted">${X.qr}</figcaption></figure>
+      <figure class="qr" style="margin:0"><div role="img" aria-label="${X.qr}">${qrSvg(s.url)}</div><figcaption class="caption muted">${X.qr}</figcaption><a class="link small" id="qr-dl" href="data:image/svg+xml;charset=utf-8,${encodeURIComponent(qrSvg(s.url))}" download="${esc(p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"))}-v${im.v}-qr.svg" style="color:var(--ink)">${QX().dl}</a></figure>
     </div>
     <p class="caption muted">${X.simNote}</p>
     ${realBtn}
@@ -5039,7 +5056,7 @@ renderProject = function (L) {
   _renderProject7(L);
   const p = cur(); if (!isLive(p)) { ["fb-next", "origin-card", "fb-comments"].forEach(id => { $(id).hidden = true; }); return; }
   const im = curImg(p);
-  renderFbNext(p, im); renderOrigin(p, im); renderComments(p, im);
+  renderFbNext(p, im); renderOrigin(p, im); renderComments2(p, im); renderPins(p, im);
 };
 
 document.addEventListener("click", (e) => {
@@ -5050,7 +5067,7 @@ document.addEventListener("click", (e) => {
   if (b.id === "fb-gen") { e.preventDefault(); genFromFeedback(p); return; }
   if (b.dataset.cf) { state.cFilter = b.dataset.cf; state.cAll = false; render(); const again = document.querySelector(`[data-cf="${b.dataset.cf}"]`); if (again) again.focus(); return; }
   if (b.id === "c-all") { state.cAll = true; render(); return; }
-  if (b.id === "origin-see") { e.preventDefault(); const c = $("fb-comments"); if (c && !c.hidden) { c.scrollIntoView({ block: "start" }); c.setAttribute("tabindex", "-1"); c.focus({ preventScroll: true }); } }
+  if (b.id === "origin-see") { e.preventDefault(); state.cOpen = true; render(); const c = $("fb-comments"); if (c && !c.hidden) { c.scrollIntoView({ block: "start" }); c.setAttribute("tabindex", "-1"); c.focus({ preventScroll: true }); } }
 });
 
 /* ── Versions as almost separate pages; feedback starts empty on a new version; costs only on request (Jess, 21 Dec) ── */
@@ -5151,6 +5168,72 @@ document.addEventListener("click", (e) => {
   if (g) { e.preventDefault(); const t = $(g.dataset.goto); if (t) { t.scrollIntoView({ block: "start" }); t.setAttribute("tabindex", "-1"); t.focus({ preventScroll: true }); } return; }
   const b = e.target.closest("#gen-scen"); if (!b) return;
   const p = cur(); if (!isBusy(p)) generate(p, p.scen);
+});
+
+/* ── Section 2 rearranged (Jess, 21 Dec): QR download, residents' marks on the image, comments that fold,
+   download the comments, "Open all comments" next to the comments. ── */
+const QXT = {
+  it: { dl: "Scarica il QR", pinsT: "I segni dei residenti su V{v}", pinsN: "Ogni segno è un commento lasciato su un punto dell'immagine.", like: "Mi piace", dislike: "Non mi piace", idea: "Idea",
+        cT: "Commenti dei residenti su V{v}", csv: "Scarica i commenti (CSV)", openAll: "Apri tutti i commenti", count: "{n} commenti" },
+  en: { dl: "Download the QR", pinsT: "Residents' marks on V{v}", pinsN: "Each mark is a comment left on a spot in the image.", like: "Like", dislike: "Dislike", idea: "Idea",
+        cT: "Residents' comments on V{v}", csv: "Download the comments (CSV)", openAll: "Open all comments", count: "{n} comments" },
+};
+const QX = () => QXT[state.lang] || QXT.en;
+// where each sample comment sits on the image (x, y in % of the image); real pins come from Chorus with their position
+const PIN_XY = [[52, 70], [74, 38], [12, 78], [33, 55], [62, 82], [88, 66], [70, 60], [45, 48], [20, 64], [55, 88], [83, 50], [8, 90]];
+state.cOpen = false;
+// the fb-next card moves next to the image with the marks
+(() => { const n = $("fb-next"), r = $("fb-row2"); if (n && r) r.appendChild(n); })();
+
+function pinSource(p, im) {
+  if (!im) return null;
+  if (simOf(p, im)) return { v: im.v, img: im, list: fbCommentsOf(p, im.v) };
+  if (im.origin) { const from = allVersions(p).find(x => x.v === im.origin.from); if (from) return { v: from.v, img: from, list: fbCommentsOf(p, from.v) }; }
+  return null;
+}
+function renderPins(p, im) {
+  const box = $("fb-pins"), X = QX(), src = pinSource(p, im);
+  box.hidden = !src || !src.list.length; if (box.hidden) { $("fb-row2").hidden = $("fb-next").hidden; return; }
+  $("fb-row2").hidden = false;
+  const sym = { like: "+", dislike: "−", idea: "!" };
+  box.innerHTML = `<h3>${fill(X.pinsT, { v: src.v })}</h3>
+    <div class="pinimg"><img src="${src.img.src}" alt="${fill(X.pinsT, { v: src.v })}">${src.list.map((c, i) => { const [x, y] = PIN_XY[i % PIN_XY.length]; const t = esc(c[state.lang] || c.en); return `<span class="pin ${c.t}" style="left:${x}%;top:${y}%" title="${t}" role="img" aria-label="${X[c.t]}: ${t}">${sym[c.t]}</span>`; }).join("")}</div>
+    <div class="pinlegend"><span><span class="pin like" aria-hidden="true">+</span>${X.like}</span><span><span class="pin dislike" aria-hidden="true">−</span>${X.dislike}</span><span><span class="pin idea" aria-hidden="true">!</span>${X.idea}</span></div>
+    <p class="small muted" style="margin:0">${X.pinsN}</p>`;
+}
+function renderComments2(p, im) {
+  const box = $("fb-comments"), X = fx(), Q = QX(), src = pinSource(p, im);
+  const list = src ? src.list : [], v = src ? src.v : null, o = im && im.origin;
+  box.hidden = !isLive(p) || !list.length; if (box.hidden) return;
+  const usedTh = o ? new Set(o.points.map(x => x.th)) : null;
+  const f = state.cFilter, shown = list.filter(c => f === "all" || c.t === f), cut = state.cAll ? shown : shown.slice(0, 6);
+  const sym = { like: "+", dislike: "−", idea: "!" };
+  const sess = p.chorus && p.chorus[v], url = sess && typeof sess === "object" ? sess.url : (typeof sess === "string" ? sess : "");
+  box.innerHTML = `<button type="button" class="ctoggle" id="c-toggle" aria-expanded="${state.cOpen}" aria-controls="c-body"><h3>${fill(Q.cT, { v })} <span class="small muted" style="font-weight:400">· ${fill(Q.count, { n: list.length })}</span></h3><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5 10 12.5 15 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div id="c-body" ${state.cOpen ? "" : "hidden"} style="display:${state.cOpen ? "flex" : "none"};flex-direction:column;gap:1rem">
+    ${o ? `<p class="small" style="margin:0;color:var(--ink)">${fill(X.cFor, { n: im.v })}</p>` : ""}
+    <div class="cactions"><button class="link" type="button" id="c-csv" style="color:var(--ink);min-height:44px">${Q.csv}</button>${url ? `<a class="link" href="${esc(url)}" target="_blank" rel="noopener noreferrer" style="color:var(--ink)">${Q.openAll}</a>` : ""}</div>
+    <div class="cfilter" role="group">${["all", "like", "dislike", "idea"].map(k => `<button class="opt" type="button" data-cf="${k}" aria-pressed="${f === k}">${X[k]}</button>`).join("")}</div>
+    <ul class="clist">${cut.map(c => `<li><span class="meta"><span class="pin ${c.t}" aria-label="${X[c.t]}">${sym[c.t]}</span>${X.anon} · V${v}${usedTh && usedTh.has(c.th) ? ` <span class="used">${fill(X.used, { n: im.v })}</span>` : ""}</span>${esc(c[state.lang] || c.en)}</li>`).join("")}</ul>
+    ${!state.cAll && shown.length > 6 ? `<button class="link" type="button" id="c-all" style="color:var(--ink);align-self:flex-start">${fill(X.more, { n: shown.length })}</button>` : ""}
+    </div>`;
+}
+function commentsCsv(p, im) {
+  const src = pinSource(p, im); if (!src) return;
+  const o = im && im.origin, used = o ? new Set(o.points.map(x => x.th)) : null;
+  const q = (t) => `"${String(t).replace(/"/g, '""')}"`;
+  const rows = [["street", "version", "type", "comment", "used_for"].join(",")].concat(src.list.map(c => [q(p.name), "V" + src.v, c.t, q(c[state.lang] || c.en), used && used.has(c.th) ? "V" + im.v : ""].join(",")));
+  const blob = new Blob(["\ufeff" + rows.join("\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = `${p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-v${src.v}-comments.csv`; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+document.addEventListener("click", (e) => {
+  if (state.view !== "project") return;
+  const b = e.target.closest("#c-toggle,#c-csv"); if (!b) return;
+  const p = cur();
+  if (b.id === "c-toggle") { state.cOpen = !state.cOpen; render(); const t = $("c-toggle"); if (t) t.focus(); }
+  if (b.id === "c-csv") commentsCsv(p, curImg(p));
 });
 
 route();

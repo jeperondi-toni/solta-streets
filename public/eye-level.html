@@ -57,7 +57,7 @@ mark{background:var(--y);color:var(--pd);padding:0 .12em;-webkit-box-decoration-
 <button type="button" data-go="upload">1 Photo</button>
 <button type="button" data-go="diagnosis" data-need="photo">2 Diagnosis</button>
 <button type="button" data-go="ideas" data-need="photo">3 Possibilities</button>
-<button type="button" data-go="share" data-need="photo">4 Share</button>
+
 </nav>
 </div>
 </header>
@@ -170,6 +170,7 @@ footer a{color:var(--w)}
 <!-- ============ UPLOAD ============ -->
 <style>
 .tool{padding-top:clamp(28px,4vw,48px);padding-bottom:120px}
+#v-ideas .tool{padding-bottom:0}
 .tool h1{font-size:clamp(32px,4vw,48px);color:var(--pd)}
 .tool .sub{color:var(--mut);font-size:17px;margin-top:10px;max-width:40em}
 .up{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,4vw,48px);margin-top:28px;align-items:start}
@@ -400,7 +401,20 @@ footer a{color:var(--w)}
 .why.s-good{border-color:var(--ok);background:var(--okbg)}
 .why.ctxwhy{border:1px solid var(--hair);background:var(--soft);grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
 .pin.sm{position:static;transform:none;width:26px;height:26px;font-size:12px;border-width:2px;flex:none;display:inline-flex}
-.more{margin-top:56px;padding-top:36px;border-top:1px solid var(--hair)}
+.wn{background:var(--pd);color:var(--w);padding:clamp(40px,5vw,64px) 0;margin-top:clamp(32px,4vw,56px)}
+.wn h2{color:var(--w);margin:0 0 22px}
+.paths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.paths a{display:flex;flex-direction:column;gap:6px;padding:20px 22px;border:1.5px solid rgba(255,255,255,.35);border-radius:6px;color:var(--w);text-decoration:none;min-height:44px}
+.paths a:hover,.paths a:focus-visible{border-color:var(--y)}
+.paths a.rec{background:var(--y);border-color:var(--y);color:var(--pd)}
+.paths b{font:600 22px/1.2 Syne,sans-serif}
+.paths .num,.st .num{display:inline-flex;width:34px;height:34px;border-radius:999px;align-items:center;justify-content:center;font:600 16px Syne,sans-serif;border:2px solid currentColor;margin-bottom:8px}
+.st .num{margin:0 12px 10px 0;vertical-align:middle}
+@media(max-width:860px){.paths{grid-template-columns:minmax(0,1fr)}}
+.adjbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:28px;padding:18px 22px;border-radius:6px;background:var(--soft)}
+.adjbar b{display:block;font:600 18px Syne,sans-serif;color:var(--pd)}
+.adjbar small{color:var(--mut);font-size:15px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
 .more>h2{font-size:30px;color:var(--pd)}
 .moregrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,36px);margin-top:18px;align-items:start}
 .moregrid .sec{margin-top:0;padding-top:0;border:0}
@@ -478,6 +492,13 @@ footer a{color:var(--w)}
 <div class="vrow" id="verRow" role="group" aria-label="Versions"></div>
 <div class="ba" id="ba"><div class="layer" id="baBefore"></div><div class="layer after" id="baAfter"></div><div class="handle" aria-hidden="true"></div><span class="tag" style="left:12px">Today</span><span class="tag" style="right:12px" id="afterTag">Permanent</span><input type="range" min="0" max="100" value="40" id="baRange" aria-label="Compare today and the proposal"></div>
 <div class="seg" role="group" aria-label="How do you want to start?"><button type="button" data-mode="perm" aria-pressed="true">Permanent</button><button type="button" data-mode="temp" aria-pressed="false">Temporary</button></div>
+<div class="shacts">
+<button class="btn" type="button" id="dlImg">Download image</button>
+<button class="btn second-d" type="button" id="dlPair">Download before and after</button>
+<button class="btn second-d" type="button" id="shareLink">Share link</button>
+<a class="btn second-d" id="waLink" href="#" target="_blank" rel="noopener">WhatsApp</a>
+</div>
+<p class="shmsg" id="shMsg" role="status"></p>
 <p class="sample">This image is a starting point, not a design. A photo can’t show everything, such as pipes and cables, deliveries or emergency access.</p>
 <p class="ainote"><b>Made with AI.</b> The reading and the image may contain mistakes. They are only an exercise to sharpen how you see your street, not a design proposal.</p>
 </div>
@@ -488,9 +509,23 @@ footer a{color:var(--w)}
 
 </aside>
 </div>
-<section class="more" aria-labelledby="moreT">
-<h2 id="moreT">Want to try more? Add your own ideas</h2>
-<p style="color:var(--mut);max-width:42rem">Optional. Grouped the way the diagnosis read your street; what is already in your image is ticked. Then make a new version and compare.</p>
+
+</div>
+
+<section class="wn" aria-labelledby="wnT">
+<div class="wrap">
+<h2 id="wnT">What’s next?</h2>
+<div class="paths">
+<a href="#adjust" data-scroll="adjust"><span class="num">1</span><b>Adjust it</b><span>Try your own ideas and compare versions.</span></a>
+<a href="#wn-listen" data-scroll="wn-listen" class="rec"><span class="num">2</span><b>Hear your community</b><span>Recommended: share it and collect what people think.</span></a>
+<a href="#wn-learn" data-scroll="wn-learn"><span class="num">3</span><b>Learn</b><span>The book and the training behind this tool.</span></a>
+</div>
+</div>
+</section>
+<section class="st s1" id="adjust" aria-labelledby="moreT">
+<div class="wrap">
+<span class="num">1</span><h2 id="moreT" style="margin-top:0">Adjust it</h2>
+<p style="color:var(--mut);max-width:42rem">Add your own ideas and make a new version. What is already in your image is ticked. Every version stays above, so you can compare.</p>
 <div class="moregrid">
 <div class="sec" id="secB"><h2 style="font-size:24px">The building</h2></div>
 <div class="sec" id="secS"><h2 style="font-size:24px">The street</h2>
@@ -498,9 +533,46 @@ footer a{color:var(--w)}
 </div>
 </div>
 <label class="field" style="margin-top:22px;max-width:640px">Something else you’d like to see?<input id="other" type="text" placeholder="e.g. a water fountain, more flowers"></label>
-</section>
+<div class="adjbar"><div><b id="countT">Pick some ideas</b><small id="countS">Tick or untick ideas above, then make a new version.</small></div><button class="btn" type="button" id="makeNew" disabled>Make a new version →</button></div>
 </div>
-<div class="bar dark"><div class="wrap"><div><b id="countT">Happy with these ideas?</b><small id="countS">Share them as they are, or add your own first.</small></div><div class="acts"><button class="btn second" type="button" id="addMore">Add your own ideas ↓</button><button class="btn" type="button" id="shareNow" data-go="share">Share my street →</button><button class="btn" type="button" id="makeNew" hidden>Make a new version →</button></div></div></div>
+</section>
+<section class="st s2 dark" id="wn-listen" aria-labelledby="wn-p2">
+<div class="wrap">
+<div class="s2-head">
+<div><span class="num">2</span><span class="badge">Recommended</span><h2 id="wn-p2" style="margin:10px 0 0">Hear your community</h2></div>
+<p class="say">Share one link or a QR code with neighbours and the shops on your street. People mark the image or leave a voice note, no account needed. You see it all on one dashboard.</p>
+</div>
+<div class="chorus" aria-hidden="true" id="chorusImg"></div>
+<div class="ch-text">
+<ul><li>Every pin and voice note on the image</li><li>An AI summary of what people say</li><li>A new version made from their ideas</li></ul>
+<button class="btn" type="button" id="askBtn" style="min-height:56px">Collect feedback on Chorus</button>
+</div>
+<div class="err" id="askErr" role="alert" style="margin-top:12px"></div>
+<div class="ok" id="askOk" role="status" style="margin-top:12px"></div>
+</div>
+</section>
+<section class="st s4" id="wn-learn" aria-labelledby="wn-p4">
+<div class="wrap">
+<span class="num">3</span><h2 id="wn-p4" style="margin-top:0">Learn to read streets like this</h2>
+<p class="say" style="color:var(--mut);max-width:40rem">Everything in your diagnosis comes from The City at Eye Level. Go deeper with the people who wrote it.</p>
+<div class="learn">
+<article class="lc">
+<span class="kind">The book</span>
+<h3>The City at Eye Level: Lessons for Street Plinths</h3>
+<p>The ground floors that make or break a street, in stories from experts around the world. Second, extended edition, edited by STIPO.</p>
+<div class="facts"><span>320 pages</span><span>Eburon, 2016</span><span>First edition free online</span></div>
+<div class="acts2"><a class="btn" href="https://thecityateyelevel.com/" target="_blank" rel="noopener" style="text-decoration:none">About the book ↗</a><a class="link" href="https://thecityateyelevel.com/app/uploads/2018/06/the-city-at-eye-level_2012.pdf" target="_blank" rel="noopener" style="color:var(--pd);display:inline-flex;align-items:center">Read the first edition free</a></div>
+</article>
+<article class="lc" style="background:var(--soft);border-color:var(--soft)">
+<span class="kind">The training</span>
+<h3>The City at Eye Level &amp; Placemaking Training</h3>
+<p>Three days with STIPO: analyse streets on site, play the Eye Level Game and build a strategy for a place you care about. The book is included.</p>
+<div class="facts"><span>3 days, on site</span><span>Berlin, London and more</span><span>For professionals and active residents</span></div>
+<div class="acts2"><a class="btn" href="https://stipo.nl/trainings/?lang=en" target="_blank" rel="noopener" style="text-decoration:none">See the next dates ↗</a></div>
+</article>
+</div>
+</div>
+</section>
 </main>
 
 
@@ -510,6 +582,8 @@ footer a{color:var(--w)}
 .back{background:none;border:0;padding:0;min-height:44px;color:var(--pd);font-weight:600;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .shacts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
 .shacts .btn{min-height:48px;font-size:16px;text-decoration:none}
+.imgcol .shacts{gap:8px;margin-top:16px}
+.imgcol .shacts .btn{min-height:44px;font-size:14px;padding:0 14px}
 .btn.second-d{background:transparent;color:var(--pd);border:1.5px solid var(--pd)}
 .shmsg{min-height:1.4em;margin-top:10px;font-size:15px;color:var(--mut)}
 .wn-top h1{font-size:clamp(34px,4.6vw,56px);color:var(--pd)}
@@ -587,66 +661,7 @@ footer a{color:var(--w)}
 .acts .btn.second{background:transparent;color:var(--w);border:1.5px solid var(--w)}
 @media(max-width:860px){.wn-sum,.st-in,.s2-head,.learn{grid-template-columns:minmax(0,1fr)}.path{grid-template-columns:minmax(0,1fr);gap:0}.path a{padding:12px 0;border-top-width:1px}.path a.rec{border-top-width:4px}.path b{font-size:28px;display:inline;margin-right:8px}.path span{display:inline}.path small{display:block}.chorus{aspect-ratio:4/3}.chorus .say-b{display:none}.chorus .say-b.keep{display:block;font-size:12px;max-width:10rem}}
 </style>
-<main id="v-share" class="view">
-<section class="wrap wn-top">
-<button class="back" type="button" data-go="ideas">← Back to the ideas</button>
-<p class="lbl" id="shStreet">Your street</p>
-<div class="wn-sum">
-<div>
-<h1 style="margin-top:8px">Share your street</h1>
-<p class="sub" id="shSub">Keep the image, send it around, and hear what the people who use the street think.</p>
-<div class="shacts">
-<button class="btn" type="button" id="dlImg">Download image</button>
-<button class="btn second-d" type="button" id="dlPair">Download before and after</button>
-<button class="btn second-d" type="button" id="shareLink">Share link</button>
-<a class="btn second-d" id="waLink" href="#" target="_blank" rel="noopener">WhatsApp</a>
-</div>
-<p class="shmsg" id="shMsg" role="status"></p>
-</div>
-<div class="pair"><figure><div id="shBefore"></div><figcaption>Today</figcaption></figure><figure><div id="shAfter"></div><figcaption id="shAfterCap">Permanent</figcaption></figure></div>
-</div>
-</section>
 
-<section class="st s2 dark" id="wn-listen" aria-labelledby="wn-p2">
-<div class="wrap">
-<div class="s2-head">
-<div><span class="badge" style="margin-left:0">Recommended</span><h2 id="wn-p2" style="margin:10px 0 0">Hear your community</h2></div>
-<p class="say">Share one link or a QR code with neighbours and the shops on your street. People mark the image or leave a voice note, no account needed. You see it all on one dashboard.</p>
-</div>
-<div class="chorus" aria-hidden="true" id="chorusImg"></div>
-<div class="ch-text">
-<ul><li>Every pin and voice note on the image</li><li>An AI summary of what people say</li><li>A new version made from their ideas</li></ul>
-<button class="btn" type="button" id="askBtn" style="min-height:56px">Collect feedback on Chorus</button>
-</div>
-<div class="err" id="askErr" role="alert" style="margin-top:12px"></div>
-<div class="ok" id="askOk" role="status" style="margin-top:12px"></div>
-</div>
-</section>
-
-<section class="st s4" id="wn-learn" aria-labelledby="wn-p4">
-<div class="wrap">
-<h2 id="wn-p4" style="margin-top:0">Learn to read streets like this</h2>
-<p class="say" style="color:var(--mut);max-width:40rem">Everything in your diagnosis comes from The City at Eye Level. Go deeper with the people who wrote it.</p>
-<div class="learn">
-<article class="lc">
-<span class="kind">The book</span>
-<h3>The City at Eye Level: Lessons for Street Plinths</h3>
-<p>The ground floors that make or break a street, in stories from experts around the world. Second, extended edition, edited by STIPO.</p>
-<div class="facts"><span>320 pages</span><span>Eburon, 2016</span><span>First edition free online</span></div>
-<div class="acts2"><button class="btn" type="button" data-proto="A link to buy the printed book (for example from the publisher). Solta could earn a small share if STIPO agrees to a referral.">Get the printed book</button><a class="link" href="https://thecityateyelevel.com/app/uploads/2018/06/the-city-at-eye-level_2012.pdf" target="_blank" rel="noopener" style="color:var(--pd);display:inline-flex;align-items:center">Read the first edition free</a></div>
-</article>
-<article class="lc" style="background:var(--soft);border-color:var(--soft)">
-<span class="kind">The training</span>
-<h3>The City at Eye Level &amp; Placemaking Training</h3>
-<p>Three days with STIPO: analyse streets on site, play the Eye Level Game and build a strategy for a place you care about. The book is included.</p>
-<div class="facts"><span>3 days, on site</span><span>Berlin, London and more</span><span>For professionals and active residents</span></div>
-<div class="acts2"><button class="btn" type="button" data-proto="The next STIPO training dates, with a code for people who used Street at Eye Level. Details to agree with STIPO.">See the next dates</button></div>
-</article>
-</div>
-<p class="sample" style="margin-top:14px">Book and training details from STIPO's public pages; how Solta takes part in sales is still to agree with STIPO.</p>
-</div>
-</section>
-</main>
 <div class="dialog" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div><h2 id="dlgT" style="font-size:26px;color:var(--pd)">This is a prototype</h2><p id="dlgP"></p><button class="btn" type="button" id="dlgClose">Close</button></div></div>
 
 <footer class="dark"><div class="wrap"><span>Lessons from The City at Eye Level, by STIPO</span><span>A project by <a href="https://solta.city" target="_blank" rel="noopener">Solta, a digital studio for placemaking</a></span></div></footer>
@@ -688,9 +703,10 @@ const pinsHTML = () => F.map((f, i) => f.pts.map((p, j) => `<button type="button
 const photoHTML = () => `<img src="${ST.photo}" alt="Your street photo">`;
 
 // ---------- router ----------
-const VIEWS = ['home', 'upload', 'scan', 'diagnosis', 'ideas', 'share'];
+const VIEWS = ['home', 'upload', 'scan', 'diagnosis', 'ideas'];
 function show(v, push = true) {
-  if (['diagnosis', 'ideas', 'share'].includes(v) && !ST.scanned) v = ST.photo ? 'upload' : 'upload';
+  if (v === 'share') v = 'ideas'; // old links
+  if (['diagnosis', 'ideas'].includes(v) && !ST.scanned) v = ST.photo ? 'upload' : 'upload';
   if (v === 'scan' && !ST.photo) v = 'upload';
   $$('.view').forEach((el) => el.classList.toggle('on', el.id === 'v-' + v));
   $$('#steps button').forEach((b) => {
@@ -703,7 +719,6 @@ function show(v, push = true) {
   if (v === 'scan') runScan();
   if (v === 'diagnosis') renderDx();
   if (v === 'ideas') renderIdeas();
-  if (v === 'share') renderShare();
   const from = location.hash.slice(1);
   if (from !== v) {
     // a new page in the browser history, so the back button works; the scan is a passing screen, so it is replaced
@@ -899,7 +914,7 @@ async function renderVersion(ver, mode) {
     }
     ver.img[mode] = img;
   } catch (e) { ver.error[mode] = e.message; }
-  ver.busy[mode] = false; keepSoon(); paintAfter(); if ($('#v-share').classList.contains('on')) renderShare();
+  ver.busy[mode] = false; keepSoon(); paintAfter();
 }
 const curVer = () => ST.versions[ST.v];
 function syncMode() { const v = curVer(); if (!v) return; ST.mode = v.mode || ST.mode; $$('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === ST.mode)); }
@@ -913,6 +928,7 @@ function paintAfter() {
   else $('#baAfter').innerHTML = `<div class="wait"><span class="spin" aria-hidden="true"></span><b>Making your image</b><span>${esc(ver.progress || 'Starting…')} About a minute.</span></div>`;
   $('#ba').classList.toggle('ready', !!img);
   $('#fixes').innerHTML = fixesOf(ver.choices, ver.isFirst).map((x) => { const fs = x.from.map((i) => F[i]); const from = fs.length ? `<span class="pins">${x.from.map((i) => `<span class="pin sm k-${F[i].k}" aria-hidden="true">${i + 1}</span>`).join('')}</span><span>${esc(fs.map((f) => f.t).join(' · '))}</span>` : `<span class="pins"><span class="pin sm k-good" aria-hidden="true">+</span></span><span>Your choice</span>`; const worst = fs.some((f) => f.k === 'bad') ? 'bad' : fs.some((f) => f.k === 'meh') ? 'meh' : fs.length ? 'good' : ''; return `<div class="why${fs.length ? ' s-' + worst : ' yours'}"><div class="from">${from}</div><span class="arrowr" aria-hidden="true"><svg width="20" height="14" viewBox="0 0 20 14"><path d="M1 7h17M12 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><div class="to"><b>${esc(x.idea)}</b><span>${esc(x.desc)}</span></div></div>`; }).join('');
+  renderShare();
   $('#verRow').innerHTML = ST.versions.length > 1 ? ST.versions.map((x, i) => `<button type="button" data-ver="${i}" aria-pressed="${i === ST.v}">${esc(x.label.split(' ·')[0])} · ${MODE_NAME(x.mode || 'perm')}</button>`).join('') : '';
 }
 $('#ba').addEventListener('click', (e) => { if (e.target.closest('#retryImg')) renderVersion(curVer(), ST.mode); });
@@ -958,15 +974,15 @@ function count() {
   const removed = baseEls.filter((id) => !ST.picked[id]).length;
   const total = 1 + Object.keys(ST.picked).filter((id) => ST.picked[id]).length + ($('#other').value.trim() ? 1 : 0);
   ST.total = total; ST.changed = added + removed > 0;
-  const sn = $('#shareNow'), mk = $('#makeNew'), am = $('#addMore'), more = ST.versions.length > 1;
+  const mk = $('#makeNew');
   if (!ST.changed) {
-    $('#countT').textContent = more ? 'Happy with this version?' : 'Happy with these ideas?';
-    $('#countS').textContent = more ? 'Share it, or keep adding ideas for another version.' : 'Share them as they are, or add your own first.';
-    mk.hidden = true; am.hidden = false; sn.textContent = 'Share my street →'; sn.classList.remove('second');
+    $('#countT').textContent = 'Pick some ideas';
+    $('#countS').textContent = 'Tick or untick ideas above, then make a new version.';
+    mk.disabled = true;
   } else {
     $('#countT').textContent = added === 1 ? '1 idea added' : added ? `${added} ideas added` : 'Ideas changed';
     $('#countS').textContent = `Your new image would have ${total} changes. ${total > 8 ? 'Over 8 changes may take a few minutes.' : 'Ready in about 1 minute.'}`;
-    mk.hidden = false; am.hidden = true; sn.textContent = 'Share without these changes'; sn.classList.add('second');
+    mk.disabled = false;
   }
 }
 $('#v-ideas').addEventListener('click', (e) => {
@@ -985,13 +1001,9 @@ $('#v-ideas').addEventListener('click', (e) => {
 $('#other').addEventListener('input', count);
 $('#baRange').addEventListener('input', (e) => $('#ba').style.setProperty('--cut', e.target.value + '%'));
 $('#makeNew').addEventListener('click', () => {
-  addVersion(nextChoices(), `V${ST.versions.length + 1} · with your ideas`, false);
+  addVersion(nextChoices(), `V${ST.versions.length + 1} · with your ideas`, false); syncMode();
   paintAfter(); renderVersion(curVer(), ST.mode); count();
   $('#ba').scrollIntoView({ behavior: 'smooth', block: 'center' });
-});
-$('#addMore').addEventListener('click', () => {
-  const g = $('.grp>button'); if (g && g.getAttribute('aria-expanded') !== 'true') g.setAttribute('aria-expanded', 'true');
-  $('#moreT').scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
 
 // ---------- dialog ----------
@@ -1005,16 +1017,12 @@ function proto(text) { $('#dlgT').textContent = 'Coming soon'; $('#dlgP').textCo
 const LINK = () => location.origin + '/eye-level';
 function renderShare() {
   const ver = curVer(); if (!ver) return;
-  $('#shStreet').textContent = ST.street || 'Your street';
   const img = curImg();
   const after = img ? `<img src="${img}" alt="">` : `<div class="wait small"><span class="spin" aria-hidden="true"></span><span>Making your image…</span></div>`;
-  $('#shBefore').innerHTML = photoHTML();
-  $('#shAfter').innerHTML = after;
   $('#chorusImg').innerHTML = after + '<span class="cp" style="left:20%;top:62%;background:#DCE6FB">+</span><span class="say-b keep" style="left:calc(20% + 24px);top:calc(62% - 18px)">Love the benches!</span><span class="cp" style="left:48%;top:30%;background:#FCEB5B">!</span><span class="say-b" style="left:calc(48% + 24px);top:calc(30% - 18px)">0:12 · A bakery in the empty shop?</span><span class="cp" style="left:78%;top:66%;background:#FD5A46">−</span><span class="say-b" style="right:calc(22% + 24px);top:calc(66% - 18px)">Where do deliveries stop?</span>';
-  $('#shAfterCap').textContent = ST.mode === 'temp' ? 'Temporary' : 'Permanent';
   $('#waLink').href = 'https://wa.me/?text=' + encodeURIComponent('Hi! I read our street at eye level and imagined what it could become. Have a look and tell me what you think: ' + LINK());
   ['#dlImg', '#dlPair', '#askBtn'].forEach((q) => { $(q).disabled = !img; });
-  $('#shMsg').textContent = img ? '' : 'Your image is still being made. The downloads work as soon as it shows.';
+  $('#shMsg').textContent = '';
 }
 const shMsg = (t) => { $('#shMsg').textContent = t; };
 function save(url, name) { const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
@@ -1047,7 +1055,7 @@ $('#shareLink').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(l); shMsg('Link copied.'); }
   catch { shMsg('Your browser didn’t let us copy. Select and copy this link: ' + l); }
 });
-$('#v-share').addEventListener('click', (e) => { const b = e.target.closest('[data-proto]'); if (b) proto(b.dataset.proto); });
+$('#v-ideas').addEventListener('click', (e) => { const b = e.target.closest('[data-proto]'); if (b) proto(b.dataset.proto); });
 $('#askBtn').addEventListener('click', async () => {
   const er = $('#askErr'), ok = $('#askOk'), b = $('#askBtn');
   er.classList.remove('on'); ok.classList.remove('on');

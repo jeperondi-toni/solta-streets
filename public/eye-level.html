@@ -497,7 +497,7 @@ footer a{color:var(--w)}
 <label class="field" style="margin-top:22px;max-width:640px">Something else you’d like to see?<input id="other" type="text" placeholder="e.g. a water fountain, more flowers"></label>
 </section>
 </div>
-<div class="bar dark"><div class="wrap"><div><b id="countT">Happy with these ideas?</b><small id="countS">Share them as they are, or add your own first.</small></div><div class="acts"><button class="btn" type="button" id="shareNow" data-go="share">Share my street →</button><button class="btn" type="button" id="makeNew" hidden>Make a new version →</button></div></div></div>
+<div class="bar dark"><div class="wrap"><div><b id="countT">Happy with these ideas?</b><small id="countS">Share them as they are, or add your own first.</small></div><div class="acts"><button class="btn second" type="button" id="addMore">Add your own ideas ↓</button><button class="btn" type="button" id="shareNow" data-go="share">Share my street →</button><button class="btn" type="button" id="makeNew" hidden>Make a new version →</button></div></div></div>
 </main>
 
 
@@ -523,6 +523,7 @@ footer a{color:var(--w)}
 .path small{font-size:14px;color:var(--mut)}
 .path a.rec{border-top:6px solid var(--y)}
 .st{padding:52px 0;scroll-margin-top:80px}
+#moreT{scroll-margin-top:96px}
 .st-in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;align-items:start}
 .num{font:400 clamp(56px,6vw,88px)/.85 Syne,sans-serif;display:block}
 .st h2{font-size:clamp(30px,3.6vw,46px);margin:10px 0 14px}
@@ -874,7 +875,7 @@ function fixesOf(ch, isFirst) { // [{ idea, desc, from: [finding index…] }]
   return out;
 }
 // One version = one set of choices, rendered once per mode and kept.
-function addVersion(choices, label, isFirst) { ST.versions.push({ choices, label, isFirst, img: {}, busy: {}, error: {} }); ST.v = ST.versions.length - 1; }
+function addVersion(choices, label, isFirst) { ST.versions.push({ choices, label, isFirst, img: {}, busy: {}, error: {}, sp: ST.space || 0, other: ($('#other')?.value || '').trim() }); ST.v = ST.versions.length - 1; }
 async function renderVersion(ver, mode) {
   if (ver.img[mode] || ver.busy[mode]) return;
   ver.busy[mode] = true; ver.error[mode] = null; ver.progress = 'Starting…'; paintAfter();
@@ -940,19 +941,21 @@ function nextChoices() {
   return { cars, bikes: bikesFor(cars), elements, other: $('#other').value.trim().slice(0, 200), variant: ST.versions.length };
 }
 function count() {
-  const added = Object.keys(ST.picked).filter((id) => ST.picked[id] && !inFirst(id)).length + (ST.space > 0 ? 1 : 0) + ($('#other').value.trim() ? 1 : 0);
-  const removed = ST.first.elements.filter((id) => !ST.picked[id]).length;
+  // compared with the image on screen, so after a new version the bar starts again from zero
+  const ver = curVer(), baseEls = ver ? ver.choices.elements : ST.first.elements, other = $('#other').value.trim();
+  const added = Object.keys(ST.picked).filter((id) => ST.picked[id] && !baseEls.includes(id)).length + ((ST.space || 0) !== (ver?.sp || 0) ? 1 : 0) + (other !== (ver?.other || '') ? 1 : 0);
+  const removed = baseEls.filter((id) => !ST.picked[id]).length;
   const total = 1 + Object.keys(ST.picked).filter((id) => ST.picked[id]).length + ($('#other').value.trim() ? 1 : 0);
   ST.total = total; ST.changed = added + removed > 0;
-  const sn = $('#shareNow'), mk = $('#makeNew');
+  const sn = $('#shareNow'), mk = $('#makeNew'), am = $('#addMore'), more = ST.versions.length > 1;
   if (!ST.changed) {
-    $('#countT').textContent = 'Happy with these ideas?';
-    $('#countS').textContent = 'Share them as they are, or add your own first.';
-    mk.hidden = true; sn.textContent = 'Share my street →'; sn.classList.remove('second');
+    $('#countT').textContent = more ? 'Happy with this version?' : 'Happy with these ideas?';
+    $('#countS').textContent = more ? 'Share it, or keep adding ideas for another version.' : 'Share them as they are, or add your own first.';
+    mk.hidden = true; am.hidden = false; sn.textContent = 'Share my street →'; sn.classList.remove('second');
   } else {
     $('#countT').textContent = added === 1 ? '1 idea added' : added ? `${added} ideas added` : 'Ideas changed';
     $('#countS').textContent = `Your new image would have ${total} changes. ${total > 8 ? 'Over 8 changes may take a few minutes.' : 'Ready in about 1 minute.'}`;
-    mk.hidden = false; sn.textContent = 'Share without these changes'; sn.classList.add('second');
+    mk.hidden = false; am.hidden = true; sn.textContent = 'Share without these changes'; sn.classList.add('second');
   }
 }
 $('#v-ideas').addEventListener('click', (e) => {
@@ -961,14 +964,18 @@ $('#v-ideas').addEventListener('click', (e) => {
   const g = e.target.closest('.grp>button'); if (g) { g.setAttribute('aria-expanded', g.getAttribute('aria-expanded') !== 'true'); return; }
   const sp = e.target.closest('[data-space]'); if (sp) { ST.space = +sp.dataset.space; $$('[data-space]').forEach((b) => b.setAttribute('aria-checked', b === sp)); count(); return; }
   const m = e.target.closest('[data-mode]'); if (m) { ST.mode = m.dataset.mode; $$('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', b === m)); paintAfter(); renderVersion(curVer(), ST.mode); return; }
-  const v = e.target.closest('[data-ver]'); if (v) { ST.v = +v.dataset.ver; paintAfter(); renderVersion(curVer(), ST.mode); }
+  const v = e.target.closest('[data-ver]'); if (v) { ST.v = +v.dataset.ver; paintAfter(); renderVersion(curVer(), ST.mode); count(); }
 });
 $('#other').addEventListener('input', count);
 $('#baRange').addEventListener('input', (e) => $('#ba').style.setProperty('--cut', e.target.value + '%'));
 $('#makeNew').addEventListener('click', () => {
   addVersion(nextChoices(), `V${ST.versions.length + 1} · with your ideas`, false);
-  paintAfter(); renderVersion(curVer(), ST.mode);
+  paintAfter(); renderVersion(curVer(), ST.mode); count();
   $('#ba').scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
+$('#addMore').addEventListener('click', () => {
+  const g = $('.grp>button'); if (g && g.getAttribute('aria-expanded') !== 'true') g.setAttribute('aria-expanded', 'true');
+  $('#moreT').scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
 
 // ---------- dialog ----------

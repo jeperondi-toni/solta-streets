@@ -3558,7 +3558,7 @@ const PROJECTS = [
 ];
 // custom prices on one street, to show they are per project
 PROJECTS[3].overrides = { trees: [null, 2100], seating: [null, 950] };
-const PEOPLE = ["Laura Bianchi", "Marco Rossi", "Giulia Sicignano", "Jess (Solta)"];
+const PEOPLE = ["Giulia Sicignano", "Marco Rossi", "Sara Conti", "Jess (Solta)"];
 const FILES = [];
 PROJECTS.forEach((p, i) => {
   FILES.push({ id: p.id + "-photo", project: p.id, kind: "photo", name: `foto-${p.id}-${["IMG_4821", "IMG_5034", "IMG_3310", "IMG_6127", "IMG_7002", "IMG_7110"][i]}.jpg`, by: PEOPLE[i % 2], date: p.updated, size: "3,1 MB" });
@@ -3568,14 +3568,14 @@ FILES.push({ id: "ref1", project: null, kind: "ref", name: "listino-prezzi-arred
 FILES.push({ id: "ref2", project: null, kind: "ref", name: "catalogo-arredi-urbani.pdf", by: PEOPLE[0], date: "2026-10-12", size: "14 MB" });
 FILES.push({ id: "ref3", project: null, kind: "ref", name: "linee-guida-spazio-pubblico.pdf", by: PEOPLE[2], date: "2026-11-02", size: "9,6 MB" });
 const TEAM = [
-  { name: "Laura Bianchi", email: "l.bianchi@[comune].it", role: "admin", last: "2026-12-05" },
+  { name: "Giulia Sicignano", email: "giulia@[stipo].it", role: "admin", last: "2026-12-05" },
   { name: "Marco Rossi", email: "m.rossi@[comune].it", role: "editor", last: "2026-12-04" },
-  { name: "Giulia Sicignano", email: "giulia@[stipo].it", role: "viewer", last: "2026-11-30" }
+  { name: "Sara Conti", email: "s.conti@[comune].it", role: "viewer", last: "2026-11-30" }
 ];
 
 /* Login is switched off for now (Jess, 5 Dec): the app opens straight on "All streets". Set to true to bring the login screen back. */
 const LOGIN_ENABLED = false;
-const state = { copied: null, chorusStarted: false, listNote: "", lang: "it", view: "home", user: LOGIN_ENABLED ? null : "laura.bianchi@comune.it", current: "s1", filter: "all", fileFilter: "all", ui: { view: "eye" }, cmp: 50, paused: false,
+const state = { copied: null, chorusStarted: false, listNote: "", lang: "it", view: "home", user: LOGIN_ENABLED ? null : "Giulia Sicignano", current: "s1", filter: "all", fileFilter: "all", ui: { view: "eye" }, cmp: 50, paused: false,
   login: { tried: false, showPw: false, forgot: false }, nw: { name: "", photo: null, photoName: "", type: "school", tried: false, fileErr: false },
   editOpen: false, newNote: null, resetNote: false, invTried: false, invOk: "", shareOpen: false };
 let S = PROJECTS[0];
@@ -4523,7 +4523,7 @@ const AP_T = {
     title: "Approvazione", sim: "Simulazione",
     lead: "La proposta passa da un ufficio all'altro. Ogni ufficio riceve la versione selezionata, con immagine, parere dei residenti e costi, e risponde qui.",
     depts: [
-      ["Architettura e spazio pubblico", "Prepara la proposta", "Laura Bianchi"],
+      ["Architettura e spazio pubblico", "Prepara la proposta", "Giulia Sicignano"],
       ["Bilancio e finanze", "Verifica i costi e il budget", "Paolo Greco"],
       ["Ingegneria e mobilità", "Verifica sicurezza, traffico e mezzi di soccorso", "Sara Conti"],
     ],
@@ -4538,7 +4538,7 @@ const AP_T = {
     title: "Approval", sim: "Simulation",
     lead: "The proposal moves from one department to the next. Each one receives the selected version, with the image, residents' feedback and costs, and answers here.",
     depts: [
-      ["Architecture and public space", "Prepares the proposal", "Laura Bianchi"],
+      ["Architecture and public space", "Prepares the proposal", "Giulia Sicignano"],
       ["Budget and finance", "Checks costs and budget", "Paolo Greco"],
       ["Engineering and mobility", "Checks safety, traffic and emergency access", "Sara Conti"],
     ],

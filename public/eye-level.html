@@ -883,7 +883,9 @@ function fixesOf(ch, isFirst) { // [{ idea, desc, from: [finding index…] }]
   return out;
 }
 // One version = one set of choices, rendered once per mode and kept.
-function addVersion(choices, label, isFirst) { ST.versions.push({ choices, label, isFirst, img: {}, busy: {}, error: {}, sp: ST.space || 0, other: ($('#other')?.value || '').trim() }); ST.v = ST.versions.length - 1; }
+const MODE_NAME = (m) => (m === 'temp' ? 'Temporary' : 'Permanent');
+// each version is one image in one mode: switching Permanent/Temporary makes (or reopens) a version, it never replaces one
+function addVersion(choices, label, isFirst, mode = ST.mode) { ST.versions.push({ choices, label, isFirst, mode, img: {}, busy: {}, error: {}, sp: ST.space || 0, other: ($('#other')?.value || '').trim() }); ST.v = ST.versions.length - 1; }
 async function renderVersion(ver, mode) {
   if (ver.img[mode] || ver.busy[mode]) return;
   ver.busy[mode] = true; ver.error[mode] = null; ver.progress = 'Starting…'; paintAfter();
@@ -900,6 +902,7 @@ async function renderVersion(ver, mode) {
   ver.busy[mode] = false; keepSoon(); paintAfter(); if ($('#v-share').classList.contains('on')) renderShare();
 }
 const curVer = () => ST.versions[ST.v];
+function syncMode() { const v = curVer(); if (!v) return; ST.mode = v.mode || ST.mode; $$('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === ST.mode)); }
 const curImg = () => curVer()?.img[ST.mode];
 function paintAfter() {
   const ver = curVer(); if (!ver) return;
@@ -910,7 +913,7 @@ function paintAfter() {
   else $('#baAfter').innerHTML = `<div class="wait"><span class="spin" aria-hidden="true"></span><b>Making your image</b><span>${esc(ver.progress || 'Starting…')} About a minute.</span></div>`;
   $('#ba').classList.toggle('ready', !!img);
   $('#fixes').innerHTML = fixesOf(ver.choices, ver.isFirst).map((x) => { const fs = x.from.map((i) => F[i]); const from = fs.length ? `<span class="pins">${x.from.map((i) => `<span class="pin sm k-${F[i].k}" aria-hidden="true">${i + 1}</span>`).join('')}</span><span>${esc(fs.map((f) => f.t).join(' · '))}</span>` : `<span class="pins"><span class="pin sm k-good" aria-hidden="true">+</span></span><span>Your choice</span>`; const worst = fs.some((f) => f.k === 'bad') ? 'bad' : fs.some((f) => f.k === 'meh') ? 'meh' : fs.length ? 'good' : ''; return `<div class="why${fs.length ? ' s-' + worst : ' yours'}"><div class="from">${from}</div><span class="arrowr" aria-hidden="true"><svg width="20" height="14" viewBox="0 0 20 14"><path d="M1 7h17M12 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><div class="to"><b>${esc(x.idea)}</b><span>${esc(x.desc)}</span></div></div>`; }).join('');
-  $('#verRow').innerHTML = ST.versions.length > 1 ? ST.versions.map((x, i) => `<button type="button" data-ver="${i}" aria-pressed="${i === ST.v}">${esc(x.label.split(' ·')[0])}</button>`).join('') : '';
+  $('#verRow').innerHTML = ST.versions.length > 1 ? ST.versions.map((x, i) => `<button type="button" data-ver="${i}" aria-pressed="${i === ST.v}">${esc(x.label.split(' ·')[0])} · ${MODE_NAME(x.mode || 'perm')}</button>`).join('') : '';
 }
 $('#ba').addEventListener('click', (e) => { if (e.target.closest('#retryImg')) renderVersion(curVer(), ST.mode); });
 
@@ -921,7 +924,7 @@ function renderIdeas() {
   if (!ST.versions.length) addVersion(v1Choices(), 'V1 · the first ideas', true);
   $('#baBefore').innerHTML = photoHTML();
   if (!built) buildMenu();
-  paintAfter(); count();
+  syncMode(); paintAfter(); count();
   renderVersion(curVer(), ST.mode);
 }
 const inFirst = (id) => ST.first.elements.includes(id);
@@ -971,8 +974,13 @@ $('#v-ideas').addEventListener('click', (e) => {
   const i = e.target.closest('.opt .i'); if (i) { const d = i.closest('.opt').nextElementSibling; d.hidden = !d.hidden; i.setAttribute('aria-expanded', !d.hidden); return; }
   const g = e.target.closest('.grp>button'); if (g) { g.setAttribute('aria-expanded', g.getAttribute('aria-expanded') !== 'true'); return; }
   const sp = e.target.closest('[data-space]'); if (sp) { ST.space = +sp.dataset.space; $$('[data-space]').forEach((b) => b.setAttribute('aria-checked', b === sp)); count(); return; }
-  const m = e.target.closest('[data-mode]'); if (m) { ST.mode = m.dataset.mode; $$('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', b === m)); paintAfter(); renderVersion(curVer(), ST.mode); return; }
-  const v = e.target.closest('[data-ver]'); if (v) { ST.v = +v.dataset.ver; paintAfter(); renderVersion(curVer(), ST.mode); count(); }
+  const m = e.target.closest('[data-mode]'); if (m) {
+    const want = m.dataset.mode, cur = curVer(); if (!cur || want === (cur.mode || 'perm')) return;
+    const same = JSON.stringify(cur.choices), had = ST.versions.findIndex((x) => (x.mode || 'perm') === want && JSON.stringify(x.choices) === same);
+    if (had >= 0) ST.v = had; else addVersion(cur.choices, `V${ST.versions.length + 1} · ${MODE_NAME(want)}`, cur.isFirst, want);
+    syncMode(); paintAfter(); renderVersion(curVer(), ST.mode); count(); return;
+  }
+  const v = e.target.closest('[data-ver]'); if (v) { ST.v = +v.dataset.ver; syncMode(); paintAfter(); renderVersion(curVer(), ST.mode); count(); }
 });
 $('#other').addEventListener('input', count);
 $('#baRange').addEventListener('input', (e) => $('#ba').style.setProperty('--cut', e.target.value + '%'));

@@ -489,6 +489,24 @@ footer a{color:var(--w)}
 .opt>button.i{width:56px;min-height:56px;background:var(--w);border:1px solid var(--hair);border-radius:3px}
 .desc{font-size:14px;color:var(--mut);padding:2px 4px 6px}
 .radios{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.adj{margin-top:22px}
+.adj h3{font:600 20px Syne,sans-serif;color:var(--pd);margin:0 0 12px}
+.spaceq{background:var(--w);border-radius:6px;padding:20px 22px}
+.spaceq .radios button{min-height:72px}
+.adjh{margin-top:28px!important}
+.grps{columns:3 18rem;column-gap:14px}
+.grp.open{break-inside:avoid;margin:0 0 14px;background:var(--w);border-color:transparent;padding:16px 18px}
+.grp .gh{display:flex;align-items:center;gap:12px;min-height:44px}
+.grp .gh .ic{width:36px;height:36px;border-radius:3px;display:flex;align-items:center;justify-content:center;flex:none}
+.grp .gh .nm{font:600 18px Syne,sans-serif;color:var(--ink)}
+.grp .gh .ct{margin-left:auto;color:var(--mut);font-size:13px;white-space:nowrap}
+.grp.open .opts{display:flex;margin-top:10px}
+.opt .ot{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left}
+.opt .ot .in{margin-left:0;font-size:11px;padding:2px 8px}
+.grps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;columns:auto}
+.gcol{display:flex;flex-direction:column;gap:14px}
+.gcol .grp.open{margin:0}
+@media(max-width:900px){.grps{grid-template-columns:minmax(0,1fr)}}
 .radios button{min-height:64px;padding:10px 14px;text-align:left;background:var(--w);border:1px solid var(--hair);border-radius:3px;display:flex;flex-direction:column;gap:2px;color:var(--ink)}
 .radios button small{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
 .radios button b{font:600 16px Syne,sans-serif}
@@ -549,13 +567,12 @@ footer a{color:var(--w)}
 <div class="wrap">
 <span class="num">1</span><h2 id="moreT" style="margin-top:0">Adjust it</h2>
 <p style="color:var(--mut);max-width:42rem">Add your own ideas and make a new version. What is already in your image is ticked. Every version stays above, so you can compare.</p>
-<div class="moregrid">
-<div class="sec" id="secB"><h2 style="font-size:24px">The building</h2></div>
-<div class="sec" id="secS"><h2 style="font-size:24px">The street</h2>
-<div class="q"><b>How much space for people?</b><div class="radios" role="radiogroup" aria-label="How much space for people?" id="space"></div></div>
+<div class="adj">
+<div class="spaceq"><h3>How much space for people?</h3><div class="radios" role="radiogroup" aria-label="How much space for people?" id="space"></div></div>
+<h3 class="adjh">What to add</h3>
+<div class="grps" id="grps"></div>
 </div>
-</div>
-<label class="field" style="margin-top:22px;max-width:640px">Something else you’d like to see?<input id="other" type="text" placeholder="e.g. a water fountain, more flowers"></label>
+<label class="field" style="margin-top:22px">Something else you’d like to see?<input id="other" type="text" placeholder="e.g. a water fountain, more flowers"></label>
 <div class="adjbar"><div><b id="countT">Pick some ideas</b><small id="countS">Tick or untick ideas above, then make a new version.</small></div><button class="btn" type="button" id="makeNew" disabled>Make a new version →</button></div>
 </div>
 </section>
@@ -969,15 +986,24 @@ function renderIdeas() {
 const inFirst = (id) => ST.first.elements.includes(id);
 function buildMenu() {
   built = true;
-  $('#secB').querySelectorAll('.grp').forEach((n) => n.remove()); $('#secS').querySelectorAll('.grp').forEach((n) => n.remove());
+  $('#grps').innerHTML = ''; const boxes = [];
   ST.picked = Object.fromEntries(ST.first.elements.map((id) => [id, true]));
   GROUPS.forEach((g, gi) => {
     const opts = g.o.filter((o) => o[3].includes(ST.type));
     if (!opts.length) return;
-    const open = opts.some(([id]) => inFirst(id));
-    const box = `<div class="grp"><button type="button" aria-expanded="${open}" aria-controls="g${gi}"><span class="ic" style="background:${g.col}"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${g.ic}"/></svg></span><span class="nm">${g.n}</span><span class="ct" data-ct="${gi}"></span><svg class="chev" width="14" height="9" viewBox="0 0 14 9" aria-hidden="true"><path d="M1 1l6 6 6-6" fill="none" stroke="#111" stroke-width="1.8"/></svg></button><div class="opts" id="g${gi}">${opts.map(([id, n, d]) => `<div><div class="opt"><button type="button" class="o" data-opt="${id}" aria-pressed="false"><span class="box"></span>${esc(n)}${inFirst(id) ? '<span class="in">In your image</span>' : ''}</button><button type="button" class="i" aria-label="More about ${esc(n)}" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="none" stroke="#111" stroke-width="1.5"/><path d="M10 9v5M10 6v.5" stroke="#111" stroke-width="1.8" stroke-linecap="round"/></svg></button></div><p class="desc" hidden>${esc(d)}</p></div>`).join('')}</div></div>`;
-    (g.s === 'B' ? $('#secB') : $('#secS')).insertAdjacentHTML('beforeend', box);
+    const box = `<div class="grp open"><div class="gh"><span class="ic" style="background:${g.col}"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${g.ic}"/></svg></span><span class="nm">${g.n}</span><span class="ct" data-ct="${gi}"></span></div><div class="opts" id="g${gi}">${opts.map(([id, n, d]) => `<div><div class="opt"><button type="button" class="o" data-opt="${id}" aria-pressed="false"><span class="box"></span><span class="ot">${esc(n)}${inFirst(id) ? '<span class="in">In your image</span>' : ''}</span></button><button type="button" class="i" aria-label="More about ${esc(n)}" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="none" stroke="#111" stroke-width="1.5"/><path d="M10 9v5M10 6v.5" stroke="#111" stroke-width="1.8" stroke-linecap="round"/></svg></button></div><p class="desc" hidden>${esc(d)}</p></div>`).join('')}</div></div>`;
+    boxes.push([box, 1.6 + opts.length]);
   });
+  // three columns of about the same height: try every way to place the groups, keep the most even
+  const W = boxes.map((b) => b[1]); let best = null;
+  for (let code = 0; code < 3 ** W.length; code++) {
+    const col = [], h = [0, 0, 0]; let c = code;
+    for (let k = 0; k < W.length; k++) { col.push(c % 3); h[col[k]] += W[k]; c = Math.floor(c / 3); }
+    const m = Math.max(...h) * 100 + (Math.max(...h) - Math.min(...h));
+    if (!best || m < best[0]) best = [m, col];
+  }
+  const cols = [0, 1, 2].map((c) => boxes.filter((_, k) => best[1][k] === c)).filter((c) => c.length).sort((x, y) => boxes.indexOf(x[0]) - boxes.indexOf(y[0]));
+  $('#grps').innerHTML = cols.map((c) => `<div class="gcol">${c.map((b) => b[0]).join('')}</div>`).join('');
   $('#space').innerHTML = SPACE.map(([, a, b], i) => `<button type="button" role="radio" aria-checked="${i === 0}" data-space="${i}"><small>${a}</small><b>${b}</b></button>`).join('');
   syncOpts();
 }

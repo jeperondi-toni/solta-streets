@@ -559,7 +559,7 @@ footer a{color:var(--w)}
 <div class="paths">
 <a href="#adjust" data-scroll="adjust"><span class="num">1</span><b>Adjust it</b><span>Try your own ideas and compare versions.</span></a>
 <a href="#wn-listen" data-scroll="wn-listen"><span class="num">2</span><b>Hear your community</b><span>Share it and collect what people think.</span></a>
-<a href="#wn-learn" data-scroll="wn-learn"><span class="num">3</span><b>Learn</b><span>The book and the training behind this tool.</span></a>
+<a href="#wn-act" data-scroll="wn-act"><span class="num">3</span><b>Make it real</b><span>Try it for one day with your neighbours.</span></a>
 </div>
 </div>
 </section>
@@ -591,9 +591,24 @@ footer a{color:var(--w)}
 <div class="ok" id="askOk" role="status" style="margin-top:12px"></div>
 </div>
 </section>
+<section class="st s3" id="wn-act" aria-labelledby="wn-p3">
+<div class="wrap act3">
+<div>
+<span class="num">3</span><h2 id="wn-p3" style="margin-top:0">Make it real: try it for one day</h2>
+<p class="say" id="whyAct"></p>
+<p class="say">You don’t need a plan or a budget to start. A few neighbours, some chairs, plants and chalk are enough for one day. Photos of that day convince more than any plan.</p>
+</div>
+<ul class="golist">
+<li><a id="waAct" href="#" target="_blank" rel="noopener">Invite your neighbours</a><span>A ready WhatsApp message to try it together.</span></li>
+<li><button type="button" id="letterBtn">Write to the city</button><span>A letter asking to try it out, with what you saw and your ideas.</span></li>
+<li><button type="button" id="planBtn">Plan the day</button><span>Who to ask, what to bring and what to record.</span></li>
+<li><a href="#wn-learn" data-scroll="wn-learn">Learn how it’s done</a><span>The book and the training behind this tool.</span></li>
+</ul>
+</div>
+</section>
 <section class="st s4" id="wn-learn" aria-labelledby="wn-p4">
 <div class="wrap">
-<span class="num">3</span><h2 id="wn-p4" style="margin-top:0">Learn to read streets like this</h2>
+<h2 id="wn-p4" style="margin-top:0">Learn to read streets like this</h2>
 <p class="say" style="color:var(--mut);max-width:40rem">Everything in your diagnosis comes from The City at Eye Level. Go deeper with the people who wrote it.</p>
 <div class="learn">
 <article class="lc">
@@ -650,6 +665,18 @@ footer a{color:var(--w)}
 .s2 .num{color:var(--bl)}
 .s2 .say{color:rgba(255,255,255,.85)}
 .s3{background:var(--red);color:var(--pd)}
+.act3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:start}
+.s3 .say{max-width:34rem;color:var(--pd)}
+.s3 .say b{font-weight:600}
+.s3 .say+.say{margin-top:12px}
+.golist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border-top:1.5px solid var(--pd)}
+.golist li{display:flex;flex-direction:column;gap:2px;padding:16px 0;border-bottom:1.5px solid var(--pd)}
+.golist a,.golist button{align-self:flex-start;background:none;border:0;padding:0;font:600 22px/1.2 Syne,sans-serif;color:var(--pd);text-decoration:none;cursor:pointer;min-height:32px;text-align:left}
+.golist a::after,.golist button::after{content:" →"}
+.golist a:hover,.golist button:hover{text-decoration:underline;text-underline-offset:5px}
+.golist span{font-size:15px}
+.plan{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px}
+@media(max-width:860px){.act3{grid-template-columns:minmax(0,1fr)}}
 .s4{background:var(--w);color:var(--pd)}
 .cardw{background:var(--w);color:var(--ink);border-radius:4px;padding:22px;display:flex;flex-direction:column;gap:16px}
 .cardw h3{font-size:20px;color:var(--pd)}
@@ -702,6 +729,24 @@ footer a{color:var(--w)}
 @media(max-width:860px){.wn-sum,.st-in,.s2-head,.learn{grid-template-columns:minmax(0,1fr)}.path{grid-template-columns:minmax(0,1fr);gap:0}.path a{padding:12px 0;border-top-width:1px}.path a.rec{border-top-width:4px}.path b{font-size:28px;display:inline;margin-right:8px}.path span{display:inline}.path small{display:block}.chorus{aspect-ratio:4/3}.chorus .say-b{display:none}.chorus .say-b.keep{display:block;font-size:12px;max-width:10rem}}
 </style>
 
+<div class="dialog" id="letterDlg" role="dialog" aria-modal="true" aria-labelledby="letterT"><div style="max-width:640px;width:100%">
+<h2 id="letterT" style="font-size:26px;color:var(--pd)">A letter to the city</h2>
+<p style="color:var(--mut);margin:0">Ready to send. Change what you like, add your name and street, then copy it or open it in your email.</p>
+<textarea id="letterTx" rows="14" style="width:100%;font:15px/1.5 Inter,sans-serif;padding:12px;border:1px solid var(--hair);border-radius:3px;resize:vertical"></textarea>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="button" id="letterCopy">Copy the letter</button><a class="btn second-d" id="letterMail" href="#" style="text-decoration:none">Open in my email</a><button class="btn second-d" type="button" data-close>Close</button></div>
+<p class="shmsg" id="letterMsg" role="status"></p>
+</div></div>
+<div class="dialog" id="planDlg" role="dialog" aria-modal="true" aria-labelledby="planT"><div style="max-width:560px">
+<h2 id="planT" style="font-size:26px;color:var(--pd)">Plan the day</h2>
+<ol class="plan">
+<li><b>Pick one stretch and one day.</b> A Saturday morning or a quiet afternoon. Ask the city if you need a permit to use the street.</li>
+<li><b>Ask the neighbours and the shops.</b> Show them your image. People who live and work there decide the day with you.</li>
+<li><b>Bring the street to life.</b> Chairs, plants in pots, chalk, a table, something to play with. Start with the ideas in your image.</li>
+<li><b>Record what changes.</b> Count who stops and stays, take photos from the same spot as your photo, ask people what they would keep.</li>
+<li><b>Share it.</b> Send the photos with your letter to the city. A tested idea with faces behind it convinces more than any plan.</li>
+</ol>
+<button class="btn" type="button" data-close>Close</button>
+</div></div>
 <div class="dialog" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div><h2 id="dlgT" style="font-size:26px;color:var(--pd)">This is a prototype</h2><p id="dlgP"></p><button class="btn" type="button" id="dlgClose">Close</button></div></div>
 
 <footer class="dark"><div class="wrap"><span>Lessons from The City at Eye Level, by STIPO</span><span>A project by <a href="https://solta.city" target="_blank" rel="noopener">Solta, a digital studio for placemaking</a></span></div></footer>
@@ -1064,8 +1109,45 @@ function proto(text) { $('#dlgT').textContent = 'Coming soon'; $('#dlgP').textCo
 
 // ---------- share ----------
 const LINK = () => location.origin + '/eye-level';
+// ---------- make it real ----------
+const MODE_WORD = () => (ST.mode === 'temp' ? 'temporary' : 'permanent');
+const listAnd = (a) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
+function actBits() {
+  const grow = F.filter((f) => f.k === 'bad').concat(F.filter((f) => f.k === 'meh')).slice(0, 3).map((f) => f.t.toLowerCase());
+  const good = F.filter((f) => f.k === 'good').slice(0, 1).map((f) => f.t.toLowerCase());
+  $('#whyAct').innerHTML = grow.length
+    ? `On your street we saw <b>${esc(listAnd(grow))}</b>. That is what keeps people from stopping and staying.${good.length ? ` It already has <b>${esc(good[0])}</b> to build on.` : ''}`
+    : 'Your street already works well at eye level. A day of trying out your ideas shows how much better it can get.';
+  $('#waAct').href = 'https://wa.me/?text=' + encodeURIComponent('Hi! I read our street at eye level and imagined what it could become. Want to try it for real for one day? A few of us, some chairs, plants and chalk are enough. Have a look: ' + LINK());
+}
+function letterText() {
+  const ver = curVer(), ideas = (ver ? ver.choices.elements : []).map((id) => NAME[id]).filter(Boolean);
+  const grow = F.filter((f) => f.k !== 'good').map((f) => f.t.toLowerCase());
+  return `Dear [name of the person or department],
+
+I live on / work on [street name] and I would like to ask for your support to try out some changes to our street.
+
+Looking at the street at eye level, the way people walking see it, a few things stand out: ${listAnd(grow.slice(0, 4)) || 'it could invite people to stay longer'}. These keep people from stopping, meeting and spending time here.
+
+We imagined what the street could become${ideas.length ? `, with ${listAnd(ideas.map((x) => x.toLowerCase()))}` : ''}. I attach an image of this ${MODE_WORD()} version.
+
+We would like to start small: to try it for one day, together with neighbours and local businesses, and record what changes. Could you tell us what we need to do this, and who at the city can help us?
+
+Thank you for your time. I would be glad to meet and show you the image.
+
+Kind regards,
+[your name]
+[your contact]`;
+}
+$('#letterBtn').addEventListener('click', () => { $('#letterTx').value = letterText(); $('#letterMsg').textContent = ''; $('#letterMail').href = 'mailto:?subject=' + encodeURIComponent('Trying out changes on our street') + '&body=' + encodeURIComponent(letterText()); $('#letterDlg').classList.add('on'); $('#letterTx').focus(); });
+$('#letterTx').addEventListener('input', () => { $('#letterMail').href = 'mailto:?subject=' + encodeURIComponent('Trying out changes on our street') + '&body=' + encodeURIComponent($('#letterTx').value); });
+$('#letterCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('#letterTx').value); $('#letterMsg').textContent = 'Letter copied.'; } catch { $('#letterTx').select(); $('#letterMsg').textContent = 'Your browser didn’t let us copy. The text is selected: copy it with Ctrl+C or ⌘C.'; } });
+$('#planBtn').addEventListener('click', () => { $('#planDlg').classList.add('on'); $('#planDlg [data-close]').focus(); });
+document.addEventListener('click', (e) => { const c = e.target.closest('.dialog [data-close]'); if (c) c.closest('.dialog').classList.remove('on'); else if (e.target.classList?.contains('dialog') && e.target.id !== 'dlg') e.target.classList.remove('on'); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $$('.dialog.on').forEach((d) => d.classList.remove('on')); });
 function renderShare() {
   const ver = curVer(); if (!ver) return;
+  actBits();
   const img = curImg();
   const after = img ? `<img src="${img}" alt="">` : `<div class="wait small"><span class="spin" aria-hidden="true"></span><span>Making your image…</span></div>`;
   $('#chorusImg').innerHTML = after + '<span class="cp" style="left:20%;top:62%;background:#DCE6FB">+</span><span class="say-b keep" style="left:calc(20% + 24px);top:calc(62% - 18px)">Love the benches!</span><span class="cp" style="left:48%;top:30%;background:#FCEB5B">!</span><span class="say-b" style="left:calc(48% + 24px);top:calc(30% - 18px)">0:12 · A bakery in the empty shop?</span><span class="cp" style="left:78%;top:66%;background:#FD5A46">−</span><span class="say-b" style="right:calc(22% + 24px);top:calc(66% - 18px)">Where do deliveries stop?</span>';

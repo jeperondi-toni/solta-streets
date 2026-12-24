@@ -173,7 +173,7 @@ export function textsFor(s: Situation, type: StreetType) {
 export const SITUATION_IDS = SITUATIONS.map((s) => s.id);
 export const byId = (id: string) => SITUATIONS.find((s) => s.id === id);
 
-export interface Finding { id: string; status: ScanStatus; x: number; y: number; points?: { x: number; y: number }[] } // 0–1 of the photo; x, y = first point
+export interface Finding { id: string; status: ScanStatus; x: number; y: number; points?: { x: number; y: number }[]; boxes?: { x: number; y: number; w: number; h: number }[] } // 0–1 of the photo; x, y = first point
 
 // The first image: up to 3 elements plus the "space for people" step (attention budget: 4 changes).
 // Not ideal first, then could be better; a "works well" situation never gets an idea.

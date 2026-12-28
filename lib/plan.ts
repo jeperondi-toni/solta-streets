@@ -23,6 +23,8 @@ export interface Choices {
   cars: Cars;
   /** Street at Eye Level: never reshape the street that exists (Jess, 28 Dec). */
   strict?: boolean;
+  /** Street at Eye Level, "A bit more": the reading found cars take most of the street, so fewer stay parked. */
+  fewerCars?: boolean;
   bikes?: Bikes;
   elements: ElementId[];
   other?: string; // "Something else you'd like to see?" free text
@@ -157,8 +159,13 @@ ${zones}${zones ? "\n" : ""}- Everything else exactly as in IMAGE 1.${sc.keepInf
 DO NOT ADD: cars, vans, scooters, crowds, text,`,
   );
   if (choices.strict) for (const st of steps) st.prompt = st.prompt.replace("CRITICAL GEOMETRY RULES — NON-NEGOTIABLE:\n", `CRITICAL GEOMETRY RULES — NON-NEGOTIABLE:\n${KEEP_WHAT_EXISTS}\n`);
+  if (choices.strict && choices.fewerCars && choices.cars === "keep") steps[0].prompt = steps[0].prompt.replace("CRITICAL GEOMETRY RULES — NON-NEGOTIABLE:\n", `${FEWER_CARS}\n\nCRITICAL GEOMETRY RULES — NON-NEGOTIABLE:\n`);
   return steps;
 }
+
+// Street at Eye Level, when parked cars take most of the street: the parking strip stays where it is,
+// but far fewer cars stay in it.
+export const FEWER_CARS = "FEWER PARKED CARS: parked cars take most of this street, so give clearly more of it back to people. Along each kerb, keep only about one parked car in three, as single cars or pairs, with long gaps between them. Remove the other parked cars; in their spaces, inside the parking strip, put planted bump-outs, benches facing the sidewalk and bike racks. The kerb line, the road and the sidewalks keep their exact width and position.";
 
 // Street at Eye Level renders: the photo is edited, never redrawn. The street keeps its shape;
 // new things are only added on top of it.

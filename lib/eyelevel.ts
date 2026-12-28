@@ -193,5 +193,7 @@ export function firstIdeas(findings: Finding[], streetType: StreetType) {
   }
   // "Better sidewalks" always comes first: the softest step that gives room back to people.
   const space = open.filter((f) => f.id === "walk" || f.id === "space").map((f) => f.id);
-  return { cars: "keep" as const, elements, answers, space };
+  // When the reading finds that cars take most of the street, the first image also takes out more parked cars (Jess, 28 Dec).
+  const fewerCars = findings.some((f) => f.id === "space" && f.status === "bad");
+  return { cars: "keep" as const, elements, answers, space, fewerCars };
 }

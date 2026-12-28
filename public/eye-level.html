@@ -975,7 +975,7 @@ const NAME = Object.fromEntries(GROUPS.flatMap((g) => g.o.map(([id, n]) => [id, 
 const SPACE = [['keep', '1 · A bit more', 'Better sidewalks'], ['calm', '2 · Much more', 'Wide sidewalks, slow street'], ['carfree', '3 · All of it', 'A street for people']];
 const bikesFor = (cars) => (cars === 'carfree' ? 'nopath' : 'none');
 
-function v1Choices() { return { cars: 'keep', bikes: 'none', elements: ST.first.elements.slice(), other: '', variant: 0 }; }
+function v1Choices() { return { cars: 'keep', bikes: 'none', elements: ST.first.elements.slice(), other: '', variant: 0, fewerCars: !!ST.first?.fewerCars }; }
 function fixesOf(ch, isFirst) { // [{ idea, desc, from: [finding index…] }]
   const idx = (id) => F.findIndex((f) => f.id === id);
   const DESC = Object.fromEntries(GROUPS.flatMap((g) => g.o.map(([id, , d]) => [id, d])));
@@ -1068,7 +1068,7 @@ function syncOpts() {
 function nextChoices() {
   const cars = SPACE[ST.space][0];
   const elements = Object.keys(ST.picked).filter((id) => ST.picked[id]).slice(0, 12);
-  return { cars, bikes: bikesFor(cars), elements, other: $('#other').value.trim().slice(0, 200), variant: ST.versions.length };
+  return { cars, bikes: bikesFor(cars), elements, other: $('#other').value.trim().slice(0, 200), variant: ST.versions.length, fewerCars: !!ST.first?.fewerCars };
 }
 function count() {
   // compared with the image on screen, so after a new version the bar starts again from zero

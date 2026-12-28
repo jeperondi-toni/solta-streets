@@ -37,6 +37,7 @@ export function parseChoices(c: any): Choices {
     mode: c?.mode === "temporary" ? "temporary" : "permanent",
     variant: Number.isFinite(Number(c?.variant)) ? Math.abs(Math.floor(Number(c.variant))) % 1000 : 0,
     strict: c?.strict === true,
+    fewerCars: c?.fewerCars === true,
   };
 }
 

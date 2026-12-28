@@ -66,7 +66,10 @@ export function buildPlan(facts: Facts, choices: Choices): Step[] {
   const carfree = choices.bikes === "nopath" ? sc.intro + carfreeNoPath(sc.s3) : sc.carfree;
   const first = { keep: sc.keep, calm: sc.calm, carfree }[choices.cars];
   const temp = choices.mode === "temporary";
-  const opening = temp ? `${sc.intro}\n\n${temporaryScenario(facts, choices.cars, sc.keepInfra)}${sc.keepClear}` : first;
+  const opening = temp ? `${sc.intro}\n\n${temporaryScenario(facts, choices.cars, sc.keepInfra)}${sc.keepClear}`
+    // Street at Eye Level, "A bit more": the street keeps its layout; the first step only clears sidewalks (and parking, when cars take the street).
+    : choices.strict && choices.cars === "keep" ? sc.intro + eyeLevelKeep(!!choices.fewerCars) + sc.keepInfra + sc.keepClear
+    : first;
   const steps: Step[] = [{ prompt: opening + ENDING, withReference: false }];
   // Bike lanes only go with "Same traffic", as their own step right after it (not in the temporary version yet).
   if (!temp && choices.cars === "keep" && (choices.bikes === "painted" || choices.bikes === "protected")) {
@@ -159,7 +162,6 @@ ${zones}${zones ? "\n" : ""}- Everything else exactly as in IMAGE 1.${sc.keepInf
 DO NOT ADD: cars, vans, scooters, crowds, text,`,
   );
   if (choices.strict) for (const st of steps) st.prompt = st.prompt.replace("CRITICAL GEOMETRY RULES — NON-NEGOTIABLE:\n", `CRITICAL GEOMETRY RULES — NON-NEGOTIABLE:\n${SAME_PHOTO}\n${PEOPLE_FIRST}\n${KEEP_WHAT_EXISTS}\n`);
-  if (choices.strict && choices.fewerCars && choices.cars === "keep") steps[0].prompt = steps[0].prompt.replace("CRITICAL GEOMETRY RULES — NON-NEGOTIABLE:\n", `${FEWER_CARS}\n\nCRITICAL GEOMETRY RULES — NON-NEGOTIABLE:\n`);
   return steps;
 }
 
@@ -171,6 +173,18 @@ export const FEWER_CARS = "FEWER PARKED CARS: parked cars take most of this stre
 // and nothing goes on a sidewalk that has no room for it. These two come before every other rule.
 export const SAME_PHOTO = "SAME PHOTO, SAME CAMERA: the result is the original photo with things added, never a new picture of the street. The camera position, height, direction, lens and zoom are exactly the same: the same framing and crop, the same horizon and vanishing point, the same angle of every building edge, window row, kerb and road line. Laid over the original, every building, window, door, kerb, pole and road marking must line up with it exactly. Do not straighten, widen, zoom, rotate or re-frame anything.";
 export const PEOPLE_FIRST = "PEOPLE WALKING COME FIRST: every sidewalk keeps a clear, straight walking path at least 2 m wide, from end to end, with nothing on it. Before placing anything on a sidewalk, check its width in the photo: if what you add would leave less than 2 m free, do not put it there. On a narrow sidewalk, add nothing on the ground at all: no tree, planter, plant bed, bench, table or bike rack; green on a narrow sidewalk can only be climbing plants flat against the facade or window boxes. Put trees, planting and benches only in parking spaces or on sidewalks wide enough for them. If a change above does not fit under this rule, leave it out.";
+
+// The first step of a Street at Eye Level image on "A bit more" (Jess, 28 Dec): the street tool's
+// "keep" scenario regroups parking and adds crossings and bump-outs, and the model then redraws the
+// whole street. Here the layout stays; the other ideas are added in the next steps.
+export function eyeLevelKeep(fewerCars: boolean) {
+  return `CHANGES TO MAKE:
+1. The street keeps its exact layout: the road, its lanes and road markings, the kerbs, the sidewalks and their widths, the bike lanes and the parking strips stay exactly as they are. Do not add road markings, crossings, bollards or new kerbs.
+2. Remove the motorbikes, scooters and mopeds parked on the sidewalks; the sidewalk under them stays as it is.
+3. ${fewerCars ? FEWER_CARS : "The parked cars stay as they are."}
+
+Nothing else changes in this step.`;
+}
 
 // Street at Eye Level renders: the photo is edited, never redrawn. The street keeps its shape;
 // new things are only added on top of it.

@@ -21,6 +21,8 @@ export type Bikes = "none" | "painted" | "protected" | "path" | "nopath";
 
 export interface Choices {
   cars: Cars;
+  /** Street at Eye Level: never reshape the street that exists (Jess, 28 Dec). */
+  strict?: boolean;
   bikes?: Bikes;
   elements: ElementId[];
   other?: string; // "Something else you'd like to see?" free text
@@ -154,5 +156,10 @@ ${zones}${zones ? "\n" : ""}- Everything else exactly as in IMAGE 1.${sc.keepInf
 
 DO NOT ADD: cars, vans, scooters, crowds, text,`,
   );
+  if (choices.strict) for (const st of steps) st.prompt = st.prompt.replace("CRITICAL GEOMETRY RULES — NON-NEGOTIABLE:\n", `CRITICAL GEOMETRY RULES — NON-NEGOTIABLE:\n${KEEP_WHAT_EXISTS}\n`);
   return steps;
 }
+
+// Street at Eye Level renders: the photo is edited, never redrawn. The street keeps its shape;
+// new things are only added on top of it.
+export const KEEP_WHAT_EXISTS = "KEEP WHAT EXISTS: this is an edit of a real photo, not a new design of the street. The road, each sidewalk and each kerb keep exactly the width, position and line they have in the original photo: measure it, from facade to kerb on each side and from kerb to kerb. Never widen, narrow, straighten, shift or redraw the road or a sidewalk, and never move the buildings apart or closer together, unless a change above explicitly asks for it (such as a bump-out in a parking space). The buildings, their facades, ground floors and doors, the railings, poles, signs, street lamps, road markings and everything else already in the photo stay exactly where and how they are. New things are only added on top: on the existing sidewalks, against the facades, or in place of parking spaces. One thing is always taken away: motorbikes, scooters and mopeds parked on a sidewalk are removed, so the sidewalk is free to walk on; the sidewalk, its paving and its kerb under them stay exactly as they are.";

@@ -998,7 +998,7 @@ function addVersion(choices, label, isFirst, mode = ST.mode) { ST.versions.push(
 async function renderVersion(ver, mode) {
   if (ver.img[mode] || ver.busy[mode]) return;
   ver.busy[mode] = true; ver.error[mode] = null; ver.progress = 'Starting…'; paintAfter();
-  const choices = { ...ver.choices, mode: mode === 'temp' ? 'temporary' : 'permanent' };
+  const choices = { ...ver.choices, mode: mode === 'temp' ? 'temporary' : 'permanent', strict: true }; // never reshape the street (see lib/plan.ts KEEP_WHAT_EXISTS)
   try {
     let r = await post('/api/render', { facts: ST.facts, choices, step: 0, image: ST.photo });
     let img = r.image;

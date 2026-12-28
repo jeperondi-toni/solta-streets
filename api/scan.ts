@@ -23,7 +23,7 @@ First check the photo:
 - groundFloors: true if at least some ground floors of buildings are visible.
 - streetType: "commercial" if shops, cafés, offices or other businesses fill a good part of the ground floors; "residential" if the ground floors are mostly homes (front doors, residential windows, garages).
 
-Then judge each situation below. Judge only what the photo shows. If you cannot judge a situation from this photo (it is hidden, too far, too dark), answer "unclear" — never guess.
+Then judge each situation below. Judge only what the photo shows. If you cannot judge a situation from this photo (it is hidden, too far, too dark), answer "unclear" — never guess. The one exception is "green": it is never unclear. If you see no trees or plants, it is "bad", and its box marks the clearest bare stretch of sidewalk where trees or plants could go.
 For every situation that is not unclear, draw a box around where it shows in the photo: the area a person would look at to see what you mean, such as a row of closed shutters, one front door, a stretch of narrow sidewalk or a bench. Keep each box tight around the clearest example, never the whole street or the whole photo. If it shows in more than one place (for example on both sides of the street), give a box for each place, up to 3; otherwise give one. Give each box as [ymin, xmin, ymax, xmax], each from 0 to 1000 (0,0 = top left). Boxes of different situations should not cover the same area.
 
 Situations:
@@ -95,6 +95,12 @@ The person who took the photo told us this is a ${forced} street. Use streetType
       boxes = boxes.slice(0, 3).filter((b, i, all) => all.findIndex((q) => Math.hypot(centre(q).x - centre(b).x, centre(q).y - centre(b).y) < 0.03) === i);
       const points = boxes.map(centre);
       const seen = typeof f?.seen === "string" ? f.seen.slice(0, 120) : "";
+      // Green always shows in the diagnosis (Jess, 28 Dec): nothing green in view counts as "bad",
+      // marked on the lower part of the photo, where the sidewalks and the street are.
+      if (id === "green" && (status === "unclear" || !boxes.length)) {
+        const b = boxes[0] ?? { x: 0.3, y: 0.62, w: 0.4, h: 0.25 };
+        return { id, status: status === "unclear" ? "bad" : status, x: b.x + b.w / 2, y: b.y + b.h / 2, points: [{ x: b.x + b.w / 2, y: b.y + b.h / 2 }], boxes: [b], seen };
+      }
       if (status === "unclear" || !boxes.length) return { id, status: "unclear", x: 0, y: 0, points: [], boxes: [], seen };
       return { id, status, x: points[0].x, y: points[0].y, points, boxes, seen };
     });
